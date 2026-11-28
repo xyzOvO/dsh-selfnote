@@ -1543,6 +1543,40 @@ console.log('57. 半衰期/画像上限/纠偏游标都在 state 里，越界被
   console.log('67. 作废定位：字面零重合也按眼前注入事实出卡，退役一条其余仍在')
 }
 
+/* 68. scope=session：写入按当前会话打标，默认 persistent 不带标记，无法取值降级 */
+{
+  const { notesPath } = await import('../lib/store.js')
+  const rawNotes = () => existsSync(notesPath()) ? readFileSync(notesPath(), 'utf8') : ''
+
+  currentAgent = { session: { header: { id: 'sess-A' } } }
+  const r68 = await selfNote.execute({ action: 'write', text: '只本会话记住', scope: 'session', tier: 'temp' })
+  assert.ok(!/error/.test(r68 ?? {}), 'session 写入不该报错')
+  assert.match(rawNotes(), /@session:[0-9a-f]{12} 只本会话记住/, 'scope=session 写入应带 12-hex 会话标记')
+
+  // 默认（不传 scope）= persistent：不带标记，老行为逐字节不变
+  await selfNote.execute({ action: 'write', text: '长期记住' })
+  const lastLine = rawNotes().trimEnd().split('\n').at(-1)
+  assert.doesNotMatch(lastLine, /@session:/, '默认写入不该带会话标记')
+
+  // 拿不到会话 id：降级 persistent 且给 warning，不静默错绑
+  currentAgent = null
+  const r68b = await selfNote.execute({ action: 'write', text: '无会话写入', scope: 'session' })
+  assert.match(r68b.warning ?? '', /会话|session/, '无 id 降级要给 warning')
+  const lastLine2 = rawNotes().trimEnd().split('\n').at(-1)
+  assert.doesNotMatch(lastLine2, /@session:/, '无 id 写入不该错带会话标记')
+
+  // 子代理会话 scope=session：算子会话自己，按子会话 id 打标，不降级
+  currentAgent = { session: { header: { id: 'sub-1', origin: 'subagent', delegationDepth: 1 } } }
+  await selfNote.execute({ action: 'write', text: '子代理写的', scope: 'session' })
+  assert.match(rawNotes(), /@session:[0-9a-f]{12} 子代理写的/, '子代理写入按子会话 id 打标')
+
+  // self_note schema 必须声明 scope 参数
+  assert.deepEqual(toolHold[0].parameters.properties.scope.enum, ['persistent', 'session'])
+
+  currentAgent = null
+  console.log('68. scope=session 写入打标 / 默认 persistent 无标记 / 无 id 降级 / 子代理按子会话')
+}
+
 console.log('\n60 项全部通过（data dir: ' + dir + '）')
 
 process.exit(0)
