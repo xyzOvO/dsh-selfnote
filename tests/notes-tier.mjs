@@ -24,9 +24,9 @@ const { apply } = await import('../lib/index.js')
 
 /* ---------------- 1. 解析 / 渲染 ---------------- */
 
-assert.deepEqual(store.parseNotes('- 2026-11-04 [核心] 我是谁'), [{ date: '2026-11-04', text: '我是谁', tier: 'core', pin: false, key: '' }])
-assert.deepEqual(store.parseNotes('- 2026-11-04 [稳定*] 别喊我肥鱼'), [{ date: '2026-11-04', text: '别喊我肥鱼', tier: 'stable', pin: true, key: '' }])
-assert.deepEqual(store.parseNotes('- [临时] 今晚早睡'), [{ date: '', text: '今晚早睡', tier: 'temp', pin: false, key: '' }])
+assert.deepEqual(store.parseNotes('- 2026-11-04 [核心] 我是谁'), [{ date: '2026-11-04', text: '我是谁', tier: 'core', pin: false, key: '', session: '' }])
+assert.deepEqual(store.parseNotes('- 2026-11-04 [稳定*] 别喊我肥鱼'), [{ date: '2026-11-04', text: '别喊我肥鱼', tier: 'stable', pin: true, key: '', session: '' }])
+assert.deepEqual(store.parseNotes('- [临时] 今晚早睡'), [{ date: '', text: '今晚早睡', tier: 'temp', pin: false, key: '', session: '' }])
 // 老文件（没标记）= 稳定，零迁移
 assert.equal(store.parseNotes('- 2026-11-04 普通一句')[0].tier, 'stable')
 assert.equal(store.parseNotes('- 2026-11-04 普通一句')[0].pin, false)
@@ -38,6 +38,32 @@ assert.equal(weird.tier, 'stable')
 assert.equal(store.renderNotes([{ date: '2026-11-04', text: '旧格式', tier: 'stable', pin: false }]), '- 2026-11-04 旧格式')
 assert.equal(store.renderNotes([{ date: '', text: '核心句', tier: 'core', pin: true }]), '- [核心*] 核心句')
 console.log('1. 行格式来回一致（认不出的标记不吞正文）')
+
+/* ---------------- 1b. 会话级 @session 段：解析 / 渲染 / 写路径保留 ---------------- */
+
+// 会话段放在 {key} 后、正文前；token 为 12 位十六进制
+assert.deepEqual(store.parseNotes('- 2026-11-29 [临时] {k3x} @session:abc123def456 只本会话用')[0],
+  { date: '2026-11-29', text: '只本会话用', tier: 'temp', pin: false, key: 'k3x', session: 'abc123def456' })
+// 无 {key}、有会话段
+assert.deepEqual(store.parseNotes('- 2026-11-29 @session:abc123def456 只本会话')[0].session, 'abc123def456')
+// 存量无段：session 空串，其余逐字段不变
+assert.deepEqual(store.parseNotes('- 2026-11-04 [核心] 我是谁')[0],
+  { date: '2026-11-04', text: '我是谁', tier: 'core', pin: false, key: '', session: '' })
+// 渲染往返：固定顺序 日期 [tag] {key} @session:<token> 正文
+assert.equal(store.renderNotes([{ date: '2026-11-29', text: '只本会话用', tier: 'temp', pin: false, key: 'k3x', session: 'abc123def456' }]),
+  '- 2026-11-29 [临时] {k3x} @session:abc123def456 只本会话用')
+assert.equal(store.renderNotes([{ date: '2026-11-04', text: '旧格式', tier: 'stable', pin: false }]), '- 2026-11-04 旧格式')
+// 写路径：编辑 / 改 meta 不能抹掉会话归属（合法 12-hex token）
+store.writeNotes([])
+store.appendNote('会话记忆', {}, { tier: 'temp', key: 'sess', session: 'abc123def456' })
+store.updateNote(0, '改个错别字')
+store.setNoteMeta(0, { pin: true })
+assert.equal(store.readNotes()[0].session, 'abc123def456', '编辑/改 meta 不能抹掉会话归属')
+// 非法 token 被净化为空（persistent），不写入坏标记
+store.writeNotes([])
+store.appendNote('坏 token', {}, { session: 'not-a-token' })
+assert.equal(store.readNotes()[0].session, '', '非法 token 净化为 persistent')
+console.log('1b. 会话级 @session 段解析/渲染/写路径保留都对')
 
 /* ---------------- 2. 写入：类型存得下、改正文不丢类型 ---------------- */
 
