@@ -135,5 +135,19 @@ assert.equal(clash.action, 'conflict', '两边都有人格且不一样：不许�
 assert.deepEqual(clash.persona, { l0: '我是小舟。', l1: 'b', l2: '' }, '冲突时把导入的那份原样带回去落旁路文件')
 console.log('11. 人格合并：不覆盖，冲突留给旁路文件')
 
+/* 12. 导出剔除会话级记忆：counts 与过滤后同源，bundle 不带 session 字段 */
+{
+  const sessionBundle = buildBundle({
+    notes: [
+      { date: '2026-11-29', text: '会话记忆', tier: 'stable', pin: false, session: 'abc123def456' },
+      { date: '2026-11-29', text: '长期记忆', tier: 'stable', pin: false, session: '' },
+    ],
+  })
+  assert.equal(sessionBundle.counts.notes, 1, 'counts 必须等于过滤后长度，不虚报')
+  assert.deepEqual(sessionBundle.notes.map((n) => n.text), ['长期记忆'], '会话级记忆不导出')
+  assert.ok(sessionBundle.notes.every((n) => !('session' in n)), 'bundle 条目不带 session 字段')
+  console.log('12. 导出剔除会话级记忆，counts 同源、bundle 不带 session')
+}
+
 console.log('\n11 项全部通过')
 
