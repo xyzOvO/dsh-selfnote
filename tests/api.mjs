@@ -1577,6 +1577,44 @@ console.log('57. 半衰期/画像上限/纠偏游标都在 state 里，越界被
   console.log('68. scope=session 写入打标 / 默认 persistent 无标记 / 无 id 降级 / 子代理按子会话')
 }
 
+/* 69. 注入按会话过滤：会话级只本会话放、默认记忆每个会话都放、旁路不漏、交替不串缓存 */
+{
+  const { writeNotes, notesPath } = await import('../lib/store.js')
+  const { contentId } = await import('../lib/explain.js')
+  const { assembleInjection, currentConfig } = await import('../lib/index.js')
+  const tokA = contentId('A')
+  const tokB = contentId('B')
+
+  writeNotes([
+    { date: '2026-11-29', tier: 'stable', pin: false, key: '', session: tokA, text: 'A 的会话记忆' },
+    { date: '2026-11-29', tier: 'stable', pin: false, key: '', session: '', text: '跨会话长期记忆' },
+  ])
+  // A 会话：两条都注入
+  currentAgent = { session: { header: { id: 'A' } } }
+  assert.match(injectionDef.text(), /A 的会话记忆/, '本会话的会话级记忆应注入')
+  assert.match(injectionDef.text(), /跨会话长期记忆/, '默认 persistent 记忆照常注入')
+  // B 会话：只见长期，不见 A 的会话级
+  currentAgent = { session: { header: { id: 'B' } } }
+  const bText = injectionDef.text()
+  assert.doesNotMatch(bText, /A 的会话记忆/, '换会话不注入别的会话的会话级记忆')
+  assert.match(bText, /跨会话长期记忆/, '默认记忆在 B 会话照样注入')
+  // 交替回 A：缓存不能粘 B 的结果
+  currentAgent = { session: { header: { id: 'A' } } }
+  assert.match(injectionDef.text(), /A 的会话记忆/, '交替回 A 仍要注入 A 的会话级记忆')
+
+  // 带 key 的会话级条目不能从 presetsSegment 旁路漏出
+  writeNotes([
+    { date: '2026-11-29', tier: 'stable', pin: false, key: 'style.length', session: tokB, text: '带 key 的会话记忆' },
+  ])
+  const builtC = assembleInjection(currentConfig({}), { sessionToken: contentId('C') })
+  assert.doesNotMatch(builtC.text, /带 key 的会话记忆/, 'presetsSegment 旁路不得漏会话记忆')
+  const offline = assembleInjection(currentConfig({}))
+  assert.doesNotMatch(offline.text, /带 key 的会话记忆/, '无会话装配（doctor/设置页）不显示会话级条目')
+
+  currentAgent = null
+  console.log('69. 注入按会话过滤：本会话放/换会话不放/默认记忆常放/旁路不漏/交替不串缓存')
+}
+
 console.log('\n60 项全部通过（data dir: ' + dir + '）')
 
 process.exit(0)
