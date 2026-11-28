@@ -1615,6 +1615,59 @@ console.log('57. 半衰期/画像上限/纠偏游标都在 state 里，越界被
   console.log('69. 注入按会话过滤：本会话放/换会话不放/默认记忆常放/旁路不漏/交替不串缓存')
 }
 
+/* 70. 无会话展示/计数旁路：设置页 state、文件清单、预算条、doctor、self_note read 一律不显示会话级条目 */
+{
+  const { writeNotes, notesPath } = await import('../lib/store.js')
+  // 一条会话级 + 一条长期：展示面只能看到后者
+  writeNotes([
+    { date: '2026-11-29', tier: 'stable', pin: false, session: 'abc123def456', text: '旁路不该显示的会话记忆' },
+    { date: '2026-11-29', tier: 'stable', pin: false, session: '', text: '旁路该显示的长期记忆' },
+  ])
+  const st = (await call('GET', '/api/selfnote/state')).payload
+  assert.ok(!st.notes.some((n) => /旁路不该显示的会话记忆/.test(n.text)), '设置页 notes 列表不得含会话级条目')
+  assert.ok(st.notes.some((n) => /旁路该显示的长期记忆/.test(n.text)), '设置页 notes 列表要含长期条目')
+  const notesRow = st.files.find((f) => f.key === 'notes')
+  assert.equal(notesRow.count, '1 条', '文件清单条数只数可见条目，不数会话级')
+  const budgetText = JSON.stringify(st.budget)
+  assert.ok(!budgetText.includes('旁路不该显示的会话记忆'), 'budget 不该带会话级文本') // 防御性：budget 只给字数
+  assert.ok(st.budget.notes > 0, 'budget 仍要如实计入长期条目的字数')
+  // self_note read：展示面也不该列出会话级条目
+  currentAgent = null
+  const readBack = await selfNote.execute({ action: 'read' })
+  assert.doesNotMatch(readBack.text, /旁路不该显示的会话记忆/, 'self_note read 不得显示会话级条目')
+  assert.match(readBack.text, /旁路该显示的长期记忆/, 'self_note read 要显示长期条目')
+  assert.equal(readBack.entries, 1, 'self_note read 计数只数可见条目')
+  console.log('70. 无会话展示/计数旁路统一过滤会话级条目（state/文件清单/预算/read）')
+}
+
+/* 71. keyAfter 带会话维度：touchFacts 触发缓存键重算后，A/B 交替仍不串会话级记忆 */
+{
+  const { writeNotes } = await import('../lib/store.js')
+  const { contentId } = await import('../lib/explain.js')
+  const tokA = contentId('A')
+  // 一条会进注入的 approved fact：让 built.factIds>0，从而走到 keyAfter 重算 + touchFacts 分支
+  writeFileSync(factsFile, [
+    JSON.stringify({ id: 'ka-fact', text: '触发热度记账的一条事实', status: 'approved', channel: 'rel' }),
+  ].join('\n') + '\n')
+  writeNotes([
+    { date: '2026-11-29', tier: 'stable', pin: false, key: '', session: tokA, text: 'keyAfter 后 A 的会话记忆' },
+    { date: '2026-11-29', tier: 'stable', pin: false, key: '', session: '', text: 'keyAfter 长期记忆' },
+  ])
+  // A 先注入（走 keyAfter 重算分支并把缓存写成带 |sid 的键）
+  currentAgent = { session: { header: { id: 'A' } } }
+  assert.match(injectionDef.text(), /keyAfter 后 A 的会话记忆/, 'A 首次注入应含自己的会话记忆')
+  // B 注入：若 keyAfter 漏了 sid，会命中 A 的缓存、串进 A 的会话记忆
+  currentAgent = { session: { header: { id: 'B' } } }
+  const bText = injectionDef.text()
+  assert.doesNotMatch(bText, /keyAfter 后 A 的会话记忆/, 'keyAfter 重算后 B 也不得串到 A 的会话记忆')
+  assert.match(bText, /keyAfter 长期记忆/, 'keyAfter 重算后长期记忆照常注入')
+  // 再回 A：确认缓存没被 B 的错误结果污染
+  currentAgent = { session: { header: { id: 'A' } } }
+  assert.match(injectionDef.text(), /keyAfter 后 A 的会话记忆/, 'keyAfter 重算后交替回 A 仍见自己的会话记忆')
+  currentAgent = null
+  console.log('71. keyAfter 带会话维度：touchFacts 重算后 A/B 交替不串会话记忆')
+}
+
 console.log('\n60 项全部通过（data dir: ' + dir + '）')
 
 process.exit(0)
