@@ -21,6 +21,7 @@ mkdirSync(join(dir, 'memory'), { recursive: true })
 
 const dream = await import('../lib/dream.js')
 const { contentId } = await import('../lib/explain.js')
+const memory = await import('../lib/memory.js')
 
 const base = (over = {}) => ({
   target: { kind: 'fact', id: 'f1' },
@@ -384,6 +385,24 @@ assert.equal(retired[3]?.supersededBy, 'f-keep', 'supersededBy 从 new 派生，
 assert.equal(rMerge.failed, 1, 'note 类 merge 无明确保留文本 → failed，禁止空操作计入 applied')
 console.log('19. merge：supersededBy 从 new 派生 + note merge 不空操作')
 
+/* ---------------- 19b. supersededBy 必须真实落盘到 facts.jsonl（复审 MEDIUM：spy 假绿） ---------------- */
+
+memory.writeFacts([
+  { id: 'f-dup', text: '重复文本', status: 'approved', created: '2026-11-30', kind: 'fact', channel: 'rel' },
+  { id: 'f-keep', text: '重复文本', status: 'approved', created: '2026-11-30', kind: 'fact', channel: 'rel' },
+])
+dream.writeDreams([])
+dream.appendDreams([base({
+  dream_id: 'ccccccccccd1', action: 'merge', target: { kind: 'fact', id: 'f-dup' }, new: 'f-keep', old: '重复文本',
+})])
+const mergeRealId = dream.readDreams()[0].dream_id
+const rMergeReal = dream.applyDreams({ ids: [mergeRealId], apply: { setFactStatus: memory.setFactStatus } })
+assert.equal(rMergeReal.applied, 1, '真实 setFactStatus 下 merge 应成功')
+const dupAfter = memory.readFacts().find((f) => f.id === 'f-dup')
+assert.equal(dupAfter?.status, 'retired', '被并条目 retired')
+assert.equal(dupAfter?.supersededBy, 'f-keep', 'supersededBy 必须真实写进 facts.jsonl，不能只出现在 spy 参数里')
+console.log('19b. merge supersededBy 真实落盘到 facts.jsonl')
+
 /* ---------------- 20. secrets 脱敏覆盖 conflictWith / hint（审查 M1） ---------------- */
 
 dream.writeDreams([])
@@ -408,6 +427,6 @@ dream.writeDreams([base({ dream_id: 'ccccccccccc6' })])
 assert.equal(dream.listDreams({ limit: 0 }).items.length, 0, 'limit=0 返回空页')
 console.log('21. listDreams limit=0 → 空页')
 
-console.log('\napply 节 9 项通过')
-console.log('\n存储 5 + 检测 7 + apply 9 = 21 项全部通过')
+console.log('\napply 节 10 项通过')
+console.log('\n存储 5 + 检测 7 + apply 10 = 22 项全部通过')
 process.exit(0)
