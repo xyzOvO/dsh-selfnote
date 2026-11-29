@@ -54,6 +54,10 @@ apply(ctx, {})
 assert.ok(handler, '没有注册 /api/selfnote 路由')
 const toolNames = toolHold.map((tool) => tool.name)
 assert.deepEqual(toolNames, ['self_note', 'memory_recall', 'memory_stage', 'memory_search', 'memory_write', 'selfnote_review', 'selfnote_extract', 'memory_dream'])
+// 批 Task5：写入轻引导——self_note / memory_stage 的说明要提醒「写成可复用规则，别记流水账」
+assert.match(toolHold[0].description, /可复用规则|流水账|未来.*用/, 'self_note 说明要有写入轻引导')
+const stageToolDef = toolHold.find((tool) => tool.name === 'memory_stage')
+assert.match(stageToolDef.description, /可复用规则|流水账|未来.*用/, 'memory_stage 说明要有写入轻引导')
 assert.equal(toolHold[0].output.render({}, { action: 'stats', entries: 0, chars: 0, maxChars: 1, maxEntries: 1, archiveFiles: 0 })[0].type, 'text')
 // 批2-1：self_note schema 要声明 corrections 翻页实际读取的 cursor/limit
 assert.equal(toolHold[0].parameters.properties.cursor.type, 'string')
