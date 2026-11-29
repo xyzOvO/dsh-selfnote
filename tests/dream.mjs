@@ -20,6 +20,7 @@ process.env.DSH_MEMORY_DIR = join(dir, 'memory')
 mkdirSync(join(dir, 'memory'), { recursive: true })
 
 const dream = await import('../lib/dream.js')
+const { contentId } = await import('../lib/explain.js')
 
 const base = (over = {}) => ({
   target: { kind: 'fact', id: 'f1' },
@@ -86,5 +87,133 @@ assert.equal(all[0].target.id, 'm5', '丢的是最旧的 5 条')
 assert.equal(all[199].target.id, 'm204', '最新一条必须留下')
 console.log('5. 池子上限 200，满了丢最旧留最新')
 
-console.log('\n存储节 5 项通过')
+/* ================= 检测节：五类机械检测 ================= */
+
+const DAY = 86400000
+const iso = (daysAgo) => new Date(Date.now() - daysAgo * DAY).toISOString().slice(0, 10)
+
+/* ---------------- 6. 引用失效：只降级不删 ---------------- */
+
+const staleFacts = [
+  { id: 'f-stale', text: '某事实', status: 'approved', citation: { sessionId: 'gone', index: 1 } },
+  { id: 'f-ok', text: '另一事实', status: 'approved', citation: { sessionId: 'alive', index: 2 } },
+]
+const fakeCheck = (c) => ({ ok: c.sessionId === 'alive', error: c.sessionId === 'alive' ? '' : '找不到会话' })
+const stale = dream.detectStaleCitations({ facts: staleFacts, sessions: [], checkCitation: fakeCheck })
+assert.equal(stale.length, 1, '只有引文核不回的那条进报告')
+assert.equal(stale[0].action, 'downgrade', '引用失效只降级，不删除')
+assert.equal(stale[0].target.id, 'f-stale')
+assert.match(stale[0].reason, /证据/, '理由要说清是证据问题')
+console.log('6. 引用失效 → downgrade，理由含证据，不删')
+
+/* ---------------- 7. 过期：approved + 超 180 天 + 时效词，不看 heat ---------------- */
+
+const expiredFacts = [
+  { id: 'f-exp', text: '目前我们用旧方案', status: 'approved', created: iso(200) },
+  { id: 'f-timeless', text: '他偏好先看结论', status: 'approved', created: iso(200) },
+  { id: 'f-retired', text: '目前的东西', status: 'retired', created: iso(200) },
+  { id: 'f-recent', text: '目前的方案', status: 'approved', created: iso(1) },
+]
+const exp = dream.detectExpired({ facts: expiredFacts, now: Date.now() })
+assert.equal(exp.length, 1, '只有 approved + 过期 + 时效词才建议退休')
+assert.equal(exp[0].action, 'retire')
+assert.equal(exp[0].target.id, 'f-exp')
+console.log('7. 过期 → 只有 approved+超期+时效词才 retire，heat/无时效词不算')
+
+/* ---------------- 8. 重复：NFKC + 空白折叠，notes 同 key ---------------- */
+
+const dupNotes = [
+  { key: 'style.length', text: '先看结论', tier: 'stable' },
+  { key: 'style.length', text: '先 看 结论', tier: 'stable' },
+  { key: 'other', text: '别的东西', tier: 'stable' },
+]
+const dupFacts = [
+  { id: 'f1', text: '他住在北京', status: 'approved' },
+  { id: 'f2', text: '他住在北京', status: 'approved' },
+]
+const dups = dream.detectDuplicates({ notes: dupNotes, facts: dupFacts })
+assert.ok(dups.some((d) => d.target.kind === 'note' && d.action === 'merge' && d.target.key === 'style.length'), '同 key 的 note 归一化后重复 → merge')
+assert.ok(dups.some((d) => d.target.kind === 'fact' && d.action === 'merge'), '同正文的 fact → merge')
+console.log('8. 重复 → note 同 key + fact 同正文归一化后 merge')
+
+/* ---------------- 9. 对立：同 key + 整词否定才报，两边都留 ---------------- */
+
+const conflictNotes = [
+  { key: 'tool', text: '用 vim', tier: 'stable' },
+  { key: 'tool', text: '不用 vim', tier: 'stable' },
+  { key: 'greet', text: '我不是来说这个的', tier: 'stable' },
+  { key: 'greet', text: '你好', tier: 'stable' },
+]
+const conflicts = dream.detectConflicts({ notes: conflictNotes })
+assert.equal(conflicts.length, 1, '只有同 key + 整词对立才报；"我不是来说这个的"不报')
+assert.equal(conflicts[0].action, 'conflict')
+assert.ok(conflicts[0].conflictWith, '要带 conflictWith 指向另一条，不猜对错')
+console.log('9. 对立 → 同 key 整词否定才报，带 conflictWith 两边都留')
+
+/* ---------------- 10. 会话级残留：90 天无活动才提示 ---------------- */
+
+const tok = contentId('s1')
+const residueNotes = [
+  { text: '会话级记忆', session: tok, tier: 'stable', date: '' },
+  { text: '长期记忆', session: '', tier: 'stable', date: '' },
+]
+const residue = dream.detectSessionResidue({
+  notes: residueNotes,
+  sessions: [{ id: 's1', mtime: Date.now() - 100 * DAY }],
+  now: Date.now(),
+  inactivityDays: 90,
+})
+assert.equal(residue.length, 1, '只有会话级且 90 天无活动的才提示')
+assert.equal(residue[0].action, 'confirm')
+assert.equal(dream.detectSessionResidue({
+  notes: residueNotes,
+  sessions: [{ id: 's1', mtime: Date.now() - 30 * DAY }],
+  now: Date.now(),
+  inactivityDays: 90,
+}).length, 0, '30 天内有活动不提示')
+console.log('10. 会话级残留 → 90 天无活动才 confirm 提示')
+
+/* ---------------- 11. secrets 脱敏：只按名字指代 ---------------- */
+
+assert.match(dream.redactSecrets('token=abc123'), /<redacted>/, '密钥值要替换掉')
+assert.doesNotMatch(dream.redactSecrets('token=abc123'), /abc123/, '原文密钥不许留在报告里')
+assert.equal(dream.redactSecrets('普通文本'), '普通文本', '普通文本不动')
+console.log('11. secrets 脱敏：值 → <redacted>，普通文本不动')
+
+/* ---------------- 12. scan 编排：五类汇总 + 补 id/时间/status + 落盘 ---------------- */
+
+dream.writeDreams([]) // 清空前面的池子，scan 从这里干净起步
+const scanFacts = [
+  { id: 'f-s', text: '目前旧方案', status: 'approved', created: iso(200), citation: { sessionId: 'gone', index: 1 } },
+  { id: 'f-d1', text: '同一事实', status: 'approved' },
+  { id: 'f-d2', text: '同一事实', status: 'approved' },
+]
+const scanNotes = [
+  { key: 'tool', text: '用 vim', tier: 'stable' },
+  { key: 'tool', text: '不用 vim', tier: 'stable' },
+]
+const scanResult = dream.scan({
+  sessionCount: 5,
+  now: Date.now(),
+  io: {
+    readNotes: () => scanNotes,
+    readFacts: () => scanFacts,
+    listSessions: () => [],
+    readSession: () => ({ records: [] }),
+    checkCitation: (c) => ({ ok: c.sessionId === 'alive', error: c.sessionId === 'alive' ? '' : '找不到' }),
+  },
+})
+assert.ok(scanResult.added >= 3, '五类检测汇总后至少落盘 3 条（失效/过期/重复/对立）')
+assert.ok(scanResult.summary.stale >= 1 && scanResult.summary.duplicate >= 1 && scanResult.summary.conflict >= 1, 'summary 分类计数要齐')
+const stored = dream.readDreams()
+assert.equal(stored.length, scanResult.added)
+for (const row of stored) {
+  assert.match(row.dream_id, /^[0-9a-f]{12}$/, 'scan 产出必须带 dream_id')
+  assert.notEqual(row.created, '', 'scan 产出必须带 created')
+  assert.equal(row.status, 'pending', 'scan 产出必须是 pending，等人审')
+}
+console.log('12. scan 编排：五类汇总 + 补 id/时间/pending + 落盘')
+
+console.log('\n检测节 7 项通过')
+console.log('\n存储节 5 项 + 检测节 7 项全部通过')
 process.exit(0)
