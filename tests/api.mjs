@@ -1737,6 +1737,28 @@ console.log('57. 半衰期/画像上限/纠偏游标都在 state 里，越界被
   console.log('73. memory_dream：scan/report/apply 接线，未指定 id 零落盘')
 }
 
+/* 74. memory_dream scan 必须注入真实 IO：造一条过期事实，scan 真能扫出待审建议（钉死第 73 项假绿） */
+{
+  const dreamTool = toolHold.find((tool) => tool.name === 'memory_dream')
+  assert.ok(dreamTool, '必须注册 memory_dream 工具')
+  const { writeFacts } = await import('../lib/memory.js')
+  const dream = await import('../lib/dream.js')
+  dream.writeDreams([]) // 清空报告池，只看本次 scan 产出
+
+  // 已批准 + 2020 年创建 + 正文含时效词 → 命中过期检测
+  writeFacts([{
+    id: 'fact-e2e-expired', text: '现行方案今年仍然有效', status: 'approved',
+    created: '2020-01-01', kind: 'fact', channel: 'rel', tags: [],
+    citation: { sessionId: 's-e2e', index: 0 },
+  }])
+
+  const scanned = await dreamTool.execute({ action: 'scan', sessions: 3 })
+  assert.ok(scanned && typeof scanned === 'object', 'scan 返回对象')
+  assert.ok(scanned.added >= 1, 'scan 应扫出至少一条待审建议（若注入空 IO 则恒为 0，属假绿）')
+  assert.ok((scanned.summary.expired ?? 0) >= 1, 'summary.expired 至少 1，证明过期检测真的跑了')
+  console.log('74. memory_dream scan 注入真实 IO：过期事实能扫出待审建议')
+}
+
 console.log('\n全部通过（data dir: ' + dir + '）')
 
 process.exit(0)
