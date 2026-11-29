@@ -303,6 +303,111 @@ assert.equal(rUnknown.applied, 0)
 assert.equal(rUnknown.failed, 1, '未知 id 进 failed，不静默吞掉')
 console.log('16. 成功标 accepted，未知 id 进 failed')
 
-console.log('\napply 节 4 项通过')
-console.log('\n存储 5 + 检测 7 + apply 4 = 16 项全部通过')
+/* ---------------- 17. 写函数返回 {ok:false} 必须记 failed，不许静默标 accepted（审查 H2） ---------------- */
+
+dream.writeDreams([])
+dream.appendDreams([base({
+  dream_id: 'ccccccccccc1',
+  action: 'correct', target: { kind: 'fact', id: 'f-gone' }, new: '订正后',
+})])
+const goneRow = dream.readDreams()[0]
+const failApis = {
+  setFactStatus: () => ({ ok: false, error: '找不到事实' }),
+  setFactText: () => ({ ok: false, error: '没有这条记忆（可能刚被改过）' }),
+  stageFact: () => ({ ok: false, error: '缺少 citation' }),
+  readNotes: () => [],
+  updateNote: () => ({ ok: false, error: '没有这一条' }),
+}
+const rFail = dream.applyDreams({ ids: [goneRow.dream_id], apply: failApis })
+assert.equal(rFail.applied, 0, '写函数 {ok:false} 不许算成功')
+assert.equal(rFail.failed, 1, '写函数 {ok:false} 必须进 failed')
+assert.ok(String(rFail.errors[0]?.error ?? '').includes('没有这条记忆'), 'error 要写清真实原因')
+assert.equal(dream.readDreams()[0].status, 'pending', '失败不标 accepted')
+console.log('17. 写函数 {ok:false} → failed 且保持 pending（不静默吞）')
+
+/* ---------------- 18. add 必须带 citation，并检查 stageFact 返回（审查 H1） ---------------- */
+
+dream.writeDreams([])
+dream.appendDreams([base({
+  dream_id: 'ccccccccccc2',
+  action: 'add', target: { kind: 'fact', id: '' }, new: '新增规则',
+  evidence: { sessionId: 's-add', index: 7, quote: '' },
+})])
+const addRow = dream.readDreams()[0]
+let stagedInput = null
+const rAdd = dream.applyDreams({
+  ids: [addRow.dream_id],
+  apply: { stageFact: (input) => { stagedInput = input; return { ok: true, fact: { id: 'f-new' } } } },
+})
+assert.equal(rAdd.applied, 1)
+assert.ok(stagedInput, 'add 调 stageFact')
+assert.equal(stagedInput.citation?.sessionId, 's-add', 'add 从 evidence 构造 citation（否则 stageFact 必失败）')
+assert.equal(stagedInput.citation?.index, 7)
+
+dream.writeDreams([])
+dream.appendDreams([base({
+  dream_id: 'ccccccccccc3',
+  action: 'add', target: { kind: 'fact', id: '' }, new: '另一条',
+  evidence: { sessionId: 's-add', index: 8, quote: '' },
+})])
+const addRow2 = dream.readDreams()[0]
+const rAddFail = dream.applyDreams({
+  ids: [addRow2.dream_id],
+  apply: { stageFact: () => ({ ok: false, error: '这条已经记过了' }) },
+})
+assert.equal(rAddFail.failed, 1, 'stageFact {ok:false} 也要进 failed')
+assert.equal(dream.readDreams()[0].status, 'pending')
+console.log('18. add 从 evidence 构造 citation，stageFact 失败进 failed')
+
+/* ---------------- 19. merge 完整映射 + note merge 不空操作（审查 H3） ---------------- */
+
+dream.writeDreams([])
+dream.appendDreams([
+  base({ dream_id: 'ccccccccccc4', action: 'merge', target: { kind: 'fact', id: 'f-dup' }, new: 'f-keep', old: '重复文本' }),
+  base({ dream_id: 'ccccccccccc5', action: 'merge', target: { kind: 'note', key: 'k-dup' }, old: '重复笔记' }),
+])
+const mergeRows = dream.readDreams()
+const spy19 = []
+const rMerge = dream.applyDreams({
+  ids: mergeRows.map((r) => r.dream_id),
+  apply: {
+    setFactStatus: (...a) => { spy19.push(['status', ...a]); return { ok: true } },
+    setFactText: (...a) => { spy19.push(['text', ...a]); return { ok: true } },
+    readNotes: () => [{ key: 'k-dup', text: '重复笔记' }, { key: 'k-dup', text: '重复笔记2' }],
+    updateNote: (...a) => { spy19.push(['update', ...a]); return { ok: true } },
+  },
+})
+const retired = spy19.find((c) => c[0] === 'status' && c[1] === 'f-dup')
+assert.ok(retired, '被并条目 retire')
+assert.equal(retired[2], 'retired')
+assert.equal(retired[3]?.supersededBy, 'f-keep', 'supersededBy 从 new 派生，scan 没显式写也不能丢')
+assert.equal(rMerge.failed, 1, 'note 类 merge 无明确保留文本 → failed，禁止空操作计入 applied')
+console.log('19. merge：supersededBy 从 new 派生 + note merge 不空操作')
+
+/* ---------------- 20. secrets 脱敏覆盖 conflictWith / hint（审查 M1） ---------------- */
+
+dream.writeDreams([])
+dream.scan({
+  now: Date.now(),
+  io: {
+    readNotes: () => [
+      { key: 'k', text: '用 vim token=leakme999' },
+      { key: 'k', text: '不用 vim token=hunter222' },
+    ],
+    readFacts: () => [], listSessions: () => [], checkCitation: () => ({ ok: false }),
+  },
+})
+const conflictRow = dream.readDreams().find((r) => r.action === 'conflict')
+assert.ok(conflictRow, '对立检测产出 conflict')
+assert.ok(!JSON.stringify(conflictRow).includes('leakme999'), 'conflictWith/hint 里的密钥值也要脱敏')
+console.log('20. conflictWith / hint 也做 secrets 脱敏')
+
+/* ---------------- 21. listDreams limit=0 返回空页（审查 L1） ---------------- */
+
+dream.writeDreams([base({ dream_id: 'ccccccccccc6' })])
+assert.equal(dream.listDreams({ limit: 0 }).items.length, 0, 'limit=0 返回空页')
+console.log('21. listDreams limit=0 → 空页')
+
+console.log('\napply 节 9 项通过')
+console.log('\n存储 5 + 检测 7 + apply 9 = 21 项全部通过')
 process.exit(0)
