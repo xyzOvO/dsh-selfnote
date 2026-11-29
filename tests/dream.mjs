@@ -214,6 +214,95 @@ for (const row of stored) {
 }
 console.log('12. scan 编排：五类汇总 + 补 id/时间/pending + 落盘')
 
-console.log('\n检测节 7 项通过')
-console.log('\n存储节 5 项 + 检测节 7 项全部通过')
+/* ================= apply 节：人审后逐条落盘 ================= */
+
+/* ---------------- 13. 未指定 id：绝不落盘 ---------------- */
+
+dream.writeDreams([])
+dream.appendDreams([base({ action: 'downgrade', target: { kind: 'fact', id: 'fa' } })])
+const spy0 = []
+const noop = {
+  setFactStatus: (...a) => spy0.push(['status', ...a]),
+  setFactText: (...a) => spy0.push(['text', ...a]),
+  stageFact: (...a) => spy0.push(['stage', ...a]),
+  updateNote: (...a) => spy0.push(['update', ...a]),
+  appendNote: (...a) => spy0.push(['append', ...a]),
+  readNotes: () => [],
+  writeNotes: () => {},
+}
+const r0 = dream.applyDreams({ ids: [], apply: noop })
+assert.equal(r0.applied, 0)
+assert.equal(spy0.length, 0, 'ids 为空时一个回调都不许调用')
+assert.equal(dream.readDreams()[0].status, 'pending', '未落盘的仍是 pending')
+console.log('13. 未指定 id → 零回调、零落盘')
+
+/* ---------------- 14. 逐 action 映射 ---------------- */
+
+dream.writeDreams([])
+const rows = [
+  base({ action: 'downgrade', target: { kind: 'fact', id: 'f-down' }, old: 'x' }),
+  base({ action: 'retire', target: { kind: 'fact', id: 'f-ret' }, old: 'x' }),
+  base({ action: 'correct', target: { kind: 'fact', id: 'f-cor' }, new: '订正后' }),
+  base({ action: 'add', target: { kind: 'fact', id: '' }, new: '新增事实' }),
+  base({ action: 'merge', target: { kind: 'fact', id: 'f-merge' }, new: 'f-keep', supersededBy: 'f-keep' }),
+  base({ action: 'conflict', target: { kind: 'fact', id: 'f-conf' }, conflictWith: '另一条' }),
+  base({ action: 'confirm', target: { kind: 'note', key: 'k-confirm' }, old: '仅提示' }),
+]
+dream.appendDreams(rows)
+const applyRows = dream.readDreams()
+const spy = []
+const fake = {
+  setFactStatus: (id, status, meta) => spy.push(['status', id, status, meta]),
+  setFactText: (id, text, meta) => spy.push(['text', id, text, meta]),
+  stageFact: (input) => spy.push(['stage', input, String(input?.text ?? '')]),
+  updateNote: (i, text, limits, meta) => spy.push(['update', i, text, limits, meta]),
+  appendNote: (text, limits, meta) => spy.push(['append', text, limits, meta]),
+  readNotes: () => [{ key: 'kn', text: '旧', session: 'abc123def456' }],
+  writeNotes: (list) => spy.push(['writeNotes', list]),
+}
+const r1 = dream.applyDreams({ ids: applyRows.map((r) => r.dream_id), apply: fake })
+assert.equal(r1.applied, applyRows.length, '所有 id 都应成功落盘')
+assert.ok(spy.some((c) => c[0] === 'status' && c[1] === 'f-down' && c[2] === 'candidate'), 'downgrade → candidate')
+assert.ok(spy.some((c) => c[0] === 'status' && c[1] === 'f-ret' && c[2] === 'retired'), 'retire → retired')
+assert.ok(spy.some((c) => c[0] === 'text' && c[1] === 'f-cor' && c[2] === '订正后'), 'correct fact → setFactText')
+assert.ok(spy.some((c) => c[0] === 'stage' && c[2] === '新增事实'), 'add → stageFact')
+assert.ok(spy.some((c) => c[0] === 'status' && c[1] === 'f-merge' && c[2] === 'retired'), 'merge → 被并条目 retired')
+assert.ok(!spy.some((c) => c[0] === 'status' && c[1] === 'f-conf'), 'conflict → 不改状态')
+assert.ok(!spy.some((c) => c[0] === 'stage' && c[2] === '仅提示'), 'confirm → 不落盘')
+console.log('14. 逐 action 映射：downgrade/retire/correct/add/merge/conflict/confirm')
+
+/* ---------------- 15. note correct 不丢 @session（别让功能相互冲突） ---------------- */
+
+dream.writeDreams([])
+dream.appendDreams([base({ action: 'correct', target: { kind: 'note', key: 'kn' }, new: '改后文本' })])
+const noteRow = dream.readDreams()[0]
+const spy2 = []
+const fake2 = {
+  setFactStatus: (...a) => spy2.push(['status', ...a]),
+  setFactText: (...a) => spy2.push(['text', ...a]),
+  stageFact: (...a) => spy2.push(['stage', ...a]),
+  updateNote: (i, text, limits, meta) => spy2.push(['update', i, text, limits, meta]),
+  appendNote: (...a) => spy2.push(['append', ...a]),
+  readNotes: () => [{ key: 'kn', text: '旧', session: 'abc123def456' }],
+  writeNotes: (list) => spy2.push(['writeNotes', list]),
+}
+dream.applyDreams({ ids: [noteRow.dream_id], apply: fake2 })
+const upd = spy2.find((c) => c[0] === 'update')
+assert.ok(upd, 'note correct 走 updateNote')
+assert.equal(upd[1], 0, '下标从 readNotes 找 key 得到')
+assert.equal(upd[2], '改后文本')
+assert.ok(!upd[3] || (!('key' in upd[3]) && !('session' in upd[3])), 'meta 绝不传 key/session，否则抹掉 @session 标记')
+console.log('15. note correct 走 updateNote 且 meta 不传 key/session（@session 不丢）')
+
+/* ---------------- 16. 成功后标 accepted，未知 id 进 failed ---------------- */
+
+const after = dream.readDreams().filter((r) => r.status === 'accepted')
+assert.ok(after.length >= 1, '落盘成功的 dream 标 accepted')
+const rUnknown = dream.applyDreams({ ids: ['deadbeef1234'], apply: fake2 })
+assert.equal(rUnknown.applied, 0)
+assert.equal(rUnknown.failed, 1, '未知 id 进 failed，不静默吞掉')
+console.log('16. 成功标 accepted，未知 id 进 failed')
+
+console.log('\napply 节 4 项通过')
+console.log('\n存储 5 + 检测 7 + apply 4 = 16 项全部通过')
 process.exit(0)
