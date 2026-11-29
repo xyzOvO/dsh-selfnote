@@ -149,5 +149,5 @@ console.log('11. 人格合并：不覆盖，冲突留给旁路文件')
   console.log('12. 导出剔除会话级记忆，counts 同源、bundle 不带 session')
 }
 
-console.log('\n11 项全部通过')
+console.log('\n全部通过')
 

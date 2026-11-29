@@ -1628,6 +1628,7 @@ console.log('57. 半衰期/画像上限/纠偏游标都在 state 里，越界被
   assert.ok(st.notes.some((n) => /旁路该显示的长期记忆/.test(n.text)), '设置页 notes 列表要含长期条目')
   const notesRow = st.files.find((f) => f.key === 'notes')
   assert.equal(notesRow.count, '1 条', '文件清单条数只数可见条目，不数会话级')
+  assert.equal(st.sessionNotes, 1, '会话级条数要单独交给设置页，免得用户以为写丢了')
   const budgetText = JSON.stringify(st.budget)
   assert.ok(!budgetText.includes('旁路不该显示的会话记忆'), 'budget 不该带会话级文本') // 防御性：budget 只给字数
   assert.ok(st.budget.notes > 0, 'budget 仍要如实计入长期条目的字数')
@@ -1668,6 +1669,32 @@ console.log('57. 半衰期/画像上限/纠偏游标都在 state 里，越界被
   console.log('71. keyAfter 带会话维度：touchFacts 重算后 A/B 交替不串会话记忆')
 }
 
-console.log('\n60 项全部通过（data dir: ' + dir + '）')
+/* 72. 设置页列表带真实存储下标：会话级条目被藏起来后，「改/删」不能落到它头上 */
+{
+  const { writeNotes, notesPath } = await import('../lib/store.js')
+  // 会话级排在前面（存储下标 0）、长期条目在后（下标 1）；设置页只看得见后者
+  writeNotes([
+    { date: '2026-11-29', tier: 'stable', pin: false, key: '', session: 'abc123def456', text: '藏起来的会话记忆' },
+    { date: '2026-11-29', tier: 'stable', pin: false, key: '', text: '列表里能看见的长期记忆' },
+  ])
+  const st = (await call('GET', '/api/selfnote/state')).payload
+  assert.equal(st.notes.length, 1, '设置页只显示可见条目')
+  assert.equal(st.notes[0].text, '列表里能看见的长期记忆')
+  // 列表变短了，UI 不能再用「列表长度倒推」当下标：必须由后端给出真实存储下标
+  assert.equal(st.notes[0].index, 1, '可见条目要带真实存储下标，否则改/删会落到被藏起来的条目上')
+  const upd = await call('POST', '/api/selfnote/note/update', { index: st.notes[0].index, text: '改成：先跑验收再交付' })
+  assert.equal(upd.status, 200, '按下标改应当成功')
+  let raw = readFileSync(notesPath(), 'utf8')
+  assert.match(raw, /藏起来的会话记忆/, '会话级条目不能被误改')
+  assert.match(raw, /改成：先跑验收再交付/, '改的必须是列表里那一条')
+  const del = await call('POST', '/api/selfnote/note/delete', { index: st.notes[0].index })
+  assert.equal(del.status, 200, '按下标删应当成功')
+  raw = readFileSync(notesPath(), 'utf8')
+  assert.match(raw, /藏起来的会话记忆/, '删除不能落到被藏起来的会话级条目上')
+  assert.doesNotMatch(raw, /改成：先跑验收再交付/, '删掉的是列表里那一条')
+  console.log('72. 设置页列表带真实存储下标：改/删不会落到被藏起来的会话级条目上')
+}
+
+console.log('\n全部通过（data dir: ' + dir + '）')
 
 process.exit(0)
