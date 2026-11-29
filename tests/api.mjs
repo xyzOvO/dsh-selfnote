@@ -53,7 +53,7 @@ apply(ctx, {})
 
 assert.ok(handler, '没有注册 /api/selfnote 路由')
 const toolNames = toolHold.map((tool) => tool.name)
-assert.deepEqual(toolNames, ['self_note', 'memory_recall', 'memory_stage', 'memory_search', 'memory_write', 'selfnote_review', 'selfnote_extract'])
+assert.deepEqual(toolNames, ['self_note', 'memory_recall', 'memory_stage', 'memory_search', 'memory_write', 'selfnote_review', 'selfnote_extract', 'memory_dream'])
 assert.equal(toolHold[0].output.render({}, { action: 'stats', entries: 0, chars: 0, maxChars: 1, maxEntries: 1, archiveFiles: 0 })[0].type, 'text')
 // 批2-1：self_note schema 要声明 corrections 翻页实际读取的 cursor/limit
 assert.equal(toolHold[0].parameters.properties.cursor.type, 'string')
@@ -1693,6 +1693,44 @@ console.log('57. 半衰期/画像上限/纠偏游标都在 state 里，越界被
   assert.match(raw, /藏起来的会话记忆/, '删除不能落到被藏起来的会话级条目上')
   assert.doesNotMatch(raw, /改成：先跑验收再交付/, '删掉的是列表里那一条')
   console.log('72. 设置页列表带真实存储下标：改/删不会落到被藏起来的会话级条目上')
+}
+
+/* 73. memory_dream 工具：scan 出报告 / report 列 pending / apply 未指定 id 零落盘 */
+{
+  const dreamTool = toolHold.find((tool) => tool.name === 'memory_dream')
+  assert.ok(dreamTool, '必须注册 memory_dream 工具')
+  assert.deepEqual(dreamTool.parameters.properties.action.enum, ['scan', 'report', 'apply'])
+
+  const { DREAMS_PATH } = await import('../lib/dream.js')
+  const { readFileSync: rfs } = await import('node:fs')
+
+  // scan：跑一次，产报告文件（本夹具无会话/facts/notes，added 可为 0，但报告文件要就位或 None 场景合理）
+  const scanned = await dreamTool.execute({ action: 'scan', sessions: 3 })
+  assert.ok(scanned && typeof scanned === 'object', 'scan 返回对象')
+  assert.ok('added' in scanned && 'summary' in scanned, 'scan 返回 added + summary')
+
+  // 放一条真 pending 建议，report 要能列出来
+  const dream = await import('../lib/dream.js')
+  dream.writeDreams([])
+  dream.appendDreams([{
+    dream_id: dream.dreamId({ action: 'downgrade', target: { kind: 'fact', id: 'f-r72' }, sessionId: 's', index: 1 }),
+    created: '2026-11-30T00:00:00.000Z',
+    target: { kind: 'fact', id: 'f-r72' },
+    action: 'downgrade',
+    reason: '测试用',
+    status: 'pending',
+  }])
+  const report = await dreamTool.execute({ action: 'report' })
+  assert.ok(report && typeof report === 'object', 'report 返回对象')
+  const items = Array.isArray(report) ? report : (report.items ?? [])
+  assert.ok(items.length >= 1, 'report 列出 pending 建议')
+
+  // apply 未指定 id：记忆与报告都不许动
+  const beforeRaw = rfs(DREAMS_PATH, 'utf8')
+  const applied = await dreamTool.execute({ action: 'apply' })
+  assert.equal(applied?.applied ?? 0, 0, '未指定 id 零落盘')
+  assert.equal(rfs(DREAMS_PATH, 'utf8'), beforeRaw, '报告字节不变')
+  console.log('73. memory_dream：scan/report/apply 接线，未指定 id 零落盘')
 }
 
 console.log('\n全部通过（data dir: ' + dir + '）')
