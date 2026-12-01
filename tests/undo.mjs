@@ -118,12 +118,14 @@ check('revertRun 真的把状态改回去，不是只给个计划', () => {
   }
   undo.appendUndo([
     { runId: 'r1', action: 'accept', source: 'fact', target: { kind: 'fact', id: 'f1' }, before: { status: 'candidate' }, at: '2026-12-01T00:00:00Z' },
-    { runId: 'r1', action: 'accept', source: 'dream', target: { kind: 'fact', id: 'd1' }, before: { status: 'pending' }, at: '2026-12-01T00:00:00Z' },
+    // dream 触发的改动，账本记的也必须是「被改的那条记忆」，不是那条纠错建议自己
+    { runId: 'r1', action: 'accept', source: 'dream', dreamId: 'dr1', target: { kind: 'fact', id: 'f2' }, before: { status: 'approved' }, at: '2026-12-01T00:00:00Z' },
   ])
   const r = undo.revertRun({ runId: 'r1', io })
   assert.equal(r.reverted, 2)
   assert.deepEqual(calls[0], ['fact', 'f1', 'candidate'])
-  assert.deepEqual(calls[1], ['dream', ['d1'], 'pending'])
+  assert.deepEqual(calls[1], ['fact', 'f2', 'approved'], '记忆要回到改动前的状态')
+  assert.deepEqual(calls[2], ['dream', ['dr1'], 'pending'], '顺带把那条纠错建议退回待审')
   assert.equal(undo.readUndo({ runId: 'r1' }).every((row) => row.reverted === true), true, '回滚过的条目要标上')
 })
 

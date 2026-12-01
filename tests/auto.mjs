@@ -64,7 +64,8 @@ check('合并重复 → 自动并，并留取代指针', () => {
 check('真实路径：冲突里旧的那条已过期，产出的建议要标出来', () => {
   const found = dreamMod.detectConflicts({
     notes: [
-      { text: '这个项目用 TypeScript', key: 'stack.lang', date: '2020-01-01' },
+      // 「目前」是关键：光凭日期老不算过期，长期偏好本来就会一直有效
+      { text: '这个项目目前用 TypeScript', key: 'stack.lang', date: '2020-01-01' },
       { text: '这个项目不用 TypeScript', key: 'stack.lang', date: '2026-12-01' },
     ],
     facts: [],
