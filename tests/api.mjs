@@ -53,7 +53,7 @@ apply(ctx, {})
 
 assert.ok(handler, '没有注册 /api/selfnote 路由')
 const toolNames = toolHold.map((tool) => tool.name)
-assert.deepEqual(toolNames, ['self_note', 'memory_recall', 'memory_stage', 'memory_search', 'memory_write', 'selfnote_review', 'selfnote_extract', 'memory_dream'])
+assert.deepEqual(toolNames, ['self_note', 'memory_recall', 'memory_stage', 'memory_search', 'memory_write', 'selfnote_review', 'selfnote_extract', 'memory_dream', 'memory_pending', 'memory_undo'])
 // 批 Task5：写入轻引导——self_note / memory_stage 的说明要提醒「写成可复用规则，别记流水账」
 assert.match(toolHold[0].description, /可复用规则|流水账|未来.*用/, 'self_note 说明要有写入轻引导')
 const stageToolDef = toolHold.find((tool) => tool.name === 'memory_stage')
@@ -1760,5 +1760,27 @@ console.log('57. 半衰期/画像上限/纠偏游标都在 state 里，越界被
 }
 
 console.log('\n全部通过（data dir: ' + dir + '）')
+
+/* 74. memory_pending / memory_undo：空输入也要说清楚，不能静默成功 */
+{
+  const pendingTool = toolHold.find((tool) => tool.name === 'memory_pending')
+  assert.ok(pendingTool, '必须注册 memory_pending 工具')
+  const list = await pendingTool.execute({ action: 'list' })
+  assert.equal(list.ok, true, 'list 应该能跑')
+  assert.ok(Array.isArray(list.items), 'items 必须是数组')
+  assert.equal(typeof list.pending, 'number', '要给出待办总数')
+  const empty = await pendingTool.execute({ action: 'accept', ids: [] })
+  assert.equal(empty.ok, false, 'accept 不给 id 必须报错，不能假装成功')
+  assert.ok(/ids/.test(empty.error), '错误里要说清缺什么')
+
+  const undoTool = toolHold.find((tool) => tool.name === 'memory_undo')
+  assert.ok(undoTool, '必须注册 memory_undo 工具')
+  const ledger = await undoTool.execute({ action: 'list' })
+  assert.equal(ledger.ok, true)
+  assert.ok(Array.isArray(ledger.entries))
+  const noRun = await undoTool.execute({ action: 'revert' })
+  assert.equal(noRun.ok, false, 'revert 不给 run_id 必须报错')
+  console.log('74. memory_pending / memory_undo：接线正常，空输入有明确报错')
+}
 
 process.exit(0)
