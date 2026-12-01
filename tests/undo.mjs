@@ -101,5 +101,46 @@ check('上限与坏行文件同时存在时也不崩', () => {
   assert.equal(undo.readUndo({}).length, 0)
 })
 
+console.log('5. 回滚')
+
+check('revertRun 真的把状态改回去，不是只给个计划', () => {
+  undo.writeUndo([])
+  const calls = []
+  const io = {
+    setFactStatus: (id, status) => {
+      calls.push(['fact', id, status])
+      return { ok: true }
+    },
+    setDreamStatus: (ids, status) => {
+      calls.push(['dream', ids, status])
+      return { ok: true, changed: ids.length }
+    },
+  }
+  undo.appendUndo([
+    { runId: 'r1', action: 'accept', source: 'fact', target: { kind: 'fact', id: 'f1' }, before: { status: 'candidate' }, at: '2026-12-01T00:00:00Z' },
+    { runId: 'r1', action: 'accept', source: 'dream', target: { kind: 'fact', id: 'd1' }, before: { status: 'pending' }, at: '2026-12-01T00:00:00Z' },
+  ])
+  const r = undo.revertRun({ runId: 'r1', io })
+  assert.equal(r.reverted, 2)
+  assert.deepEqual(calls[0], ['fact', 'f1', 'candidate'])
+  assert.deepEqual(calls[1], ['dream', ['d1'], 'pending'])
+  assert.equal(undo.readUndo({ runId: 'r1' }).every((row) => row.reverted === true), true, '回滚过的条目要标上')
+})
+
+check('已经回滚过的不会重复回滚', () => {
+  const r = undo.revertRun({ runId: 'r1', io: { setFactStatus: () => ({ ok: true }), setDreamStatus: () => ({ ok: true }) } })
+  assert.equal(r.reverted, 0)
+  assert.equal(r.already, 2)
+})
+
+check('回滚失败要如实报，不能假装成功', () => {
+  undo.writeUndo([])
+  undo.appendUndo([{ runId: 'r2', action: 'accept', source: 'fact', target: { kind: 'fact', id: 'f2' }, before: { status: 'candidate' }, at: '2026-12-01T00:00:00Z' }])
+  const r = undo.revertRun({ runId: 'r2', io: { setFactStatus: () => ({ ok: false, error: '写盘失败' }) } })
+  assert.equal(r.reverted, 0)
+  assert.equal(r.failed, 1)
+  assert.ok(/写盘失败/.test(r.errors[0].error ?? ''))
+})
+
 console.log(`\n${pass} 项通过`)
 process.exit(process.exitCode ?? 0)

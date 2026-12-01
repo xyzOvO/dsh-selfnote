@@ -10,6 +10,7 @@ process.env.DSH_SELFNOTE_NO_OPEN = '1'
 
 const auto = await import('../lib/auto.js')
 const undo = await import('../lib/undo.js')
+const dreamMod = await import('../lib/dream.js')
 
 let pass = 0
 const check = (name, fn) => {
@@ -58,6 +59,32 @@ check('合并重复 → 自动并，并留取代指针', () => {
   const d = auto.autoDecide(dream('merge'))
   assert.equal(d.action, 'accept')
   assert.equal(d.why, 'merge-duplicate')
+})
+
+check('真实路径：冲突里旧的那条已过期，产出的建议要标出来', () => {
+  const found = dreamMod.detectConflicts({
+    notes: [
+      { text: '这个项目用 TypeScript', key: 'stack.lang', date: '2020-01-01' },
+      { text: '这个项目不用 TypeScript', key: 'stack.lang', date: '2026-12-01' },
+    ],
+    facts: [],
+  })
+  assert.equal(found.length, 1, '同 key 对立应当产出一条冲突建议')
+  assert.equal(found[0].oldExpired, true, '旧条目三年多没动过，必须标成已过期，否则自动档永远不敢动它')
+  assert.equal(auto.autoDecide({ source: 'dream', ...found[0] }).action, 'accept')
+})
+
+check('真实路径：冲突但旧的还新鲜，仍然交给人', () => {
+  const found = dreamMod.detectConflicts({
+    notes: [
+      { text: '这个项目用 TypeScript', key: 'stack.lang', date: '2026-12-01' },
+      { text: '这个项目不用 TypeScript', key: 'stack.lang', date: '2026-12-02' },
+    ],
+    facts: [],
+  })
+  assert.equal(found.length, 1)
+  assert.equal(found[0].oldExpired, false)
+  assert.equal(auto.autoDecide({ source: 'dream', ...found[0] }).action, 'skip')
 })
 
 check('一次性候选（只出现一次）→ 不自动转正', () => {
