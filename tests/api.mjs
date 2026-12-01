@@ -1787,6 +1787,17 @@ console.log('\n全部通过（data dir: ' + dir + '）')
   const stageTool = toolHold.find((tool) => tool.name === 'memory_stage')
   assert.ok(/自动转正|累加命中/.test(stageTool.description), 'memory_stage 说明里要交代重复提交的去向')
   console.log('75. memory_stage 说明包含自动转正语义')
+
+/* 76. memory_pending run：一轮自动整理要真的跑起来并给出统计 */
+{
+  const pendingTool = toolHold.find((tool) => tool.name === 'memory_pending')
+  const run = await pendingTool.execute({ action: 'run' })
+  assert.equal(run.ok, true, 'run 应该能跑')
+  assert.equal(typeof run.handled, 'number', '要报处理了几条')
+  assert.equal(typeof run.scanned, 'number', '要报扫出几条')
+  assert.ok('scanError' in run, '扫不出来也要说原因')
+  console.log('76. memory_pending run：自动整理一轮跑通（scanned=' + run.scanned + ' handled=' + run.handled + '）')
+}
 }
 }
 

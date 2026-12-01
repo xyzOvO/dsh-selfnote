@@ -163,5 +163,42 @@ check('该跑不该跑：攒够 N 个新会话才触发', () => {
   assert.equal(auto.shouldRun({ lastSessions: 0, sessions: 0, threshold: 10 }), false, '一个会话都没有时不该跑')
 })
 
+check('autoCycle：先扫再处理，扫出来的建议能进这一轮', () => {
+  const calls = []
+  const r = auto.autoCycle({
+    io: {
+      scan: () => {
+        calls.push('scan')
+        return { ok: true, added: 1 }
+      },
+      pendingItems: () => {
+        calls.push('items')
+        return [dream('merge', { id: 'm1' })]
+      },
+      acceptItem: () => {
+        calls.push('accept')
+        return { ok: true }
+      },
+    },
+    runId: 'cycle-1',
+  })
+  assert.deepEqual(calls, ['scan', 'items', 'accept'])
+  assert.equal(r.handled, 1)
+  assert.equal(r.scanned, 1)
+})
+
+check('autoCycle：扫不出来也照常处理已有待办，并把原因带出来', () => {
+  const r = auto.autoCycle({
+    io: {
+      scan: () => ({ ok: false, error: '没有可检测的记忆' }),
+      pendingItems: () => [dream('merge', { id: 'm2' })],
+      acceptItem: () => ({ ok: true }),
+    },
+    runId: 'cycle-2',
+  })
+  assert.equal(r.handled, 1)
+  assert.ok(/没有/.test(r.scanError))
+})
+
 console.log(`\n${pass} 项通过`)
 process.exit(process.exitCode ?? 0)
