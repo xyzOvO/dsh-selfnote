@@ -1816,6 +1816,35 @@ console.log('\n全部通过（data dir: ' + dir + '）')
   console.log('76. memory_pending run：自动整理一轮跑通（scanned=' + run.scanned + ' handled=' + run.handled + '）')
 }
 }
+/* 77. 工具契约：DSH 要求每个工具的 output 必须带 render，缺了整包加载失败 */
+{
+  const missing = toolHold.filter((tool) => typeof tool.output?.render !== 'function').map((tool) => tool.name)
+  assert.deepEqual(missing, [], `这些工具没有 output.render，DSH 会整包加载失败：${missing.join(', ')}`)
+  const badShapes = [undefined, null, {}, { ok: false }, { ok: false, error: '出错' }, { error: '出错' }, { items: 'not-array' }, { entries: 42 }, { items: [null, 3] }, { entries: [null] }]
+  // 只对这两个新 render 做异常输入测试：其他工具的 renderText 假设 value 有 action，不在本次修改范围内
+  for (const name of ['memory_pending', 'memory_undo']) {
+    const tool = toolHold.find((entry) => entry.name === name)
+    for (const bad of badShapes) {
+      const out = tool.output.render({}, bad)
+      assert.ok(Array.isArray(out) && out.length > 0, `${tool.name}.render 对异常输入要返回数组`)
+      assert.equal(typeof out[0].text, 'string', `${tool.name}.render 要返回可读文本`)
+    }
+  }
+
+  const pendingTool = toolHold.find((tool) => tool.name === 'memory_pending')
+  assert.match(pendingTool.output.render({}, { ok: true, items: [], total: 0, pending: 0 })[0].text, /没有待处理/, '空列表要说没有待处理')
+  const listText = pendingTool.output.render({}, { ok: true, items: [{ sourceLabel: '纠错', text: '把 A 改成 B' }], total: 1, pending: 1 })[0].text
+  assert.match(listText, /纠错/)
+  assert.match(listText, /把 A 改成 B/)
+  assert.match(pendingTool.output.render({}, { ok: false, error: '读不到候选' })[0].text, /读不到候选/, '错误要说原因')
+
+  const undoTool = toolHold.find((tool) => tool.name === 'memory_undo')
+  assert.match(undoTool.output.render({}, { ok: true, entries: [], total: 0 })[0].text, /账本是空的/, '空账本要说清')
+  const ledger = undoTool.output.render({}, { ok: true, entries: [{ at: '2026-12-01T10:00:00.000Z', action: 'accept', target: { id: 'fact-1' } }], total: 1 })[0].text
+  assert.match(ledger, /fact-1/)
+  assert.match(undoTool.output.render({}, { ok: false, error: '这一轮没有账本记录' })[0].text, /这一轮没有账本记录/)
+  console.log('77. 工具 output.render 契约：全部声明且异常输入不抛错')
+}
 }
 
 process.exit(0)
