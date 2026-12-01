@@ -1781,6 +1781,13 @@ console.log('\n全部通过（data dir: ' + dir + '）')
   const noRun = await undoTool.execute({ action: 'revert' })
   assert.equal(noRun.ok, false, 'revert 不给 run_id 必须报错')
   console.log('74. memory_pending / memory_undo：接线正常，空输入有明确报错')
+
+/* 75. 工具说明要讲清「重复提交会自己转正」，否则模型不知道该不该再提一次 */
+{
+  const stageTool = toolHold.find((tool) => tool.name === 'memory_stage')
+  assert.ok(/自动转正|累加命中/.test(stageTool.description), 'memory_stage 说明里要交代重复提交的去向')
+  console.log('75. memory_stage 说明包含自动转正语义')
+}
 }
 
 process.exit(0)
