@@ -6,7 +6,7 @@ const bundle = buildBundle({
   notes: [{ date: '2026-11-03', text: '做插件先让它能跑' }],
   facts: [
     { id: 'f1', text: '以后回答先报数字', status: 'approved', hitCount: 3 },
-    { id: 'f2', text: '本机 node 在 D:\\nodejs', status: 'approved', channel: 'env' },
+    { id: 'f2', text: '本机 node 在 /usr/local/bin/node', status: 'approved', channel: 'env' },
   ],
   habits: [{ text: '收到要回收到', status: 'active', tag: '沟通' }],
   config: { heading: '记忆（我写的）', halfLifeDays: 30, 内部字段: '不该带出去' },
