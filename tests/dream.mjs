@@ -427,6 +427,38 @@ dream.writeDreams([base({ dream_id: 'ccccccccccc6' })])
 assert.equal(dream.listDreams({ limit: 0 }).items.length, 0, 'limit=0 返回空页')
 console.log('21. listDreams limit=0 → 空页')
 
+/* ---------- 22–24：空转必须报错 + 检测面扩到 notes ---------- */
+
+const emptyScan = dream.scan({ io: { readNotes: () => [], readFacts: () => [], listSessions: () => [] } })
+assert.equal(emptyScan.ok, false, '没有任何可检测记忆时应报错，而不是静默返回 added:0')
+assert.match(String(emptyScan.error ?? ''), /没有可检测/, `错误文案要说清原因，实际：${emptyScan.error}`)
+assert.equal(emptyScan.added, 0)
+console.log('22. scan 在 notes/facts 全空时明确报错（区分「没输入」与「没问题」）')
+
+dream.writeDreams([])
+const notesOnly = dream.scan({
+  io: {
+    readNotes: () => [{ date: '2026-12-01', text: '只有一条笔记', tier: 'stable', pin: false, key: '', session: '' }],
+    readFacts: () => [],
+    listSessions: () => [],
+  },
+})
+assert.equal(notesOnly.ok, true, '有 notes 就该正常跑，哪怕扫不出问题')
+assert.equal(typeof notesOnly.skipped, 'object', 'summary 要带每类的输入前提标注')
+assert.equal(notesOnly.skipped.conflict, 'no-input', '没有带 key 的笔记时，冲突检测应标 no-input')
+console.log('23. 有输入但无问题时 ok:true 且 summary 标注 no-input')
+
+const oldNotes = dream.detectExpired({
+  facts: [],
+  notes: [{ date: '2026-01-01', text: '现在是草稿阶段，暂时先这样', tier: 'stable', pin: false, key: 'stage.now', session: '' }],
+  now: Date.parse('2026-12-01T00:00:00Z'),
+  noteTtlDays: 14,
+})
+assert.equal(oldNotes.length, 1, '稳定型带时效词且远超保质期，应报一条')
+assert.equal(oldNotes[0].action, 'retire')
+assert.equal(oldNotes[0].target.kind, 'note')
+console.log('24. notes 侧过期检测：稳定型 + 时效词 + 超 4 倍保质期')
+
 console.log('\napply 节 10 项通过')
-console.log('\n存储 5 + 检测 7 + apply 10 = 22 项全部通过')
+console.log('\n存储 5 + 检测 7 + apply 10 + 空转/notes 3 = 25 项全部通过')
 process.exit(0)
