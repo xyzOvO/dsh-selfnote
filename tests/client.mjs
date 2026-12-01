@@ -305,8 +305,34 @@ fetchMode = 'ok'
 fetchState = { facts: { candidates: [] } }
 let confirmTree = await renderConfirm(undefined, '')
 assert.ok(treeText(confirmTree).includes('现在没有需要你确认的记忆'), '空态文案缺失')
-assert.equal(findButtons(confirmTree).length, 0, '空态不该有「记住 / 不记」按钮')
-console.log('4. 空候选显示空态，无操作按钮')
+const emptyBtnTexts = findButtons(confirmTree).map(function (b) { return treeText(b) })
+assert.equal(emptyBtnTexts.some(function (t) { return /记下来|不记了/.test(t) }), false, '空态不该有「记住 / 不记」按钮')
+assert.equal(emptyBtnTexts.some(function (t) { return /人工档|自动档/.test(t) }), true, '档位开关要常驻，空态也在（左侧栏一点就到）')
+console.log('4. 空候选显示空态，无采纳/驳回按钮，档位开关仍在')
+
+/* 4b. 记忆模式开关：常驻页面顶部，点一下就切档并发 /config */
+fetchState = { facts: { candidates: [] }, memoryMode: 'approve' }
+confirmTree = await renderConfirm(undefined, '')
+const modeBtnList = findButtons(confirmTree).filter(function (b) { return /人工档|自动档/.test(treeText(b)) })
+assert.equal(modeBtnList.length, 2, '要有一对档位按钮')
+assert.ok(treeText(confirmTree).includes('当前：人工档'), '要显示当前档位')
+const autoBtn = modeBtnList.find(function (b) { return treeText(b).includes('自动档') })
+autoBtn.props.onClick()
+await settle()
+let modePost = fetchCalls[fetchCalls.length - 1]
+assert.ok(modePost.url.endsWith('/config'), '切档应发往 /config，不能发别的接口')
+assert.deepEqual(JSON.parse(modePost.init.body), { memoryMode: 'auto' })
+// 已是当前档位时再点不该重复发请求
+fetchState = { facts: { candidates: [] }, memoryMode: 'auto' }
+confirmTree = await renderConfirm(fetchState, '')
+const cfgCalls = function () { return fetchCalls.filter(function (c) { return c.url.endsWith('/config') }).length }
+const beforeRepeat = cfgCalls()
+const autoBtn2 = findButtons(confirmTree).filter(function (b) { return treeText(b).includes('自动档') })[0]
+autoBtn2.props.onClick()
+await settle()
+assert.equal(cfgCalls(), beforeRepeat, '已是当前档位就别重复发 /config')
+assert.ok(treeText(confirmTree).includes('当前：自动档'), '自动档要高亮当前状态')
+console.log('4b. 记忆模式开关常驻顶部：点一下切档发 /config，同档不重复发')
 
 fetchMode = 'readFail'
 confirmTree = await renderConfirm(undefined, '')

@@ -1759,6 +1759,23 @@ console.log('57. 半衰期/画像上限/纠偏游标都在 state 里，越界被
   console.log('74. memory_dream scan 注入真实 IO：过期事实能扫出待审建议')
 }
 
+/* 77. 记忆模式两档开关：POST /config 真的改盘，state 立刻回带新值，非法值被拒 */
+{
+  r = await call('POST', '/api/selfnote/config', { memoryMode: 'auto' })
+  assert.equal(r.status, 200, JSON.stringify(r.payload))
+  assert.equal(r.payload.memoryMode, 'auto', 'state 要立刻回带 auto，否则界面切了像没切')
+  assert.equal(JSON.parse(readFileSync(join(dir, 'config.json'), 'utf8')).memoryMode, 'auto', '要真的落盘')
+
+  r = await call('POST', '/api/selfnote/config', { memoryMode: 'approve' })
+  assert.equal(r.status, 200)
+  assert.equal(r.payload.memoryMode, 'approve')
+
+  r = await call('POST', '/api/selfnote/config', { memoryMode: '乱写' })
+  assert.equal(r.status, 400, '非法档位要拒')
+  assert.equal(JSON.parse(readFileSync(join(dir, 'config.json'), 'utf8')).memoryMode, 'approve', '被拒时不该改盘')
+  console.log('77. 记忆模式两档开关：改盘生效、state 立刻回带、非法值 400 不动盘')
+}
+
 console.log('\n全部通过（data dir: ' + dir + '）')
 
 /* 74. memory_pending / memory_undo：空输入也要说清楚，不能静默成功 */
