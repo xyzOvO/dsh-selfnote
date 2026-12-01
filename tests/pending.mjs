@@ -1,0 +1,108 @@
+import assert from 'node:assert/strict'
+import { mkdtempSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+
+const dir = mkdtempSync(join(tmpdir(), 'selfnote-pending-'))
+process.env.DSH_MEMORY_DIR = dir
+process.env.DSH_SELFNOTE_DIR = join(dir, 'selfnote')
+process.env.DSH_SELFNOTE_NO_OPEN = '1'
+
+const { pendingItems, acceptItem, rejectItem, deferItem } = await import('../lib/pending.js')
+
+let pass = 0
+const check = (name, fn) => {
+  try {
+    fn()
+    pass += 1
+    console.log(`  ok ${name}`)
+  } catch (err) {
+    console.log(`  FAIL ${name} —— ${err.message}`)
+    process.exitCode = 1
+  }
+}
+
+const dreams = [
+  { dream_id: 'd00000000001', action: 'retire', status: 'pending', reason: '过期', old: '旧事实', created: '2026-12-01T01:00:00.000Z' },
+  { dream_id: 'd00000000002', action: 'merge', status: 'rejected', reason: '重复', old: '重复条', created: '2026-12-01T02:00:00.000Z' },
+]
+const candidates = [
+  { id: 'rv-1', text: '复核要核回一手原文', risk: 'procedure', verified: true, boundary: true, sampleCount: 8, evidence: [{ sessionId: 's1', index: 3 }] },
+]
+const facts = [
+  { id: 'f-cand', text: '他偏好先看结论', status: 'candidate', created: '2026-12-01T03:00:00.000Z' },
+  { id: 'f-ok', text: '已经采纳的', status: 'approved', created: '2026-11-01T00:00:00.000Z' },
+]
+
+const io = {
+  readDreams: () => dreams,
+  listCandidates: () => candidates,
+  readFacts: () => facts,
+  applyDreams: ({ ids }) => { io.calls.push(['dream', ids]); return { applied: 1, failed: 0 } },
+  setDreamStatus: (ids, status) => { io.calls.push(['dreamStatus', ids, status]); return ids.length },
+  stageCandidate: (id) => { io.calls.push(['review', id]); return { ok: true } },
+  discardCandidate: (id) => { io.calls.push(['reviewReject', id]); return { ok: true } },
+  setFactStatus: (id, status) => { io.calls.push(['fact', id, status]); return { ok: true } },
+  calls: [],
+}
+
+console.log('2. 待确认聚合')
+
+check('三源都进视图，rejected 与 approved 不出现', () => {
+  const items = pendingItems({ io })
+  const ids = items.map((x) => x.id)
+  assert.ok(ids.includes('d00000000001'), 'dream pending 应入选')
+  assert.ok(!ids.includes('d00000000002'), 'dream rejected 不该入选')
+  assert.ok(ids.includes('rv-1'), 'review 候选应入选')
+  assert.ok(ids.includes('f-cand'), 'fact candidate 应入选')
+  assert.ok(!ids.includes('f-ok'), 'approved 不该入选')
+  assert.equal(items.length, 3)
+})
+
+check('每条都带 source 与来源标签', () => {
+  const items = pendingItems({ io })
+  assert.deepEqual(new Set(items.map((x) => x.source)), new Set(['dream', 'review', 'fact']))
+})
+
+check('按 createdAt 降序排列', () => {
+  const items = pendingItems({ io })
+  const times = items.map((x) => x.createdAt ?? '')
+  const sorted = [...times].sort().reverse()
+  assert.deepEqual(times, sorted, `排序不对：${times.join(' , ')}`)
+})
+
+check('acceptItem 分发到各自通道', () => {
+  io.calls.length = 0
+  acceptItem({ id: 'f-cand', source: 'fact' }, { io })
+  acceptItem({ id: 'd00000000001', source: 'dream' }, { io })
+  acceptItem({ id: 'rv-1', source: 'review' }, { io })
+  assert.deepEqual(io.calls[0], ['fact', 'f-cand', 'approved'])
+  assert.equal(io.calls[1][0], 'dream')
+  assert.deepEqual(io.calls[2], ['review', 'rv-1'])
+})
+
+check('rejectItem 标状态不留悬空', () => {
+  io.calls.length = 0
+  rejectItem({ id: 'f-cand', source: 'fact' }, { io })
+  rejectItem({ id: 'd00000000001', source: 'dream' }, { io })
+  rejectItem({ id: 'rv-1', source: 'review' }, { io })
+  assert.equal(io.calls.length, 3)
+  assert.deepEqual(io.calls[0], ['fact', 'f-cand', 'retired'])
+  assert.deepEqual(io.calls[1], ['dreamStatus', ['d00000000001'], 'rejected'])
+  assert.deepEqual(io.calls[2], ['reviewReject', 'rv-1'])
+})
+
+check('deferItem 不动任何东西', () => {
+  io.calls.length = 0
+  const r = deferItem({ id: 'f-cand', source: 'fact' })
+  assert.equal(r.deferred, true)
+  assert.equal(io.calls.length, 0)
+})
+
+check('空输入返回空数组，不抛错', () => {
+  const empty = { readDreams: () => [], listCandidates: () => [], readFacts: () => [] }
+  assert.deepEqual(pendingItems({ io: empty }), [])
+})
+
+console.log(`\n${pass} 项通过`)
+process.exit(process.exitCode ?? 0)
