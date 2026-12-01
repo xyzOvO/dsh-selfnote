@@ -702,7 +702,7 @@ auth 项（插件加载状态组）特别区分了「谁被拒」：浏览器页
 
 ### HTTP 接口
 
-页面和脚本走同一套前缀 `/api/selfnote`，三十一条路由，JSON 进 JSON 出：
+页面和脚本走同一套前缀 `/api/selfnote`，三十一个端点（路径三十条，`/review` 同时有 GET 与 POST），JSON 进 JSON 出：
 
 | 组 | 路由 |
 |---|---|
