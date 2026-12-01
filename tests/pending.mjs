@@ -104,5 +104,20 @@ check('空输入返回空数组，不抛错', () => {
   assert.deepEqual(pendingItems({ io: empty }), [])
 })
 
+console.log('4. 字段透传')
+
+check('dream 条目的 oldExpired 不能在中转层丢掉', () => {
+  const io = {
+    readDreams: () => [
+      { dream_id: 'd-conflict', status: 'pending', action: 'conflict', reason: '对立', old: '旧的', new: '新的', oldExpired: true, created: '2026-12-01' },
+    ],
+    listCandidates: () => [],
+    readFacts: () => [],
+  }
+  const items = pendingItems({ io })
+  assert.equal(items.length, 1)
+  assert.equal(items[0].oldExpired, true, '丢掉这个字段，自动档就永远不敢处理过期冲突')
+})
+
 console.log(`\n${pass} 项通过`)
 process.exit(process.exitCode ?? 0)
