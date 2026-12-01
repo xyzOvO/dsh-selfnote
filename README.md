@@ -763,7 +763,7 @@ npm run test                 # 全套 67 个文件，无外部依赖
 npm run test:accept          # 12 项：真实 HTTP + 36 进程并发写
 ```
 
-`tests/` 下共 76 个文件，默认链跑 67 个；剩下 9 个是重活与基准（`perf-incremental` / `perf-state` / `perf-writes` / `worker-facts` / `worker-habit` / `worker-write` / `prof` / `rebuild-real` / `acceptance-runtime`），要单独跑。
+`tests/` 下共 77 个文件，默认链跑 67 个；剩下 10 个单独跑：9 个重活与基准（`perf-incremental` / `perf-state` / `perf-writes` / `worker-facts` / `worker-habit` / `worker-write` / `prof` / `rebuild-real` / `acceptance-runtime`），外加 1 个文档校验 `readme-verify`（核对 README 里的常量与路径有没有跟代码漂移），都要单独跑。
 
 
 | 文件 | 覆盖 |
