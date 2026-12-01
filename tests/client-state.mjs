@@ -215,10 +215,10 @@ console.log('1. 有自动采集候选时也能正常渲染（不再白板）')
 /* 2. 标签页：四个页签、一个页签被选中、panel 与页签对得上 */
 let nodes = collect(tree)
 let tabs = nodes.filter((node) => node.props && node.props.role === 'tab')
-assert.equal(tabs.length, 6, '应该有六个页签：概览 / 自述 / 人格 / 记忆 / 画像 / 注入')
+assert.equal(tabs.length, 7, '应该有七个页签：概览 / 自述 / 人格 / 记忆 / 画像 / 注入 / 设置')
 assert.deepEqual(
   tabs.map((node) => node.children[0]),
-  ['概览', '自述', '人格', '记忆', '画像', '注入'],
+  ['概览', '自述', '人格', '记忆', '画像', '注入', '设置'],
 )
 assert.ok(nodes.some((node) => node.props && node.props.role === 'tablist'), '页签要有 tablist 容器')
 const activeTab = tabs.filter((node) => node.props['aria-selected'] === true)
@@ -230,7 +230,7 @@ assert.equal(panelNodes.length, 1, '只渲染当前页签的面板')
 assert.equal(panelNodes[0].props.id, 'sn-panel-memory')
 assert.equal(panelNodes[0].props['aria-labelledby'], 'sn-tab-memory')
 assert.ok(tabs.every((node) => node.props['aria-controls'] === String(node.props.id).replace('sn-tab-', 'sn-panel-')), '每个页签的 aria-controls 指向自己的面板，而非当前面板')
-console.log('2. 六个页签、单选状态与面板 aria 关系都对')
+console.log('2. 七个页签、单选状态与面板 aria 关系都对')
 
 /* 3. 没有待审候选：停在「概览」 */
 tree = render(noCandidates)
@@ -241,13 +241,13 @@ const overviewTab = tabs.find((node) => node.props.id === 'sn-tab-overview')
 assert.equal(overviewTab.props['aria-selected'], true, '没有待审时默认停在「概览」')
 assert.match(json, /sn-panel-overview/)
 assert.ok(!json.includes('两条说法对不上'), '没候选时不该渲染候选区')
-assert.ok(json.includes('注入与容量'), '概览页要有注入开关与上限')
+assert.ok(!json.includes('注入与容量'), '开关类都搬进「设置」页了，概览只回答现在什么状态')
 console.log('3. 没有待审候选时停在概览页，且不渲染空候选区')
 
 /* 4. 每个页签带自己的摘要 badge */
 tabs = collect(render(withCandidates)).filter((node) => node.props && node.props.role === 'tab')
 const badges = tabs.map((node) => (node.children[1] ? node.children[1].children[0] : ''))
-assert.deepEqual(badges, ['', '1 条', '34 字', '待审 2', '0 字', '96 字'])
+assert.deepEqual(badges, ['', '1 条', '34 字', '待审 2', '0 字', '96 字', ''])
 console.log('4. 页签 badge 分别是自述条数、人格字数、待审条数、画像字数、注入字数')
 
 /* 5. 画像页：手改覆盖、来源 chip、冲突提示都要在该页里 */
@@ -278,16 +278,20 @@ assert.ok(!json.includes('undefined'), '画像页也不该出现 undefined')
 forcedTab = null
 console.log('5. 画像页显示来源与冲突，且没有 undefined')
 
-/* 6. 文件卡：标签、路径、大小、条数都在；没生成的降级显示 */
+/* 6. 文件卡：标签、路径、大小、条数都在；没生成的降级显示（已随开关搬进设置页） */
+forcedTab = 'settings'
 tree = render(base)
 json = JSON.stringify(tree)
-assert.match(json, /sn-files/, '概览页要有文件区')
+assert.match(json, /sn-panel-settings/, '切到设置页后要渲染设置面板')
+assert.ok(json.includes('注入与容量'), '设置页要有注入开关与上限')
+assert.ok(json.includes('记忆模式'), '设置页要能切人工档 / 自动档')
+assert.match(json, /sn-files/, '设置页要有文件区')
 assert.ok(json.includes('C:/x/notes.md'), '要显示真实路径')
 assert.ok(json.includes('2.0 KB'), '要显示字节大小')
 assert.ok(json.includes('候选 1 · 采纳 1 · 退役 0'), '事实库要显示三种状态的条数')
 assert.ok(json.includes('还没生成'), '缺文件的条目要说明还没生成')
 assert.ok(!json.includes('undefined'), '文件卡不该出现 undefined')
-console.log('6. 文件卡显示路径/大小/条数，缺失的降级')
+console.log('6. 设置页有开关、记忆模式与文件卡（路径/大小/条数，缺失的降级）')
 
 /* 6b. 临时保质期：设置页能看见这个输入框、值来自 state、带保存按钮 */
 tree = render(base)
@@ -552,8 +556,8 @@ forcedNotice = null
 console.log('17. 提示条贴顶且有 aria-live')
 
 
-/* 18. 索引开关：状态看得见，按钮按状态换 */
-forcedTab = 'overview'
+/* 18. 索引开关：状态看得见，按钮按状态换（在设置页） */
+forcedTab = 'settings'
 tree = render(base)
 json = JSON.stringify(tree)
 assert.ok(json.includes('检索开关'), '要说清索引到底开没开')
@@ -581,7 +585,8 @@ assert.ok(json.includes('纠偏候选（1 条'), '标题用总数，不是当前
 forcedTab = null
 console.log('19. 纠偏证据有总数、翻页与丢弃')
 
-/* 20. 半衰期与画像上限：界面上能改；L2 上限跟服务端同一把尺子 */
+/* 20. 半衰期与画像上限：界面上能改（在设置页）；L2 上限跟服务端同一把尺子 */
+forcedTab = 'settings'
 tree = render(base)
 nodes = collect(tree)
 const halfInput = nodes.find((node) => node.props && String(node.props['aria-label'] || '').includes('半衰期'))
@@ -720,7 +725,7 @@ console.log('25. 翻页失败回调自身抛错后，锁仍会释放')
 
 /* 26. 批量 preset 操作要两步确认：第一次不发包，第二次才真的执行 */
 {
-  forcedTab = 'overview'
+  forcedTab = 'settings'
   stateBySlot.clear()
   const presetState = {
     ...base,
@@ -745,7 +750,7 @@ console.log('25. 翻页失败回调自身抛错后，锁仍会释放')
     const tree = render(presetState)
     const nodes = collect(tree)
     const removeAll = nodes.find((node) => node.type === 'button' && node.children[0] === '全部移除')
-    assert.ok(removeAll, '批量操作入口要在概览页可见')
+    assert.ok(removeAll, '批量操作入口要在设置页可见')
     removeAll.props.onClick()
     assert.equal(presetFetchCalls, 0, '第一次点批量移除不能直接发 /preset 请求')
     const armedTree = render(presetState)
