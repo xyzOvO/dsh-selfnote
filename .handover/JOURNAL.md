@@ -182,3 +182,8 @@
 - 决定（OW 原话）：「这个是个公开插件，你不要想着给转成私有。」→ 不再提议改可见性，改为提交 GitHub Support `private-information` 表单申请清除不可达对象；表单英文草稿已交 OW（含示例 URL 与「HEAD 已干净」的核验说明）。旧 SHA 变 404 之前不要外贴。
 - 顺手：`v0.16.14` tag 从回填后的提交挪回 release commit `e43bc2e`（release commit），远端已 force update；npm 0.16.14 的 `gitHead` 仍指向重写前已被 gc 的提交，只影响 npm 页面 commit 链接，0.16.15 自然修正。
 - 遗留（0.16.15）：`review.sh` 每 bullet 只取首个文件名；快照仍手更；`analyze` 信号词表待语料再调；P1 记忆重量模型。
+
+## 2026-12-02T18:45Z | lead | 435fb36 | T13 | 隐私红线写进 CONTEXT 硬边界 + 快照 §11.5
+- 一句话：把这次事故的 8 条可执行红线落两处——快照 §11.5（完整版，含本次四处反例）与 `CONTEXT.md` 硬边界（压缩成 5 条，每次启动必读）；顺手把快照里残留的本机用户名与 5 处旧 SHA 换成占位。
+- 验证命令：`node tests/privacy.mjs`（3 项通过）；`grep -c "YangJiaJi|cbc8fda"` 快照 = 0。
+- 备注：OW 的笔记库有 Gitee / remotely-save 双通道，快照本身也可能被同步出去——已把快照内的字面量清掉，并提醒 OW 检查同步仓可见性。

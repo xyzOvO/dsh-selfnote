@@ -16,6 +16,7 @@ related_projects: []
 - 不改 OW 的运行时数据（`~/.dsh/selfnote/notes.md`、`persona.md`、`presets.json`），除非他明确要求。
 - `docs/superpowers/**` 与 `docs/待办.md` 刻意未跟踪，不进 commit / npm 包。
 - 版本号改动一律 +0.0.1。
+- **隐私红线（2026-12-02 踩爆一次，详见快照 §11.5）**：①提交前先 `git status --porcelain | grep '^??'`，禁止 `git add -A` 盲加；②发版前双跑 `node tests/privacy.mjs` + `npm pack --dry-run`，缺一不算验过；③门禁里「某目录不进仓库」是假设不是事实，必须配断言盯着，口径只认 `git ls-files` + `--others --exclude-standard`；④用户名 / 笔记库路径 / 被 gc 的旧 SHA 这类真实字面量只进 `.privacy-denylist`（gitignore），换机器要补；⑤记录泄露时不得写回原文（用 `<本机用户名>` / `<笔记库>`），「推送成功」不等于验过，要 clone 远端再 `git grep`。
 
 ## 任务路由
 
