@@ -33,6 +33,17 @@ const RULES = [
   { name: '邮箱地址', re: new RegExp('[A-Za-z0-9._%+-]+@(?:qq|163|126|gmail|outlook|hotmail)\\.[A-Za-z.]+') },
 ]
 
+/* 本机专有字面量（用户名、私人库绝对路径）不能写进源码：放 .privacy-denylist（已 gitignore），
+   这里只读它、把每行当字面量加进规则。没有这个文件时（CI 或别人 clone）自动跳过。 */
+const DENYLIST = join(ROOT, '.privacy-denylist')
+if (existsSync(DENYLIST)) {
+  for (const raw of readFileSync(DENYLIST, 'utf8').split(/\r?\n/)) {
+    const term = raw.trim()
+    if (!term || term.startsWith('#')) continue
+    RULES.push({ name: '本机 denylist 命中', re: new RegExp(term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')) })
+  }
+}
+
 function walk(dir, out = []) {
   for (const name of readdirSync(dir)) {
     if (SKIP_DIRS.has(name)) continue

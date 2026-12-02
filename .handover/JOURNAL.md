@@ -167,3 +167,11 @@
 - 一句话：OW 自己把 GitHub Release 建好了（`releases/tag/v0.16.14`，标题「v0.16.14 数据安全 + 浏览器控制页」），0.16.14 发布四样齐。
 - 验证命令：`curl -s -o /dev/null -w "%{http_code}" -L https://github.com/xyzOvO/dsh-selfnote/releases/tag/v0.16.14`（实测 200，页面 `<title>` 含 "Release v0.16.14 数据安全 + 浏览器控制页"）
 - 事件：把 CS-07~11 与 STATE 里「Release 待人在网页创建」的说法改成既成事实；快照 §发布事实同步为「0.16.14 四样都齐，最新 Release 为 v0.16.14」。
+
+## 2026-12-02T18:15Z | lead | - | T12 | 隐私事故：0.16.14 发版把本机用户名带出去（已修，有残留）
+- 一句话：OW 问「是不是把我隐私泄露出去了」——是。公开仓库 `JOURNAL.md` 里有 `C:/Users/<本机用户名>/.dsh`（我写的验证命令），另有 4 个文件带私人笔记库绝对路径；npm 包干净。
+- 验证命令：`git grep -nIE "<本机用户名>|<私人笔记库绝对路径>" $(git rev-list --all)`（重写后空；真实字面量只存在本地 denylist，不进仓库）
+- 事件：**根因两条**——①`git add -A` 把 `docs/待办.md` 与一批 superpowers 文档一起提交（`docs/` 里原本只有 `capture-p1a.md` 与 4 个 plan 被跟踪）；②`tests/privacy.mjs` 的 `SKIP_DIRS` 把 `.handover` 整个跳过，理由是「本地工作区不进公开仓库」，而 0.16.13 树里就有 18 个 `.handover`/`docs` 文件被跟踪，假设早破了 → 门禁给的是虚假安全感。
+- 修法：字符串换占位；`docs/待办.md` 退回未跟踪 + `.gitignore`；隐私测试口径改成 `git ls-files` + `--others --exclude-standard`（正好等于「下次 commit 会带走的东西」），不再跳过 `.handover`，新增三条笔记库路径规则；`15ddfde..HEAD` 用 `git rebase --exec` 逐提交 scrub 重写，`v0.16.14` 重打 tag、`main` 强推，本地 `reflog expire + gc --prune=now`。
+- 残留：GitHub 仍按旧 SHA 提供内容（实测 `raw.githubusercontent.com/<repo>/cbc8fda/.handover/JOURNAL.md` → 200 且有用户名）。GitHub 不自动回收不可达对象 → 要么仓库转 private，要么找 Support 清，要么接受。**没转私有之前这条泄露仍可被翻到。**
+- 补丁：**裸用户名此前抓不到**（规则要求 `盘符:/Users/名字` 前缀）。改为 `.privacy-denylist`（gitignored，一行一个字面量）+ 测试读取该文件逐条当字面量扫；实测往 `docs/_probe.md` 写一次用户名，测试立刻报 `docs/_probe.md → 本机 denylist 命中`，删掉后恢复 3 项通过。JOURNAL 里我自己写验证命令时又把用户名写回去了，已一并改成 `<本机用户名>` 占位。
