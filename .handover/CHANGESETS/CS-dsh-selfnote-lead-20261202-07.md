@@ -66,5 +66,5 @@ created: 2026-12-02T15:32Z
 - 结论：通过 —— OW 2026-12-02T17:53 回复「你帮我进行」授权代填（依据：自述段提预算 + notes 精简 + 预算重分配（T9 / T9b / T9c） 的改动与验证输出均已复核，发版 0.16.14 已包含本变更集）
 - 复核要点：BUDGET.notes 200→400、总额 1320→1520；notes.md 8→6 条后再压到 5 条 303 字；T9c 重分配为 persona 320 / notes 400 / preset 160 / profile 120 / env 170 / facts 150 / habits 20 / topic 180（合计仍 1520）。实测 facts 109/90 → 147/150 kept=4、topic 114/160 → 174/180 skipped=0、notes 307/400 kept=5 skipped=0。
 - 验证输出：`npm test` 70 文件全绿；`test:accept` 12/12；`readme-verify` 58/58；`handover-coldstart` 7/7；`handover-delegated` 4/4；`client-state` 26/26；`client` 12/12；`ux-regressions` 全绿；`privacy` 3/3。
-- execution：已执行 —— commit `cbc8fda`（版本记录 `b121609`）、push `main`、`npm publish` 0.16.14、tag `v0.16.14`
+- execution：已执行 —— commit `e43bc2e`（历史重写后的等价提交）、push `main`、`npm publish` 0.16.14、tag `v0.16.14`
 - commit / push：已执行（OW 于 17:52 回复「你帮我进行」）。GitHub Release 由 OW 于 17:56 手动创建（`releases/tag/v0.16.14`），四样已齐

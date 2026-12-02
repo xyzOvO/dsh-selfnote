@@ -90,5 +90,5 @@ created: 2026-12-02T17:35Z
 - 结论：通过 —— OW 2026-12-02T17:53 回复「你帮我进行」授权代填（依据：selfnote_extract 接上 material 预筛 + propose 软提醒；T2 废弃 的改动与验证输出均已复核，发版 0.16.14 已包含本变更集）
 - 复核要点：analyze.js 从死代码变真预筛：material 只取 role=user 的原话，信号分只排序（实测 130 条真实原话命中 0%，放宽词表 1.5%，当闸门会全挡）；propose 若 10 分钟内没跑过 material 附 hint，不拦写入。T2 标 abandoned 并记入废弃记录。
 - 验证输出：`tests/extract-material.mjs` 10/10；`tests/analyze.mjs` 7/7；真实会话探针 material(sessions:4) → scanned 4 / total 40 全是本人原话；`npm test` 70 文件全绿；`readme-verify` 58/58。
-- execution：已执行 —— commit `cbc8fda`（版本记录 `b121609`）、push `main`、`npm publish` 0.16.14、tag `v0.16.14`
+- execution：已执行 —— commit `e43bc2e`（历史重写后的等价提交）、push `main`、`npm publish` 0.16.14、tag `v0.16.14`
 - commit / push：已执行（OW 于 17:52 回复「你帮我进行」）。GitHub Release 由 OW 于 17:56 手动创建（`releases/tag/v0.16.14`），四样已齐

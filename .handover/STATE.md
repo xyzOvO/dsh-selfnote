@@ -1,7 +1,7 @@
 ---
 project_id: dsh-selfnote
 last_updated: 2026-12-02T17:46Z
-project_verified_against: "cbc8fda"
+project_verified_against: "e43bc2e"
 last_verification: "2026-12-02T17:48Z 全量 10 条门禁 exit 0（npm test 70 文件）"
 truth_source: ""
 ---

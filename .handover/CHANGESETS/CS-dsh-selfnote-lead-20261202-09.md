@@ -106,5 +106,5 @@ OW 重启后在 Web 控制页点「采纳」，条目仍在列表里，无任何
 - 结论：通过 —— OW 2026-12-02T17:53 回复「你帮我进行」授权代填（依据：整页控制页 GET /api/selfnote/page + 采纳失败原因显示 的改动与验证输出均已复核，发版 0.16.14 已包含本变更集）
 - 复核要点：新增 lib/web-page.js（六页签：概览/自述/人格/记忆/待审/纠错；零外部资源、不内联 token）；/open-web 目标改指该页；h() 布尔值走 property；run() 显式判 ok:false 并显示后端原因；同 key note 重复改 confirm。
 - 验证输出：`tests/web-page.mjs` 22 项（含 8.17-8.19 按钮可点、8.20 点采纳真发 POST、8.21/8.22 失败显示原因并重拉 /state）；headless Edge 注入探针实测 acceptDisabled:false 且服务端收到 POST；`npm test` 70 文件全绿；privacy 零命中。
-- execution：已执行 —— commit `cbc8fda`（版本记录 `b121609`）、push `main`、`npm publish` 0.16.14、tag `v0.16.14`
+- execution：已执行 —— commit `e43bc2e`（历史重写后的等价提交）、push `main`、`npm publish` 0.16.14、tag `v0.16.14`
 - commit / push：已执行（OW 于 17:52 回复「你帮我进行」）。GitHub Release 由 OW 于 17:56 手动创建（`releases/tag/v0.16.14`），四样已齐

@@ -61,5 +61,5 @@ created: 2026-12-02T17:45Z
 - 结论：通过 —— OW 2026-12-02T17:53 回复「你帮我进行」授权代填（依据：P0 数据安全：撤销账本加锁 + 导入 facts 进事务 的改动与验证输出均已复核，发版 0.16.14 已包含本变更集）
 - 复核要点：lib/undo.js 的 appendUndo/markReverted 全部走 withUndoLock（openSync wx、2s stale、3s 超时）；/import 的 facts 合并改在 mutateFacts 回调里完成。审计更正：采集路径本来就安全，此前把它列为风险是误判。
 - 验证输出：`tests/undo-lock.mjs` 4/4；**反向验证**：拆掉 withUndoLock 后同一测试报「实测 31 / 应为 80」，还原后 4/4；`npm test` 70 文件全绿；`test:accept` 12/12；`readme-verify` 58/58；`handover-coldstart` 7/7；`client-state` 26/26；`client` 12/12；`privacy` 3/3；`lib/index.js` CRLF 4909 行 / 0 bare LF。
-- execution：已执行 —— commit `cbc8fda`（版本记录 `b121609`）、push `main`、`npm publish` 0.16.14、tag `v0.16.14`
+- execution：已执行 —— commit `e43bc2e`（历史重写后的等价提交）、push `main`、`npm publish` 0.16.14、tag `v0.16.14`
 - commit / push：已执行（OW 于 17:52 回复「你帮我进行」）。GitHub Release 由 OW 于 17:56 手动创建（`releases/tag/v0.16.14`），四样已齐

@@ -9,4 +9,4 @@
 - 2026-12-02 | v0.16.11 | fix(ui): 笔记列表索引与存储对齐 + 显示会话笔记数 | project_verified_against: 48c35bb
 - 2026-12-02 | v0.16.12 | fix(dream): merge retire 时持久化 supersededBy + 真实写回测试 | project_verified_against: b765eda
 - 2026-12-02 | v0.16.13 | test(readme): README 声明与代码对齐（含 memory_pending/memory_undo output.render 缺失修复） | project_verified_against: 15ddfde
-- 2026-12-02 | v0.16.14 | 数据安全 P0（撤销账本加锁 / 导入 facts 进事务）+ 浏览器整页控制页 + material 预筛 + 同 key note 改 confirm | project_verified_against: cbc8fda
+- 2026-12-02 | v0.16.14 | 数据安全 P0（撤销账本加锁 / 导入 facts 进事务）+ 浏览器整页控制页 + material 预筛 + 同 key note 改 confirm | project_verified_against: e43bc2e
