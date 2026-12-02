@@ -162,3 +162,8 @@
 - 验证命令：`bash .handover/scripts/review.sh && node tests/handover-coldstart.mjs && node tests/handover-delegated.mjs`（11 条变更集 / 0 条待审；7 项、4 项通过）
 - 变更集：CS-07 / 08 / 09 / 10 / 11 全部 `status: verified`
 - 事件：审核栏如实写了「OW 2026-12-02T17:53「你帮我进行」授权代填」，并把每条各自的验证输出抄进去（CS-08 明确标注「真机点击未验，等重启后 OW 点一次」），不把没验的写成验过。顺手修了 T12 那行 3 列塞进 7 列表格的格式问题。
+
+## 2026-12-02T17:57Z | lead | - | T12 | verified（四样齐）
+- 一句话：OW 自己把 GitHub Release 建好了（`releases/tag/v0.16.14`，标题「v0.16.14 数据安全 + 浏览器控制页」），0.16.14 发布四样齐。
+- 验证命令：`curl -s -o /dev/null -w "%{http_code}" -L https://github.com/xyzOvO/dsh-selfnote/releases/tag/v0.16.14`（实测 200，页面 `<title>` 含 "Release v0.16.14 数据安全 + 浏览器控制页"）
+- 事件：把 CS-07~11 与 STATE 里「Release 待人在网页创建」的说法改成既成事实；快照 §发布事实同步为「0.16.14 四样都齐，最新 Release 为 v0.16.14」。

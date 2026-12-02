@@ -99,4 +99,4 @@ authenticatedUrlOf；/open-web 路由重写）、`lib/client.js`（openWeb 不�
 - 复核要点：前端不再传 location.host；服务端四路取地址（webApp.getAdvertisedUrl → webServer.getOrigin → socket.localPort/localAddress → DSH_WEB_URL），并用 connection.authenticatedUrl 带宿主令牌。
 - 验证输出：`tests/api.mjs` 21a-21f 六例全过（正常 / 前端塞外网 host 被忽略 / 桌面壳 Host=dsh-app 回归 / --public-url 优先 / socket.localPort 兜底 / 来源全无报错）；全量门禁 exit 0。**真机点击未验**：桌面壳内的实际弹窗要等重启后 OW 点一次。
 - execution：已执行 —— commit `cbc8fda`（版本记录 `b121609`）、push `main`、`npm publish` 0.16.14、tag `v0.16.14`
-- commit / push：已执行（OW 于 17:52 回复「你帮我进行」）。GitHub Release 页待人在网页创建，其余三样已齐
+- commit / push：已执行（OW 于 17:52 回复「你帮我进行」）。GitHub Release 由 OW 于 17:56 手动创建（`releases/tag/v0.16.14`），四样已齐

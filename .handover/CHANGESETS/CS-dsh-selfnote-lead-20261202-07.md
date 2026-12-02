@@ -67,4 +67,4 @@ created: 2026-12-02T15:32Z
 - 复核要点：BUDGET.notes 200→400、总额 1320→1520；notes.md 8→6 条后再压到 5 条 303 字；T9c 重分配为 persona 320 / notes 400 / preset 160 / profile 120 / env 170 / facts 150 / habits 20 / topic 180（合计仍 1520）。实测 facts 109/90 → 147/150 kept=4、topic 114/160 → 174/180 skipped=0、notes 307/400 kept=5 skipped=0。
 - 验证输出：`npm test` 70 文件全绿；`test:accept` 12/12；`readme-verify` 58/58；`handover-coldstart` 7/7；`handover-delegated` 4/4；`client-state` 26/26；`client` 12/12；`ux-regressions` 全绿；`privacy` 3/3。
 - execution：已执行 —— commit `cbc8fda`（版本记录 `b121609`）、push `main`、`npm publish` 0.16.14、tag `v0.16.14`
-- commit / push：已执行（OW 于 17:52 回复「你帮我进行」）。GitHub Release 页待人在网页创建，其余三样已齐
+- commit / push：已执行（OW 于 17:52 回复「你帮我进行」）。GitHub Release 由 OW 于 17:56 手动创建（`releases/tag/v0.16.14`），四样已齐
