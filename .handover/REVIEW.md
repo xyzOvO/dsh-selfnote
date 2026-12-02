@@ -1,10 +1,8 @@
 # REVIEW
 
-> 由 scripts/review.sh 生成，Agent 只读。生成时间：2026-12-02 17:45
+> 由 scripts/review.sh 生成，Agent 只读。生成时间：2026-12-02 17:53
 
-共 11 条变更集，其中 awaiting-review **5** 条。
-
-**待审队列已满（超过 3 条），先清队列再接新任务。**
+共 11 条变更集，其中 awaiting-review **0** 条。
 
 | 变更集 | Agent | 风险 | 状态 | 改动文件 | 验证命令 | 冲突 |
 |---|---|---|---|---|---|---|
@@ -14,8 +12,8 @@
 | CS-dsh-selfnote-dsh-20261128-04 | dsh | L1 | verified | lib/index.js, tests/handover-delegated.mjs, tests/handover-coldstart.mjs, tests/version.mjs, package.json, README.md, .handover/TASKS.md | npm test && npm run test:accept && bash .handover/scripts/review.sh && node tests/handover-coldstart.mjs && node tests/handover-delegated.mjs | - |
 | CS-dsh-selfnote-dsh-20261202-05 | dsh | L1 | verified | .handover/STATE.md, .handover/JOURNAL.md, .handover/HISTORY.md, .handover/TASKS.md, .handover/CHANGESETS/CS-dsh-selfnote-dsh-20261128-01.md, <笔记库>/dsh-selfnote 插件 · 上下文快照.md | npm test && npm run test:accept && node tests/readme-verify.mjs && node tests/handover-coldstart.mjs && node tests/handover-delegated.mjs | - |
 | CS-dsh-selfnote-lead-20261202-06 | lead | L1 | verified | lib/dream.js, lib/pending.js, lib/auto.js, lib/index.js, lib/client.js, tests/dream.mjs, tests/pending.mjs | npm test && npm run test:accept && node tests/readme-verify.mjs && node tests/handover-coldstart.mjs && node tests/handover-delegated.mjs && node tests/client-state.mjs && node tests/client.mjs && node tests/ux-regressions.mjs | - |
-| CS-dsh-selfnote-lead-20261202-07 | lead | L1 | awaiting-review | lib/index.js, lib/client.js, README.md, tests/readme-verify.mjs, tests/api.mjs, tests/persona.mjs | const BUDGET = { persona: 320, notes: 400, preset: 160, profile: 120, env: 230, facts: 90, habits: 40, topic: 160 }   // was notes: 200 | - |
-| CS-dsh-selfnote-lead-20261202-08 | lead | L1 | awaiting-review | lib/index.js, lib/client.js, tests/api.mjs, README.md | // lib/index.js | - |
-| CS-dsh-selfnote-lead-20261202-09 | lead | L1 | awaiting-review | lib/web-page.js, lib/index.js, lib/client.js, tests/api.mjs, tests/web-page.mjs, README.md, tests/readme-verify.mjs | // lib/index.js | - |
-| CS-dsh-selfnote-lead-20261202-10 | lead | L1 | awaiting-review | lib/index.js, lib/analyze.js, tests/extract-material.mjs, package.json, README.md, tests/readme-verify.mjs, .handover/TASKS.md | // lib/index.js —— extractHandler 里多一个动作 | - |
-| CS-dsh-selfnote-lead-20261202-11 | lead | L1 | awaiting-review | lib/undo.js, lib/index.js, tests/undo-lock.mjs, package.json, README.md, tests/readme-verify.mjs | // lib/undo.js —— 账本也要一把锁：读全量、改、整份写回必须是一段 | - |
+| CS-dsh-selfnote-lead-20261202-07 | lead | L1 | verified | lib/index.js, lib/client.js, README.md, tests/readme-verify.mjs, tests/api.mjs, tests/persona.mjs | const BUDGET = { persona: 320, notes: 400, preset: 160, profile: 120, env: 230, facts: 90, habits: 40, topic: 160 }   // was notes: 200 | - |
+| CS-dsh-selfnote-lead-20261202-08 | lead | L1 | verified | lib/index.js, lib/client.js, tests/api.mjs, README.md | // lib/index.js | - |
+| CS-dsh-selfnote-lead-20261202-09 | lead | L1 | verified | lib/web-page.js, lib/index.js, lib/client.js, tests/api.mjs, tests/web-page.mjs, README.md, tests/readme-verify.mjs | // lib/index.js | - |
+| CS-dsh-selfnote-lead-20261202-10 | lead | L1 | verified | lib/index.js, lib/analyze.js, tests/extract-material.mjs, package.json, README.md, tests/readme-verify.mjs, .handover/TASKS.md | // lib/index.js —— extractHandler 里多一个动作 | - |
+| CS-dsh-selfnote-lead-20261202-11 | lead | L1 | verified | lib/undo.js, lib/index.js, tests/undo-lock.mjs, package.json, README.md, tests/readme-verify.mjs | // lib/undo.js —— 账本也要一把锁：读全量、改、整份写回必须是一段 | - |

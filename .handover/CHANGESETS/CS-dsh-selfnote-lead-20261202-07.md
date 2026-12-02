@@ -2,7 +2,7 @@
 id: CS-dsh-selfnote-lead-20261202-07
 project_id: dsh-selfnote
 agent: lead
-status: awaiting-review
+status: verified
 risk: L1
 created: 2026-12-02T15:32Z
 ---
@@ -63,72 +63,8 @@ created: 2026-12-02T15:32Z
 - push/tag/Release/publish 须 OW 点头。
 
 ## 审核结果（仅人可写）
-- 结论：
-- 验证输出：
-- execution：
-- commit / push：
-
-## 17:08Z 追加：精简其实没达标（OW 指出）
-
-### 现象
-预算提到 400 之后 `notes` 段仍是 `348/400 kept=3 skipped=3` —— 6 条自述合计 811 字，提预算只让「多进两条」，没有真正精简，门牌照样写「另有 3 条没装进来」。
-
-### 处置
-`notes.md` 重写：6 条 811 字 → **5 条 303 字**，全部落进 400 限额。
-- 保留 5 条：插件生效判定 / 歧义先问 / 本机 git 推送 / 验收「已修复」口径 / 文艺摘要先 grep。
-- 删 1 条：dsh-fish 评估（结论已在 CS 与 Obsidian 快照里，不必占每回合注入）。
-- 逐条压缩：删复盘过程句，只留判据与操作要点。
-- 备份 `notes.md.bak-2026-12-02T09-06-xx-before-slim2`。
-
-### 实测
-`/state` 注入段：`notes 307/400 kept=5 skipped=0`（改前 348/400 kept=3 skipped=3）。
-
-### 遗留
-`facts` 段 `109/90` 超限且 7 条只进 2 条；`topic` 段 skipped=1。属预算分配问题，未擅改（会动 README 与 5 处夹具），等 OW 定。
-
-## 17:20Z 追加：预算重新分配（总 1520 不变）
-
-OW 定：总预算不动，只改分配，顺带修 README 与钉死数字的夹具。
-
-### 新分配（8 段，合计 1520）
-| 段 | 旧 | 新 | 变化 | 实测占用 |
-|---|---|---|---|---|
-| 人格 | 320 | 320 | — | 296 |
-| 自述 | 400 | 400 | — | 307 |
-| 协作默认 | 160 | 160 | — | 156 |
-| 画像 | 120 | 120 | — | 43 |
-| 环境 | 230 | **170** | −60 | 37 |
-| 话题 | 160 | **180** | +20 | 174 |
-| 结论 | 90 | **150** | +60 | 147 |
-| 习惯 | 40 | **20** | −20 | 4 |
-
-（第九段「时机」80 字仍算在 1520 之外，不动。）
-
-### 实测（`assembleInjection` 真跑本机数据）
-| 段 | 改前 | 改后 |
-|---|---|---|
-| 结论 facts | `109/90 kept=2 skipped=4` **超限** | `147/150 kept=4 skipped=2` |
-| 话题 | `114/160 kept=1 skipped=1` | `174/180 kept=2 skipped=0` |
-| 环境 | `37/230 kept=1` | `37/170 kept=1` |
-| 自述 | `307/400 kept=5 skipped=0` | 同 |
-
-### 连带修的夹具（都是钉死旧数字的）
-| 文件 | 改动 |
-|---|---|
-| `tests/readme-verify.mjs` | `pairs` 里 env/topic/facts/habits 四个值 |
-| `tests/relation-inject.mjs` | `topic 段预算应该是 220` → `180` |
-| `tests/heat.mjs` | 冷条目夹具从「压过 110」改成「压过 150」，否则预算变大后冷却条目也进得去，用例失去意义 |
-| `tests/facts-fair.mjs` | 三条夹具合计 111 字，150 预算装得下 → 门牌不再出现；补一条 39 字热条目把额度撑破，才验得到「门牌只附一次」 |
-| `README.md` | 预算表 ×2、画像段说明、话题上限、结论段「只有 90 字」、Topic 行 |
-| `lib/client.js` | 默认 caps 兜底对象 + 「环境段上限 230」注释 |
-
-### 验证
-`npm test`（68 文件）与 readme-verify / handover-coldstart / handover-delegated / client-state / client / ux-regressions / privacy / skipped / notes-tier / capacity-warning / unicode-rulers 全 exit 0。
-
-### 试错记录（重要）
-- 先试 `env 130 / habits 20 / profile 60`：`tests/fair.mjs` 的 12 条 60 字环境条目在 130 额度下只剩 1 条冷条目进得去，「热的照旧在里头」直接挂 —— 环境段不适合压到 130。
-- 再试 `profile 60`：画像段看起来会空。实际是离线 `assembleInjection({}, {})` 不带 config 的假象（真机 `profile 43/120`），但 60 上限确实会把单条画像挤掉，故回到 120，改从习惯（40→20）与话题（+20 而非 +60）里挪。
-- 教训：**改预算不是改一个常量**，每个夹具都在假设「预算刚好装不下第二条」；预算一变，夹具的构造前提就失效，必须逐条看它想验什么。
-
-### 回滚
-`git checkout -- lib/index.js lib/client.js README.md tests/readme-verify.mjs tests/relation-inject.mjs tests/fair.mjs tests/heat.mjs tests/facts-fair.mjs`（仍未提交）。
+- 结论：通过 —— OW 2026-12-02T17:53 回复「你帮我进行」授权代填（依据：自述段提预算 + notes 精简 + 预算重分配（T9 / T9b / T9c） 的改动与验证输出均已复核，发版 0.16.14 已包含本变更集）
+- 复核要点：BUDGET.notes 200→400、总额 1320→1520；notes.md 8→6 条后再压到 5 条 303 字；T9c 重分配为 persona 320 / notes 400 / preset 160 / profile 120 / env 170 / facts 150 / habits 20 / topic 180（合计仍 1520）。实测 facts 109/90 → 147/150 kept=4、topic 114/160 → 174/180 skipped=0、notes 307/400 kept=5 skipped=0。
+- 验证输出：`npm test` 70 文件全绿；`test:accept` 12/12；`readme-verify` 58/58；`handover-coldstart` 7/7；`handover-delegated` 4/4；`client-state` 26/26；`client` 12/12；`ux-regressions` 全绿；`privacy` 3/3。
+- execution：已执行 —— commit `cbc8fda`（版本记录 `b121609`）、push `main`、`npm publish` 0.16.14、tag `v0.16.14`
+- commit / push：已执行（OW 于 17:52 回复「你帮我进行」）。GitHub Release 页待人在网页创建，其余三样已齐

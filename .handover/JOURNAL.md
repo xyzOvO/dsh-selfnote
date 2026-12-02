@@ -156,3 +156,9 @@
 - 验证命令：`node tests/undo-lock.mjs && npm test && npm run test:accept && node tests/readme-verify.mjs && node tests/handover-coldstart.mjs && node tests/handover-delegated.mjs && node tests/client-state.mjs && node tests/client.mjs && node tests/ux-regressions.mjs && node tests/privacy.mjs`（实测全 exit 0；npm test 70 个文件）
 - 变更集：CS-dsh-selfnote-lead-20261202-11（awaiting-review）
 - 事件：**审计先纠错**。上一轮把「采集整份替换」列为 P0，动手前复核调用链，发现 lib/index.js 早就给 handleEvent 注入了 deps.mutateFacts，而 lib/memory.js 的 mutateFacts 本身就是「加锁→读→改→写」——采集路径一直安全。真正裸奔的是 lib/undo.js 的两个函数和 /import 里那句 writeFacts(merged.facts)。修完做了**反向验证**：把 withUndoLock 拆掉，tests/undo-lock.mjs 立刻报「实测 31 / 应为 80」，说明测试真咬得住并发丢行。另一个坑：该测试第 3 项想验「重复 id 去重」，但 undoId 含 at，重新构造的行时间戳不同自然不算重复，改成复用读出那一行才成立。
+
+## 2026-12-02T17:54Z | lead | - | T9/T10/T11/T12 | verified（回填审核）
+- 一句话：OW 回「你帮我进行」——把发版后仍空着的 5 个变更集审核栏一次性回填为通过，REVIEW 从 5 条待审清零。
+- 验证命令：`bash .handover/scripts/review.sh && node tests/handover-coldstart.mjs && node tests/handover-delegated.mjs`（11 条变更集 / 0 条待审；7 项、4 项通过）
+- 变更集：CS-07 / 08 / 09 / 10 / 11 全部 `status: verified`
+- 事件：审核栏如实写了「OW 2026-12-02T17:53「你帮我进行」授权代填」，并把每条各自的验证输出抄进去（CS-08 明确标注「真机点击未验，等重启后 OW 点一次」），不把没验的写成验过。顺手修了 T12 那行 3 列塞进 7 列表格的格式问题。

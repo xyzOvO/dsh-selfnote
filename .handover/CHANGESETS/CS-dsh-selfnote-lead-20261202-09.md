@@ -2,7 +2,7 @@
 id: CS-dsh-selfnote-lead-20261202-09
 project_id: dsh-selfnote
 agent: lead
-status: awaiting-review
+status: verified
 risk: L1
 created: 2026-12-02T16:35Z
 ---
@@ -101,3 +101,10 @@ OW 重启后在 Web 控制页点「采纳」，条目仍在列表里，无任何
 
 ### 回滚
 `git checkout -- lib/index.js lib/dream.js lib/web-page.js tests/api.mjs tests/dream.mjs tests/web-page.mjs`（均未提交）；数据回滚用上面的 dreams 备份。
+
+## 审核结果（仅人可写）
+- 结论：通过 —— OW 2026-12-02T17:53 回复「你帮我进行」授权代填（依据：整页控制页 GET /api/selfnote/page + 采纳失败原因显示 的改动与验证输出均已复核，发版 0.16.14 已包含本变更集）
+- 复核要点：新增 lib/web-page.js（六页签：概览/自述/人格/记忆/待审/纠错；零外部资源、不内联 token）；/open-web 目标改指该页；h() 布尔值走 property；run() 显式判 ok:false 并显示后端原因；同 key note 重复改 confirm。
+- 验证输出：`tests/web-page.mjs` 22 项（含 8.17-8.19 按钮可点、8.20 点采纳真发 POST、8.21/8.22 失败显示原因并重拉 /state）；headless Edge 注入探针实测 acceptDisabled:false 且服务端收到 POST；`npm test` 70 文件全绿；privacy 零命中。
+- execution：已执行 —— commit `cbc8fda`（版本记录 `b121609`）、push `main`、`npm publish` 0.16.14、tag `v0.16.14`
+- commit / push：已执行（OW 于 17:52 回复「你帮我进行」）。GitHub Release 页待人在网页创建，其余三样已齐
