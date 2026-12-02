@@ -173,5 +173,12 @@
 - 验证命令：`git grep -nIE "<本机用户名>|<私人笔记库绝对路径>" $(git rev-list --all)`（重写后空；真实字面量只存在本地 denylist，不进仓库）
 - 事件：**根因两条**——①`git add -A` 把 `docs/待办.md` 与一批 superpowers 文档一起提交（`docs/` 里原本只有 `capture-p1a.md` 与 4 个 plan 被跟踪）；②`tests/privacy.mjs` 的 `SKIP_DIRS` 把 `.handover` 整个跳过，理由是「本地工作区不进公开仓库」，而 0.16.13 树里就有 18 个 `.handover`/`docs` 文件被跟踪，假设早破了 → 门禁给的是虚假安全感。
 - 修法：字符串换占位；`docs/待办.md` 退回未跟踪 + `.gitignore`；隐私测试口径改成 `git ls-files` + `--others --exclude-standard`（正好等于「下次 commit 会带走的东西」），不再跳过 `.handover`，新增三条笔记库路径规则；`15ddfde..HEAD` 用 `git rebase --exec` 逐提交 scrub 重写，`v0.16.14` 重打 tag、`main` 强推，本地 `reflog expire + gc --prune=now`。
-- 残留：GitHub 仍按旧 SHA 提供内容（实测 `raw.githubusercontent.com/<repo>/cbc8fda/.handover/JOURNAL.md` → 200 且有用户名）。GitHub 不自动回收不可达对象 → 要么仓库转 private，要么找 Support 清，要么接受。**没转私有之前这条泄露仍可被翻到。**
+- 残留：GitHub 仍按旧提交 SHA 提供内容（实测：把那串 SHA 填进 `raw.githubusercontent.com/<repo>/<SHA>/.handover/JOURNAL.md` 仍是 200 且有用户名）。**旧 SHA 不写在这里——写在公开文件里等于继续指路，真实值只留在本地快照与给 Support 的表单里。** GitHub 不自动回收不可达对象 → OW 已决定不转私有，走 Support 清除；在清除前这条泄露仍可被按 SHA 翻到。
 - 补丁：**裸用户名此前抓不到**（规则要求 `盘符:/Users/名字` 前缀）。改为 `.privacy-denylist`（gitignored，一行一个字面量）+ 测试读取该文件逐条当字面量扫；实测往 `docs/_probe.md` 写一次用户名，测试立刻报 `docs/_probe.md → 本机 denylist 命中`，删掉后恢复 3 项通过。JOURNAL 里我自己写验证命令时又把用户名写回去了，已一并改成 `<本机用户名>` 占位。
+
+## 2026-12-02T18:25Z | lead | e43bc2e | T13 | 隐私事故收尾：OW 决定不转私有，走 Support 清不可达对象
+- 一句话：历史已重写、门禁已加 denylist，唯一未闭环项在 GitHub 那边——旧 SHA 仍能拼 URL 访问，等 Support 清除。
+- 验证命令：`node tests/privacy.mjs`（3 项通过；探针 `docs/_probe.md` 写入用户名时立刻报「本机 denylist 命中」）；`git clone --depth 20 https://github.com/xyzOvO/dsh-selfnote.git` 后 `git grep -nIE "<denylist 字面量>" HEAD` 零命中；`git ls-remote --tags` 确认 `v0.16.14 → e43bc2e`。
+- 决定（OW 原话）：「这个是个公开插件，你不要想着给转成私有。」→ 不再提议改可见性，改为提交 GitHub Support `private-information` 表单申请清除不可达对象；表单英文草稿已交 OW（含示例 URL 与「HEAD 已干净」的核验说明）。旧 SHA 变 404 之前不要外贴。
+- 顺手：`v0.16.14` tag 从回填后的提交挪回 release commit `e43bc2e`（release commit），远端已 force update；npm 0.16.14 的 `gitHead` 仍指向重写前已被 gc 的提交，只影响 npm 页面 commit 链接，0.16.15 自然修正。
+- 遗留（0.16.15）：`review.sh` 每 bullet 只取首个文件名；快照仍手更；`analyze` 信号词表待语料再调；P1 记忆重量模型。

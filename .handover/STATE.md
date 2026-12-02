@@ -1,14 +1,15 @@
 ---
 project_id: dsh-selfnote
-last_updated: 2026-12-02T17:46Z
-project_verified_against: "e43bc2e"
-last_verification: "2026-12-02T17:48Z 全量 10 条门禁 exit 0（npm test 70 文件）"
+last_updated: 2026-12-02T18:25Z
+project_verified_against: "3ab0ceb"
+last_verification: "2026-12-02T18:25Z 全量 10 条门禁 exit 0（npm test 70 文件）；远端 clone 全扫零命中"
 truth_source: ""
 ---
 
 # STATE
 
 ## 当前工作
+- T13（2026-12-02T18:25Z，OW：「你全部扫一遍，然后帮我修一下，不要泄露隐私」→「这个是个公开插件，你不要想着给转成私有」）：**0.16.14 发版把本机用户名带进了公开仓库**。泄露面：`C:/Users/<名字>/.dsh` 一处（`.handover/JOURNAL.md` 我写的验证命令）+ 私人笔记库绝对路径四处（CS-05 上下文栏、REVIEW 改动文件表、两份 superpowers 文档）；无令牌、无邮箱、无记忆库正文；npm 包干净（`npm pack --dry-run` 41 文件只含 lib/README/LICENSE/assets）。根因两条：①`git add -A` 把刻意不跟踪的 `docs/待办.md` 与一批 superpowers 文档一起提交；②`tests/privacy.mjs` 的 `SKIP_DIRS` 含 `.handover`（注释「本地工作区不进公开仓库」早已不成立——0.16.13 树里就有 18 个 `.handover`/`docs` 文件被跟踪），门禁等于闭眼放行。修法：字符串换占位；`docs/待办.md` 退回未跟踪 + `.gitignore`；隐私门禁改口径为 `git ls-files` + `--others --exclude-standard`（=「下次 commit 会带走的东西」），不跳过 `.handover`，新增笔记库 / Obsidian / LLM-Wiki 三条路径规则；**新增本地 denylist**——`.privacy-denylist`（gitignored，一行一个字面量）+ 测试逐行当字面量扫，解决「裸用户名没有 `盘符:/Users/` 前缀抓不到」的盲区（实测往 `docs/_probe.md` 写一次用户名立刻报命中，删掉后 3 项通过）；`git rebase 15ddfde --exec` 逐提交 scrub + `main`/tag 强推 + `reflog expire`/`gc --prune=now`。新 SHA 只记终点：release `e43bc2e`（tag 已指回）+ 收尾 `3ab0ceb`。**残留（已告知 OW）**：旧 SHA（具体值不在此列出——写在公开文件里等于继续指路）在 GitHub 上仍按 URL 返回 200 且含用户名——不在任何分支/tag 里、搜索引擎抓不到、clone 拉不下，但知道 SHA 就能拼出来。GitHub 不自动回收不可达对象 → **OW 明确不转私有**（公开插件），故走 GitHub Support 的 private-information 表单申请清除不可达对象；表单草稿已交 OW。旧 SHA 变 404 之前不要外贴。
 - T12（2026-12-02T17:46Z，OW：「我同意修复，然后发版吧，后面的问题留着给下一个版本」）：修两条「读全量→改→整份写回」的裸奔路径。**审计更正**：采集路径本来就安全（lib/index.js 给 handleEvent 注入了 mutateFacts，lib/memory.js 的 mutateFacts 自带锁与重试），真正裸奔的是 lib/undo.js 的 appendUndo/markReverted 与 /import 里的 writeFacts(merged.facts)。已加 acquireUndoLock（openSync 'wx' + 2s stale 清理 + 3s 超时）+ withUndoLock，appendUndo/markReverted 全走锁内版本；/import 的 facts 合并改在 mutateFacts 回调里做。新增 tests/undo-lock.mjs 4 项（4 进程并发 80 行一行不丢／锁文件即清／重复 id 不落账／markReverted 只改自己那行）；**反向验证**：拆掉锁后同一测试报「实测 31」，还原后 4/4。全量 10 条门禁 exit 0（npm test 70 文件）。版本 0.16.13 → **0.16.14**。
 - T11（2026-12-02T17:40Z，OW 拍板三件事）：①**T2 废弃**——`handover_read` 只读工具不做了，理由写进 `.handover/TASKS.md` 文末「废弃记录」：交接卡 billion-context 自带，重复开发没意义；②**`lib/analyze.js` 接活**——`selfnote_extract` 新增 `material` 动作，先扫最近 N 个会话、只留 `role === 'user'` 的原话、按记忆信号排序，模型看这几十条就够；③快照等这轮收尾再更新。关键实测：信号词表在 **130 条真实用户原话上命中 0%**（放宽词表 1.5%），所以 `minScore` 默认 0、分数只排序不当闸门；不加 role 过滤时返回的 68 条候选全是我自己的总结。改动：`lib/index.js`（import + `material` 分支 + `gatherMaterial` + 工具描述与参数）、`lib/analyze.js`（`minScore=0` 时仍挡短碎片）、`tests/extract-material.mjs`（新增 8 项）、`package.json`/`README.md`/`tests/readme-verify.mjs`（69/79）。全量 6 条 exit 0；真实会话探针 `scanned 4, total 40`，全是本人原话。**17:50Z 追加**：OW 同意「软提醒、不硬闸」，`propose` 在 10 分钟内没跑过 `material` 时附 `hint`（`materialAt` + `MATERIAL_FRESH_MS`）；`tests/extract-material.mjs` 8→10 项（第 0 项证明只提醒不拦、第 9 项证明跑过就不提醒）。
 - 状态：T10 分三段——①地址计算修完（CS-08），②OW 回「打开了，但是是 harness 主页」后补了**插件自制的整页控制页** `GET /api/selfnote/page`（CS-09），③OW 在页面上点「采纳/驳回/暂缓」没反应，查出 `h()` 把所有 props 一律 `setAttribute`，`disabled:false` 被写成 `disabled="false"`（布尔属性只看在不在）→ 三个按钮连同「保存」全被禁用，已改成布尔值走 property。全量 9 条全绿 + headless Edge 真浏览器点击实测通过；**待 OW 重启 DSH 后再点一次**。版本仍 v0.16.13（HEAD `15ddfde`），未 bump、未 commit、未 push。
@@ -21,20 +22,19 @@ truth_source: ""
 - 全量验证（17:05 复跑，9 条全 exit 0）：`npm test`（68 文件）、`test:accept` 12/12、`readme-verify` 58/58、`handover-coldstart` 7/7、`handover-delegated` 4/4、`client-state` 26/26、`client` 12/12、`ux-regressions`、`privacy` 3/3。web-page.mjs 22 项。
 - 旧验证记录（16:35，9 条全 exit 0）：`npm test`（68 文件，含 api.mjs 21a-21h 与 web-page.mjs 20 项））、`test:accept` 12/12、`readme-verify` 58/58、`handover-coldstart` 7/7、`handover-delegated` 4/4、`client-state` 26/26、`client` 12/12、`ux-regressions` 全绿、`privacy` 零命中；另用 headless Edge 真浏览器点过待审页：`acceptDisabled:false`、POST 体 `{"ids":["p1"],"action":"accept"}`。`lib/index.js` CRLF 保持（4760 CRLF、0 bare LF），node --check 过。
 - 历史（已审结）：T7/T8（A 档 + UI/UX + reviewer 5 修 2 驳回）、T6（交接卡漂移修复）均 verified；CS-01~06 verified。REVIEW 待审 4 条（CS-07、CS-08、CS-09、CS-10）。
-- 下一步（按优先级）：①**OW 重启 DSH（插件代码在加载时生效），重启后点一次「浏览器打开」，再点一次「采纳」**（端口会变，以新 DSH_WEB_URL 为准）。采纳现在要么真生效、要么明确报出原因，不会再静默把 `ok:false` 画成「已采纳」②OW 审 CS-07 + CS-08 + CS-09 ③OW 决定 commit / push / 发版（版本 +0.0.1，push/发布须 OW 点头）④OW 定夺独立 web profile 是否装 selfnote ⑤T2 已按 OW 决定废弃（不实现），记录在 `.handover/TASKS.md` 文末。
+- 下一步（按优先级）：①**等 GitHub Support 回话**（清除 0.16.14 重写产生的不可达对象；表单草稿见交接卡与快照）——这是 T13 唯一未闭环项，非我方可控；②0.16.15 待办（OW 已同意「后面的问题留着给下一个版本」）：`review.sh` 每条 bullet 只取首个反引号文件名、快照同步仍靠手更、`lib/analyze.js` 信号词表要不要换成祈使句/长度这类判据（无语料不动）、P1 记忆重量模型（借 dsh-fish 的 solid/stale + 引用型淡忘）；③OW 若再从桌端点「浏览器打开/采纳」，仍需在重启后确认一次（测试只覆盖 dryRun + headless Edge）。
 - 关联变更集：CS-dsh-selfnote-lead-20261202-11（verified，T12 P0）、CS-10（verified，T11 material 预筛）、CS-09（verified，T10b 整页控制页）、CS-08（verified，T10 地址计算）、CS-07（verified，T9）。
 
 ## 阻塞
-- 阻塞点：无技术阻塞；待 OW 定夺事项见下。
+- 阻塞点：无技术阻塞。唯一未闭环项在外部——GitHub 旧 SHA 仍可访问，等 Support 清除。
 - 等谁 / 等什么：
-  - 等 OW 重启 DSH（第三次）、点「浏览器打开」、再点「采纳」——这是 T10 唯一未在人手上走完的一环（测试走 dryRun + headless Edge，没验系统浏览器真弹出、也没验人手点后条目真的从待审里消失）。
-  - CS-07～CS-11 已于 17:53 回填通过（OW 回复「你帮我进行」授权代填），REVIEW 现 11 条变更集 / 0 条待审。
-  - 等 OW 决定是否 commit / push / 发版（当前改动均未提交；版本 +0.0.1，push/发布须 OW 点头）。
-  - ~~等 OW 在桌面端点「浏览器打开」确认（初版）~~（2026-12-02T16:10Z OW 实测报错，已按报错修完，见上）。
-  - ~~等 OW 审 CS-05 / CS-06~~（2026-12-02T12:35Z 已全部审核通过，status→verified）。
-  - ~~数据恢复待定夺~~（2026-12-02T12:11Z 已办：备份 + 导回 11 条 approved，排除 f4aia60xd）。
+  - 等 GitHub Support 处理「清除不可达对象」申请（提交后 1–3 个工作日）；处理完旧 SHA 变 404，T13 才算真正闭环。
+  - OW 已决定**不转私有**（公开插件），理由明确；不要再提议转私有。
+  - ~~等 OW 重启 DSH、点「浏览器打开」/「采纳」~~（OW 已实测通过；页面在真浏览器里点过，headless Edge 复现一致）。
+  - ~~等 OW 审 CS-07～CS-11~~（2026-12-02T17:53Z OW 回复「你帮我进行」授权代填，全部 verified，REVIEW 11 条 / 0 待审）。
+  - ~~等 OW 决定 commit / push / 发版~~（2026-12-02T17:46Z OW「我同意修复，然后发版吧」；0.16.14 已发 npm + GitHub Release）。
   - 独立 web profile 是否装配 selfnote 待定夺（当前 GUI 走 desktop，功能已可用）。
-  - 对外发布状态（npm latest / GitHub Release）此前复核 exit 126（shim/权限），以 git tag + 快照为准，需 OW 实机点验。
+  - npm 0.16.14 的 `gitHead` 指向重写前已被 gc 的提交（悬空），只影响 npm 页面的 commit 链接；0.16.15 发布后自然修正，可在 changelog 记一句。
 
 ## 上次交接
 - from：lead / to：lead
