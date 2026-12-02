@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs'
 import { join, extname, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { execFileSync } from 'node:child_process'
 
 /*
  * 红线守卫：这家插件会发到公开仓库和 npm。
@@ -13,7 +14,9 @@ const ROOT = fileURLToPath(new URL('..', import.meta.url))
 const SELF = fileURLToPath(import.meta.url)
 
 /* 这些是本地工作区，不进公开仓库，扫了只会误报 */
-const SKIP_DIRS = new Set(['node_modules', '.git', '.handover', '.superpowers', 'coverage', 'dist'])
+/* 只跳过真正的构建/依赖目录。.handover 曾经被跳过的理由是「本地工作区不进公开仓库」，
+   但 0.16.14 那次它确实进了公开仓库，还带上了本机用户名——所以这里不再跳过。 */
+const SKIP_DIRS = new Set(['node_modules', '.git', '.superpowers', 'coverage', 'dist'])
 const EXT = new Set(['.js', '.mjs', '.cjs', '.json', '.md', '.txt', '.yml', '.yaml', '.sh', '.ts'])
 
 /* 规则写成字符串再编译，免得这条测试把自己扫出来 */
@@ -21,6 +24,9 @@ const RULES = [
   { name: 'Windows 用户目录', re: new RegExp('[A-Za-z]:[\\\\/]{1,2}Users[\\\\/]{1,2}[A-Za-z0-9_.-]+') },
   { name: 'MSYS 用户目录', re: new RegExp('/c/Users/[A-Za-z0-9_.-]+') },
   { name: '家目录下的真实文档路径', re: new RegExp('/(?:Users|home)/[A-Za-z0-9_.-]+/(?:Documents|Desktop|Downloads)') },
+  { name: '私人笔记库路径', re: new RegExp('[A-Za-z]:[\\\\/]{1,2}[^\\\\/\\s]{0,8}笔记') },
+  { name: 'Obsidian 库路径', re: new RegExp('[A-Za-z]:[\\\\/]{1,2}[^\\\\/\\s]{0,8}Obsidian') },
+  { name: '私人知识库路径', re: new RegExp('[A-Za-z]:[\\\\/]{1,2}[^\\\\/\\s]{0,8}LLM-Wiki') },
   { name: 'GitHub 令牌', re: new RegExp('\\bgh[pousr]_[A-Za-z0-9]{20,}') },
   { name: 'npm 令牌', re: new RegExp('\\bnpm_[A-Za-z0-9]{20,}') },
   { name: '模型服务密钥', re: new RegExp('\\bsk-[A-Za-z0-9]{20,}') },
@@ -37,8 +43,23 @@ function walk(dir, out = []) {
   return out
 }
 
-/* 1. 公开内容里不该有本机路径、令牌、邮箱 */
-const files = walk(ROOT)
+/* 1. 会被提交/发布的文件里不该有本机路径、令牌、邮箱
+ * 口径：`git ls-files`（已跟踪）+ `git ls-files --others --exclude-standard`（未跟踪但没被 ignore）
+ * ——正好等于「下次 commit 会带走的东西」。旧版按目录 walking 并跳过 .handover，等于闭眼放行。 */
+function publishableFiles() {
+  const run = (args) => execFileSync('git', args, { cwd: ROOT, encoding: 'utf8' }).split('\0').filter(Boolean)
+  let list
+  try {
+    list = [...run(['ls-files', '-z']), ...run(['ls-files', '-z', '--others', '--exclude-standard'])]
+  } catch {
+    return walk(ROOT) // 没装 git 时退回整目录扫
+  }
+  return list
+    .map((rel) => join(ROOT, rel))
+    .filter((full) => EXT.has(extname(full)) && full !== SELF && existsSync(full) && statSync(full).isFile())
+}
+
+const files = publishableFiles()
 const hits = []
 for (const file of files) {
   const text = readFileSync(file, 'utf8')
@@ -47,8 +68,8 @@ for (const file of files) {
     if (hit) hits.push(relative(ROOT, file).replace(/\\/g, '/') + ' → ' + rule.name + '：' + hit[0])
   }
 }
-assert.equal(hits.length, 0, '公开内容里不该出现这些：\n' + hits.join('\n'))
-console.log('1. 扫过 ' + files.length + ' 个文件：本机路径、令牌、邮箱零命中')
+assert.equal(hits.length, 0, '会被提交/发布的文件里出现了这些：\n' + hits.join('\n'))
+console.log('1. 扫过 ' + files.length + ' 个会被提交/发布的文件：本机路径、令牌、邮箱零命中')
 
 /* 2. 发布包白名单：只出插件本体与说明文件，测试、文档、交接卡一律不进包 */
 const pkg = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'))

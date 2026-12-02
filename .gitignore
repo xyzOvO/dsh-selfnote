@@ -10,3 +10,8 @@ cache/
 
 # 发布时用的本地 npm 缓存
 .npm-cache/
+
+# 本地工作文档：策划稿、想法、待办、复盘素材，一律不进公开仓库
+docs/superpowers/
+docs/待办.md
+docs/想法.md
