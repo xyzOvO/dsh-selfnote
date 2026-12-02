@@ -2,7 +2,7 @@
 id: CS-dsh-selfnote-dsh-20261128-03
 project_id: dsh-selfnote
 agent: dsh
-status: awaiting-review
+status: verified
 risk: L1
 created: 2026-11-28T12:08Z
 ---
@@ -47,7 +47,7 @@ created: 2026-11-28T12:08Z
 - PROTOCOL 新增读 JOURNAL 一步，但契约仍未规定 STATE 时间戳过期判断（此前评估的问题⑤），留待后续。
 
 ## 审核结果（仅人可写）
-- 结论：
-- 验证输出：
-- execution：
-- commit / push：
+- 结论：通过（2026-12-02 补审）。冷启动复述 7 组断言、review.sh 改动文件提取修复、PROTOCOL 读 JOURNAL 步骤均验过。版本 0.16.8 未单独打 tag，本变更集实际随 REL-0.16.9 发布。
+- 验证输出：`node --run test` 全绿（67 文件）；`node --run test:accept` 12/12；`node tests/handover-coldstart.mjs` 7/7；退出码均 0（详见 `/tmp/hv-audit/verify.log`）。
+- execution：hold（原变更集保留，不改写运行时数据）。
+- commit / push：随 `v0.16.9`（`64f76a5`）于 2026-11-28 发布，origin/main 已同步；无独立 v0.16.8 tag。

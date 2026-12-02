@@ -237,7 +237,7 @@ savePersonaFile({ l0: '换一句。', l1: '', l2: '' })
 assert.notEqual((await stateOfNow()).injection.key, keyBefore)
 
 // 12. 预算总和
-assert.equal(TOTAL_BUDGET, 1320)
+assert.equal(TOTAL_BUDGET, 1520)
 
 console.log('18-20 人格进注入通过')
 // （22、23 追加在文件末尾，编号延续 21 之后）

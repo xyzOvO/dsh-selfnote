@@ -22,7 +22,7 @@ test('assembleInjection 出 topic 段且纯函数不记账', () => {
   const built = assembleInjection(currentConfig())
   const seg = built.segments.find((s) => s.key === 'topic')
   assert.ok(seg, '注入里没有 topic 段')
-  assert.equal(seg.limit, 160, 'topic 段预算应该是 160')
+  assert.equal(seg.limit, 180, 'topic 段预算应该是 180')
   assert.ok(Array.isArray(built.topicIds), 'assembleInjection 要返回 topicIds')
   const topics = relation.readTopics()
   const newId = topics.find((t) => t.title === '新话题').id

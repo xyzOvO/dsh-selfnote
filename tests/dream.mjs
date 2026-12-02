@@ -133,9 +133,9 @@ const dupFacts = [
   { id: 'f2', text: '他住在北京', status: 'approved' },
 ]
 const dups = dream.detectDuplicates({ notes: dupNotes, facts: dupFacts })
-assert.ok(dups.some((d) => d.target.kind === 'note' && d.action === 'merge' && d.target.key === 'style.length'), '同 key 的 note 归一化后重复 → merge')
+assert.ok(dups.some((d) => d.target.kind === 'note' && d.action === 'confirm' && d.target.key === 'style.length'), '同 key 的 note 重复 → confirm（只提示，merge 给不出保留文本会必然失败）')
 assert.ok(dups.some((d) => d.target.kind === 'fact' && d.action === 'merge'), '同正文的 fact → merge')
-console.log('8. 重复 → note 同 key + fact 同正文归一化后 merge')
+console.log('8. 重复 → note 同 key 只提示，fact 同正文归一化后 merge')
 
 /* ---------------- 9. 对立：同 key + 整词否定才报，两边都留 ---------------- */
 
@@ -461,4 +461,53 @@ console.log('24. notes 侧过期检测：稳定型 + 时效词 + 超 4 倍保质
 
 console.log('\napply 节 10 项通过')
 console.log('\n存储 5 + 检测 7 + apply 10 + 空转/notes 3 = 25 项全部通过')
+
+/* ---------------- A 档新增断言：correct/merge 记账 + 出处校验 ---------------- */
+// 复用顶部已加载的 dream / memory（绑定顶部临时目录），不切 env、不重复 import。
+// 顺序要紧：merge 会整份重写 facts，放最后，避免冲掉前面 correct 用的 f-a1。
+const baseA = (over = {}) => ({
+  dream_id: over.dream_id || 'aaaaaaaaaaa1',
+  action: '', target: {}, old: '', new: '', evidence: { sessionId: '', index: 0, quote: '' },
+  confidence: 0, reason: '', hint: '', status: 'pending', created: new Date().toISOString(), ...over,
+})
+const mkFactA = (id, text) => ({ id, text, status: 'approved', created: '2026-11-01T00:00:00.000Z', updated: '2026-11-01T00:00:00.000Z', history: [] })
+
+memory.writeFacts([mkFactA('f-a1', '原文A1')])
+dream.writeDreams([baseA({ action: 'correct', target: { kind: 'fact', id: 'f-a1' }, new: '订正A1' })])
+const rA1 = dream.applyDreams({ ids: ['aaaaaaaaaaa1'], apply: { setFactText: memory.setFactText, readFacts: memory.readFacts } })
+const chA1 = rA1.changes.find((c) => c.id === 'f-a1')
+assert.equal(rA1.applied, 1, 'A1 correct 应成功')
+assert.equal(chA1?.beforeText, '原文A1', 'A1 correct 必须带原文快照')
+assert.equal(memory.readFacts().find((f) => f.id === 'f-a1')?.text, '订正A1', 'A1 correct 真实改正文')
+console.log('A1. correct 产出可回滚 beforeText')
+
+dream.writeDreams([baseA({ dream_id: 'aaaaaaaaaaa3', action: 'correct', target: { kind: 'fact', id: 'f-a1' }, new: '伪造订正', evidence: { sessionId: 'gone-session', index: 3 } })])
+const rA3 = dream.applyDreams({ ids: ['aaaaaaaaaaa3'], apply: { setFactText: memory.setFactText, readFacts: memory.readFacts, checkCitation: () => ({ ok: false, error: '会话不存在' }) } })
+assert.equal(rA3.failed, 1, 'A3 出处核不回的 correct 必须失败')
+assert.match(rA3.errors[0].error, /出处无法核对/, 'A3 报错要说明原因')
+assert.equal(memory.readFacts().find((f) => f.id === 'f-a1')?.text, '订正A1', 'A3 拒绝时正文不许被改')
+console.log('A3. 失效出处的 correct 被拒')
+
+// A3 审查修复：checkCitation 必须收到 quote/seq，否则伪造 dream 只要 index 命中就能过校验
+dream.writeDreams([baseA({ dream_id: 'aaaaaaaaaaa5', action: 'correct', target: { kind: 'fact', id: 'f-a1' }, new: '伪造订正5', evidence: { sessionId: 's1', index: 1, quote: '证据原话' } })])
+let seenCitation = null
+const rA3q = dream.applyDreams({ ids: ['aaaaaaaaaaa5'], apply: { setFactText: memory.setFactText, readFacts: memory.readFacts, checkCitation: (c) => { seenCitation = c; return { ok: true } } } })
+assert.equal(rA3q.applied, 1, 'A3 quote 校验放行时 correct 应成功')
+assert.equal(seenCitation?.quote, '证据原话', 'A3 必须把 evidence.quote 转给 checkCitation，否则正文校验形同虚设')
+assert.equal(seenCitation?.index, 1, 'A3 必须把 evidence.index 转给 checkCitation')
+console.log('A3. checkCitation 收到 quote/index（审查修复 #1）')
+
+dream.writeDreams([baseA({ dream_id: 'aaaaaaaaaaa4', action: 'downgrade', target: { kind: 'fact', id: 'f-a1' }, old: '订正A1', evidence: { sessionId: 'gone-session', index: 3 } })])
+const rA3d = dream.applyDreams({ ids: ['aaaaaaaaaaa4'], apply: { setFactStatus: memory.setFactStatus, checkCitation: () => ({ ok: false }) } })
+assert.equal(rA3d.applied, 1, 'A3 downgrade 自带失效引用，不能被校验误伤')
+console.log('A3. downgrade 不被校验误伤')
+
+memory.writeFacts([mkFactA('f-dup', '重复'), mkFactA('f-keep', '重复')])
+dream.writeDreams([baseA({ dream_id: 'aaaaaaaaaaa2', action: 'merge', target: { kind: 'fact', id: 'f-dup' }, new: 'f-keep', supersededBy: 'f-keep', old: '重复' })])
+const rA1m = dream.applyDreams({ ids: ['aaaaaaaaaaa2'], apply: { setFactStatus: memory.setFactStatus, readFacts: memory.readFacts } })
+assert.equal(rA1m.applied, 1, 'A1 merge 应成功')
+assert.equal(rA1m.changes.find((c) => c.id === 'f-dup')?.from, 'approved', 'A1 merge 必须带 before 状态')
+console.log('A1. merge 产出可回滚 changes')
+
+
 process.exit(0)

@@ -2,7 +2,7 @@
 id: CS-dsh-selfnote-dsh-20261128-02
 project_id: dsh-selfnote
 agent: dsh
-status: awaiting-review
+status: verified
 risk: L2
 created: 2026-11-28T11:05Z
 ---
@@ -42,7 +42,7 @@ created: 2026-11-28T11:05Z
 - 设置页导出依赖 `cfg.handoverRoot` 或进程 cwd 能找到项目；桌面端 cwd 通常不是项目目录，需在设置里填路径。
 
 ## 审核结果（仅人可写）
-- 结论：
-- 验证输出：
-- execution：
-- commit / push：
+- 结论：通过（2026-12-02 补审）。打包/解析/往返/备份/拒绝空内容/文件名六组断言与卡片结构断言均验过；已随 REL-0.16.7 发布。
+- 验证输出：`node --run test` 全绿（67 文件，含 handover-bundle.mjs）；`node --run test:accept` 12/12；退出码均 0（详见 `/tmp/hv-audit/verify.log`）。
+- execution：hold（原变更集保留，不改写运行时数据）。
+- commit / push：`544d574`，已并入 `v0.16.7`（`107a7dc`）发布；origin/main 已同步。

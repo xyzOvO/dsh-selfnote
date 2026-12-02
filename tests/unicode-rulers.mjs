@@ -88,7 +88,8 @@ function call(method, url, body) {
 /* 2. 容量告警里的「N 字」按码点报，别拿 UTF-16 冒充 */
 {
   // temp 有 14 天 TTL：写死日期会随时间推移过期，过期的 temp 不占注入额度，
-  // 会改变 stableLimit 与 displaced 计数，让「151 字」告警退化成空串。用今天保证未过期。
+  // 会改变 stableLimit 与 displaced 计数，让告警退化成空串。用今天保证未过期。
+  // 预算提到 400 后 stableLimit = 300，所以写 301 码点触发「超出额度」告警。
   const now = new Date()
   const fresh = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
   store.writeNotes([])
@@ -96,11 +97,11 @@ function call(method, url, body) {
     store.renderNotes([{ date: fresh, text: 'T1', tier: 'temp', pin: false }]),
     store.renderNotes([{ date: fresh, text: 'T2', tier: 'temp', pin: false }]),
   ].join('\n') + '\n')
-  const long = 'b'.repeat(150) + WHALE // 151 码点 / 152 UTF-16 单位；stableLimit = 150
+  const long = 'b'.repeat(300) + WHALE // 301 码点 / 302 UTF-16 单位；stableLimit = 300
   const res = await tools[0].execute({ action: 'write', text: long, tier: 'stable' })
-  assert.match(res.warning, /151 字/, '文案要按码点说 151 字：' + JSON.stringify(res.warning))
-  assert.doesNotMatch(res.warning, /152 字/, '不许用 UTF-16 的 152 冒充字数')
-  console.log('2. 容量告警字数 → 按码点 151，不报 152')
+  assert.match(res.warning, /301 字/, '文案要按码点说 301 字：' + JSON.stringify(res.warning))
+  assert.doesNotMatch(res.warning, /302 字/, '不许用 UTF-16 的 302 冒充字数')
+  console.log('2. 容量告警字数 → 按码点 301，不报 302')
 }
 
 /* 3. 配置落盘：profileOverride 240 码点末尾是 emoji，不许切半个 */

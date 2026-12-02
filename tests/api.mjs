@@ -46,8 +46,31 @@ const ctx = {
       handler = route.handler
       return () => {}
     },
+    // 宿主真实形状：getOrigin() 返回绑定地址的 origin
+    getOrigin() {
+      return serverOrigin
+    },
+  },
+  // 宿主真实形状：webApp 服务公告的地址（尊重 --public-url），与 webServer 是两个服务
+  webApp: {
+    getAdvertisedUrl() {
+      return advertisedUrl
+    },
+  },
+  // 宿主真实形状：connection.authenticatedUrl() 把启动令牌拼进 URL
+  connection: {
+    authenticatedUrl(url) {
+      const parsed = new URL(url)
+      parsed.searchParams.set('token', 'test-launch-token')
+      return parsed.href
+    },
   },
 }
+
+let serverOrigin = 'http://127.0.0.1:52698'
+let advertisedUrl = ''
+let socketPortOverride = null
+const realOriginForTests = 'http://127.0.0.1:52698'
 
 apply(ctx, {})
 
@@ -73,6 +96,8 @@ function call(method, url, body, headers) {
     const req = new EventEmitter()
     req.method = method
     req.url = url
+    // 宿主真实形状：node:http 的 IncomingMessage 带 socket，localPort 是本次连接落到的本地端口
+    req.socket = { localPort: socketPortOverride ?? 52698, localAddress: '127.0.0.1' }
     // 默认带上准入头（含回环 Host），专门测鉴权的用例再自己覆盖
     req.headers = headers ?? authHeaders()
     const res = {
@@ -84,7 +109,13 @@ function call(method, url, body, headers) {
         this.headers = headers
       },
       end(text) {
-        this.payload = JSON.parse(text)
+        // /page 回的是 HTML，JSON.parse 会炸；保留原文给页面用例断言
+        this.raw = text
+        try {
+          this.payload = JSON.parse(text)
+        } catch {
+          this.payload = null
+        }
         resolve(this)
       },
     }
@@ -330,6 +361,79 @@ assert.equal(r.payload.dryRun, true)
 assert.match(r.payload.opened, /notes\.md$/)
 console.log('21. 打开文件走宿主，测试里不 spawn')
 
+/* 21a. 概览页「浏览器打开」：地址由服务端自己拼（getOrigin），指向插件自带的整页控制台，并带上宿主启动令牌 */
+r = await call('POST', '/api/selfnote/open-web')
+assert.equal(r.status, 200)
+assert.equal(r.payload.ok, true)
+assert.equal(r.payload.dryRun, true)
+assert.equal(r.payload.opened, 'http://127.0.0.1:52698/api/selfnote/page')
+assert.equal(r.payload.authenticated, true)
+console.log('21a. 浏览器打开用服务端 getOrigin 拼地址，并带登录令牌（响应里不回显 token）')
+
+/* 21b. 前端传的 host 完全不被采信 */
+r = await call('POST', '/api/selfnote/open-web', { host: 'evil.example.com:443' })
+assert.equal(r.status, 200)
+assert.equal(r.payload.opened, 'http://127.0.0.1:52698/api/selfnote/page')
+console.log('21b. 前端传来的 host 被忽略，不会被当开放代理')
+
+/* 21c. 桌面壳真机形状回归：Host 头是 dsh-app、前端 location.host 是 app，仍要打得开
+ *     —— 线上报「只允许打开本机的 Web 控制台地址」的那个 bug */
+r = await call('POST', '/api/selfnote/open-web', { host: 'app' }, authHeaders({ host: 'dsh-app' }))
+assert.equal(r.status, 200)
+assert.equal(r.payload.ok, true)
+assert.equal(r.payload.opened, 'http://127.0.0.1:52698/api/selfnote/page')
+console.log('21c. 桌面壳 Host=dsh-app / 前端 host=app 时仍能算出正确地址')
+
+/* 21d. --public-url 优先于绑定 origin（宿主公告地址才是用户真正访问的入口） */
+advertisedUrl = 'https://mem.example.com/ui/'
+r = await call('POST', '/api/selfnote/open-web')
+assert.equal(r.status, 200)
+assert.equal(r.payload.opened, 'https://mem.example.com/api/selfnote/page')
+advertisedUrl = ''
+console.log('21d. 有 --public-url 时用它，没有才回落到绑定 origin')
+
+/* 21e. 宿主没给 origin 时，用本次连接落到的本地端口兜底（billion-context 同招，穿代理也准） */
+serverOrigin = ''
+r = await call('POST', '/api/selfnote/open-web')
+assert.equal(r.status, 200)
+assert.equal(r.payload.opened, 'http://127.0.0.1:52698/api/selfnote/page')
+console.log('21e. 宿主没给 origin 时回落 req.socket.localPort')
+
+/* 21f. 四条来源全拿不到才报错，且说清是「拿不到地址」而不是「地址不许」
+ *     （DSH_WEB_URL 这条环境兜底要临时摘掉，否则开发机自带的值会让用例失真） */
+const savedWebUrl = process.env.DSH_WEB_URL
+delete process.env.DSH_WEB_URL
+socketPortOverride = 0
+r = await call('POST', '/api/selfnote/open-web')
+assert.equal(r.status, 400)
+assert.equal(r.payload.ok, false)
+assert.match(r.payload.error, /拿不到本机 Web 控制台/)
+socketPortOverride = null
+serverOrigin = realOriginForTests
+if (savedWebUrl !== undefined) process.env.DSH_WEB_URL = savedWebUrl
+console.log('21f. 来源全无时报「拿不到地址」，不误报成「地址不许」')
+
+/* 21g. 插件自带的整页控制台：宿主前端没有 URL 路由（window.location 在入口 bundle 里
+ *     出现 0 次），所以「设置页的地址」只能由插件自己给。这一条锁的就是那个地址。 */
+r = await call('GET', "/api/selfnote/page")
+assert.equal(r.status, 200)
+assert.match(String(r.headers['content-type']), /text\/html/)
+assert.match(r.raw, /^<!doctype html>/)
+assert.match(r.raw, /AI 记忆 · Web 控制台/)
+assert.match(r.raw, /'\/api\/selfnote'/, '页面要知道 API 前缀')
+assert.match(r.raw, /'\/state'/, '页面要自己会拉状态')
+assert.ok(!r.raw.includes('test-launch-token'), '页面不得内联准入令牌')
+assert.ok(!/<script[^>]+src=/.test(r.raw), '不引外部脚本，离线可用')
+assert.ok(!/<link[^>]+href="http/.test(r.raw), '不引外部样式，离线可用')
+console.log('21g. GET /page 直接给整页控制台，不内联令牌、不依赖外部资源')
+
+/* 21h. 浏览器直接敲地址打开时没有 x-selfnote 头：回环 Host 下必须放行，
+ *      否则「浏览器打开」点了就是一个 403 页面 */
+r = await call('GET', "/api/selfnote/page", undefined, { host: HOST })
+assert.equal(r.status, 200)
+assert.match(r.raw, /^<!doctype html>/)
+console.log('21h. 浏览器直开（无 x-selfnote 头）也放行')
+
 /* 22. 索引卡片要用的数字：已索引 / 磁盘 / 待同步 */
 r = await call('GET', '/api/selfnote/state')
 assert.equal(typeof r.payload.index.disk, 'number', '要能算出磁盘上一共几个会话')
@@ -363,7 +467,7 @@ console.log('24. 有会话解不开时报失败，不伪装成功')
 r = await call('GET', '/api/selfnote/state')
 const inj = r.payload.injection
 assert.ok(inj && typeof inj === 'object', 'state 里要有 injection')
-assert.equal(inj.limit, 1320)
+assert.equal(inj.limit, 1520)
 assert.deepEqual(inj.segments.map((seg) => seg.key), ['persona', 'notes', 'preset', 'guide', 'profile', 'env', 'topic', 'facts', 'habits'])
 assert.deepEqual(inj.segments.map((seg) => seg.label), ['人格', '自述', '协作默认', '写自述的时机', '画像', '环境', '话题', '结论', '习惯'])
 assert.equal(inj.chars, inj.text.length, '字数要等于原文长度，别各算各的')
@@ -1759,6 +1863,33 @@ console.log('57. 半衰期/画像上限/纠偏游标都在 state 里，越界被
   console.log('74. memory_dream scan 注入真实 IO：过期事实能扫出待审建议')
 }
 
+/* 76b. /pending/act 失败必须回具体原因：只回「执行失败」等于让界面无法解释「点了没反应」 */
+{
+  const dream = await import('../lib/dream.js')
+  dream.writeDreams([])
+  dream.appendDreams([{
+    dream_id: 'dream-e2e-bad-merge',
+    created: '2026-12-02T00:00:00.000Z',
+    target: { kind: 'note', key: 'no-such-key' },
+    action: 'merge',
+    old: '旧正文',
+    new: '',
+    evidence: { sessionId: '', index: 0, quote: '' },
+    confidence: 0.9,
+    reason: '测试用坏条目',
+    status: 'pending',
+  }])
+  const acted = await call('POST', '/api/selfnote/pending/act', { ids: ['dream-e2e-bad-merge'], action: 'accept' })
+  assert.equal(acted.status, 200, JSON.stringify(acted.payload))
+  assert.equal(acted.payload.ok, false, '应用不了的条目要如实 ok:false')
+  assert.equal(acted.payload.done.length, 0, '什么都没做就别报 done')
+  assert.equal(acted.payload.failed.length, 1, '失败条目要进 failed')
+  assert.equal(acted.payload.failed[0].error, 'note merge 缺少保留文本', '要回具体原因，不能一律「执行失败」')
+  assert.equal(dream.readDreams().find((r) => r.dream_id === 'dream-e2e-bad-merge')?.status, 'pending', '失败不能偷偷标 accepted')
+  dream.writeDreams([])
+  console.log('76b. /pending/act 失败回具体原因，不吞成「执行失败」')
+}
+
 /* 77. 记忆模式两档开关：POST /config 真的改盘，state 立刻回带新值，非法值被拒 */
 {
   r = await call('POST', '/api/selfnote/config', { memoryMode: 'auto' })
@@ -1845,6 +1976,53 @@ console.log('\n全部通过（data dir: ' + dir + '）')
   assert.match(undoTool.output.render({}, { ok: false, error: '这一轮没有账本记录' })[0].text, /这一轮没有账本记录/)
   console.log('77. 工具 output.render 契约：全部声明且异常输入不抛错')
 }
+}
+
+/* 78. A2 端到端：pending accept → recordChanges 记账 → undo revert 真回滚（钉死"记账了却撤不回"） */
+{
+  const stageTool = toolHold.find((tool) => tool.name === 'memory_stage')
+  const pendingTool = toolHold.find((tool) => tool.name === 'memory_pending')
+  const undoTool = toolHold.find((tool) => tool.name === 'memory_undo')
+  const factsFile = join(dir, 'memory', 'facts.jsonl')
+  function readFact(id) {
+    if (!existsSync(factsFile)) return null
+    for (const line of readFileSync(factsFile, 'utf8').split('\n')) {
+      const text = line.trim()
+      if (text === '') continue
+      try { const row = JSON.parse(text); if (row.id === id) return row } catch {}
+    }
+    return null
+  }
+
+  // 1) stage 一条带真实出处的事实 → candidate
+  const probeText = '端到端回滚探针：他喜欢先给结论再展开。'
+  const staged = await stageTool.execute({ text: probeText, kind: 'preference', tags: ['回滚探针'], sessionId: 'session-cccc', index: 0 })
+  assert.equal(staged.ok, true, JSON.stringify(staged))
+  const fid = String(staged.fact?.id ?? '')
+  assert.ok(fid, 'stage 要返回 fact id')
+  assert.equal(readFact(fid)?.status, 'candidate', 'stage 后应是 candidate')
+
+  // 2) pending accept → 走 recordChanges → appendUndo 真落账
+  const listed = await pendingTool.execute({ action: 'list', limit: 500 })
+  assert.ok(listed.items.some((it) => it.source === 'fact' && it.id === fid), '刚 stage 的 candidate 要进待确认区')
+  const accepted = await pendingTool.execute({ action: 'accept', ids: [fid] })
+  assert.equal(accepted.ok, true, JSON.stringify(accepted))
+  assert.ok(accepted.done.includes(fid), 'accept 要报 done')
+  assert.equal(readFact(fid)?.status, 'approved', 'accept 后事实应 approved')
+
+  // 3) 账本里要有这条 accept（recordChanges 真记账了，且 before.status=candidate 供回滚）
+  const ledger = await undoTool.execute({ action: 'list', limit: 100 })
+  const row = ledger.entries.find((e) => e.target?.id === fid && e.action === 'accept' && e.reverted !== true)
+  assert.ok(row, '账本里要有这条 accept 记录')
+  assert.equal(row.before?.status, 'candidate', '账本 before 要记下改前状态')
+  assert.ok(row.runId, '账本条目要有 run_id')
+
+  // 4) revert → 事实真回到 candidate（不是"成功但没动"的假绿）
+  const reverted = await undoTool.execute({ action: 'revert', run_id: row.runId })
+  assert.equal(reverted.ok, true, JSON.stringify(reverted))
+  assert.ok(reverted.reverted >= 1, '要真回滚至少一条')
+  assert.equal(readFact(fid)?.status, 'candidate', 'revert 后事实应回到 candidate —— 真回滚')
+  console.log('78. A2 端到端：pending accept → 记账 → undo revert 真回到 candidate')
 }
 
 process.exit(0)

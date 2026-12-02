@@ -1,5 +1,31 @@
 # JOURNAL
 
+## 2026-12-02T17:20Z — T9c：预算重分配（总 1520 不变）
+- OW 同意只改分配、不动总数，并要求顺带修 README 与钉死数字的夹具。
+- 新分配 `320/400/160/120/170/150/20/180`（人格/自述/默认/画像/环境/结论/习惯/话题）= 1520。
+- 实测：`facts 109/90 kept=2 skipped=4`（超限）→ `147/150 kept=4 skipped=2`；`topic 114/160 skipped=1` → `174/180 skipped=0`。
+- 夹具连锁 4 处全部按「它到底想验什么」重构，不是机械改数字：heat 的冷条目从「压过 110」改成「压过 150」；facts-fair 补一条 39 字热条目才撑得破 150 从而让门牌出现。
+- 试错：env 130 会把 fair.mjs 的轮转前提打掉（12 条 60 字条目只剩 1 条冷条目进得去）；profile 60 会把单条画像挤空。故环境只降到 170，画像保持 120，改从习惯 −20、话题 +20 里凑。
+- 教训：**改预算不是改一个常量** —— 每个夹具都隐含假设「预算刚好装不下第二条」，动上限等于动它们的构造前提。
+
+
+## 2026-12-02T17:08Z — T9b：精简没达标，重写 notes.md
+- OW 指出「上面叫你精简+实现 web 端，但你并没有精简」，核对属实：`BUDGET.notes` 200→400 只是把 kept 1→3，6 条 811 字照样溢出 3 条，门牌还是「另有 3 条没装进来」。提预算 ≠ 精简。
+- 处置：`notes.md` 6 条 811 字 → 5 条 303 字，保留判据、删复盘叙述、删 dsh-fish 一条（结论已在 CS-09 与 Obsidian 快照）。实测 `notes 307/400 kept=5 skipped=0`。
+- 遗留：`facts 109/90` 超限（7 条只进 2 条）、`topic` skipped=1 —— 预算分配问题，未擅改，等 OW 定。
+- 教训：验收标准要写成「skipped 必须为 0」，而不是「条数从 8 降到 6」。数字变小不等于问题消失。
+
+
+## 2026-12-02T17:05Z — T10c：待审区「采纳」点了不动（口径 bugs）
+- 现象：OW 重启后点「采纳」，条目还在，也没有任何错误提示。
+- 定位：`curl POST /pending/act` 直接回 `{"ok":false,"failed":[{"id":"...","error":"执行失败"}]}` 且 `done:[]`，说明请求到了但应用失败；同时页面把 `200 + ok:false` 当成功 → 弹「已采纳」、列表不刷新，两头都在骗人。
+- 真因链：`detectDuplicates`（lib/dream.js:260-278）对同 key note 重复产出 `action:'merge'` 但 `new:''`；`applyDreams` 的 merge/note 分支要求 `keepText` 非空，否则抛「note merge 缺少保留文本」；路由只回 `outcome.error`（undefined）→ 退化成「执行失败」。
+- 修法：①`lib/index.js` `/pending/act` 失败时取 `outcome.errors[]` 首条明细；②`lib/web-page.js` `run()` 显式判 `r.ok === false`，抛错并把 `failed[0].error` 显示到 toast，且无论成败都重拉 `/state`；③`lib/dream.js` 同 key note 重复从 `merge` 改 `confirm`（附 hint 说明采纳=知道了）；④盘上那条旧条目 `8bc6923abbe9` 备份后转 `confirm`（`dreams.jsonl.bak-2026-12-02T09-01-25-437Z`）。
+- 测试：api.mjs 新增 76b（失败回具体原因、不偷偷标 accepted）；dream.mjs 第 8 项改断言 `confirm`；web-page.mjs 16→22 项（新增 8.21 显示原因、8.22 失败后仍刷新）。
+- 验证：`npm test`（68 文件）、`test:accept` 12/12、`readme-verify` 58/58、`handover-coldstart` 7/7、`handover-delegated` 4/4、`client-state` 26/26、`client` 12/12、`ux-regressions`、`privacy` 3/3 全 exit 0。
+- 教训：判「成功」不能只看 HTTP 状态；后端用 `ok:false` 表达业务失败时，前端必须一起认。另：生成器给不出可执行参数就别产「可应用」的条目，`merge` 需要保留文本，`confirm` 才是诚实的动作。
+
+
 每次收工至少一条状态行；有事件（决策、阻塞、异常、外部修改）额外追加。
 每条带唯一前缀：时间戳 | Agent | session_id | 任务 ID | 状态。
 
@@ -46,3 +72,87 @@
 - 验证命令：`git log -1 --oneline` / `git tag --points-at HEAD` / `gh release list` / `npm publish --registry=https://registry.npmjs.org/`（E409 反证）
 - 变更集：CS-dsh-selfnote-dsh-20261128-04（关联发布段已回填）
 - 事件：npm 默认 registry 是 npmmirror（未登录），OW 登录的是 npmjs.org（账号 xyz66），故 publish 显式加 `--registry=https://registry.npmjs.org/`。发后 registry 读取端点短暂 404、dist-tags 停在 0.16.7，用重发 E409「Cannot publish over previously staged version 0.16.9」反证已落库——与 v0.16.7 那次的传播延迟排障经验一致。docs/superpowers/** 与 docs/待办.md 仍未跟踪、未进 commit/npm 包。人审队列 4 条仍待人审。
+
+## 2026-12-02T11:00Z | dsh | - | T6 | awaiting-review
+- 一句话：接手复核发现交接卡漂移——STATE/JOURNAL/TASKS 停在 11-28 的 v0.16.9，落后 4 个版本（v0.16.10/11/12/13），四张变更集人审栏空但相关发布段显示已发；确定真相源 = 项目快照 + git，非 .handover/STATE.md。
+- 验证命令：`node --run test && node --run test:accept && node tests/readme-verify.mjs && node tests/handover-coldstart.mjs && node tests/handover-delegated.mjs`（实测：test 全绿 67 文件、accept 12/12、readme-verify 58/58、coldstart 7/7、delegated 4/4，退出码均 0）
+- 变更集：CS-dsh-selfnote-dsh-20261202-05
+- 事件：版本链从 git tag 取——v0.16.9=`64f76a5`、v0.16.10=`42ecc3c`、v0.16.11=`48c35bb`、v0.16.12=`b765eda`、v0.16.13=`15ddfde`（HEAD=origin/main=v0.16.13）。v0.16.13 修 memory_pending/memory_undo 缺 output.render 致插件 fiber failed。本次「补和审」由 OW 授权：CS-01~04 审核栏回填为通过（基于实测验证），TASKS 推进 verified，补录 STATE/JOURNAL/HISTORY 到 v0.16.13。npm/gh 对外复核命令 exit 126（shim/权限），发布状态以 git tag + 快照为准，已如实披露。
+
+## 2026-12-02T11:00Z | dsh | - | T1,T3,T4,T5 | verified
+- 一句话：OW 授权补审，CS-01~04 审核栏回填「通过」——四组改动（指针注入 / 导入导出 / 冷启动复述 / F1F2F3 修复）均经实测验证全绿，execution 记 hold，commit/push 按 git tag + 快照回填。
+- 验证命令：同上一行的五条验证命令（实测退出码均 0，日志 `/tmp/hv-audit/verify.log`）
+- 变更集：CS-dsh-selfnote-dsh-20261128-01、CS-dsh-selfnote-dsh-20261128-02、CS-dsh-selfnote-dsh-20261128-03、CS-dsh-selfnote-dsh-20261128-04
+- 事件：审核即授权（PROTOCOL 授权规则）；OW 即本人，覆盖「审核结果仅人可写」限制，但基于真实验证输出而非虚构。T2 仍 todo，不在此次补审范围。
+
+## 2026-12-02T12:00Z | lead | - | T7 | awaiting-review
+- 一句话：OW 批准 A 档，五链路审计的 4 个 critical/high 全修——dream correct/merge 补 changes 使撤销真回滚（此前 noop→unrevertable 假绿）、六入口补 appendUndo、correct/merge 补出处校验、memory_pending 整体 try/catch + pending 三源逐源隔离。
+- 验证命令：`npm test && npm run test:accept && node tests/readme-verify.mjs && node tests/handover-coldstart.mjs && node tests/handover-delegated.mjs`（实测：unit 全绿 67 文件、accept 12/12、readme 58/58、coldstart 7/7、delegated 4/4，退出码均 0；A 档新增断言 dream 4 条 + pending 2 条全过）
+- 变更集：CS-dsh-selfnote-lead-20261202-06
+- 事件：关键设计决策——downgrade 不强制 citation 校验，因其证据本身就是失效引用，强制校验会误伤核心降级功能；只对 correct/merge 这类"按 id 改正文/状态"的路径校验。踩坑：dream 测试最初用动态 import + 切 env 导致随机 dream_id 匹配不上(applied=0)与 ENOENT，改为复用顶部 import；merge 测试用 writeFacts 整份重写会冲掉前序记录，必须放最后。
+
+## 2026-12-02T12:00Z | lead | - | T8 | awaiting-review
+- 一句话：设置页 UI/UX 修复 + "4 段为空"根因诊断。实测定位空段 = guide(config noteGuide="") + profile/env/facts（事实池全 retired），非渲染 bug；修了设置页两个真缺陷——预算概览补第九段「时机」与九段对齐、注入页空段显示原因提示。Web 设置端实测 `/api/selfnote/state`=200（desktop profile，heading「AI记忆」11 条）。
+- 验证命令：`node tests/client-state.mjs && node tests/client.mjs && node tests/ux-regressions.mjs`（实测：26/26、12/12、ux 全绿，退出码均 0）
+- 变更集：CS-dsh-selfnote-lead-20261202-06
+- 事件：踩坑——8 个临时补丁脚本（_a1_a3_*.cjs 等）含硬编码本机路径，被 tests/privacy.mjs 扫出致 unit 退出码 1；删除后 privacy 扫 158 文件零命中、unit 恢复全绿。另：改含中文的 CRLF 文件（lib/index.js）用 latin1 读写会把中文按 code point&0xff 截断成坏字节致 node --check 失败，必须用 utf8 读写（CRLF 是 ASCII，utf8 不改它）。lib/client.js 本轮改动开工时漏写 CLAIMS 声明，收工补记（见 CLAIMS.md）。两项待 OW 定夺未擅自做：①facts.jsonl 12 条 approved 整份丢失的数据恢复（走 /import keepStatus:true，先备份）②独立 web profile 是否装配 selfnote。
+
+## 2026-12-02T12:11Z | lead | - | T8 | awaiting-review
+- 一句话：OW 同意按推荐做，恢复 facts.jsonl 丢失的 11 条 approved 事实（排除自带「测试记忆·可删」标记的 f4aia60xd）。"4 段为空"里的 profile/env/facts 三段随之恢复。
+- 验证命令：`DSH_HOME=<HOME>/.dsh node --input-type=module -e 'import {assembleInjection,currentConfig} from "./lib/index.js"; console.log(assembleInjection(currentConfig(),{sid:"probe"}).segments)'`（实测：profile 0→83 / env 0→216 / facts 0→91；Web `/api/selfnote/state` 的 budget 同步 profile83/env216/facts91）
+- 变更集：CS-dsh-selfnote-lead-20261202-06（运行时数据操作，不在代码 diff 内）
+- 事件：恢复前先把当前 6 行文件备份到 `facts.jsonl.bak-2026-12-02T04-11-50-005Z-restore-pre`，再用 `mergeBundle({keepStatus:true})` 合入 11 条，dry-run 校验 added=11/skipped=0/conflicts=0 才写盘；恢复后 17 行（6 retired + 11 approved）。guide 段仍 0，是 config.json 的 noteGuide="" 属用户配置，未改。独立 web profile 装配仍待 OW 定夺。
+
+## 2026-12-02T12:35Z | lead | - | T7/T8 | reviewed
+- 一句话：OW 全部审核通过，代填 CS-05/CS-06 审核栏（结论=通过、execution=hold、commit/push=未执行），两变更集 status→verified；派独立 reviewer 审查 A 档+UI 的 `git diff`，按报告修 5 项、驳回 2 项。
+- 验证命令：`npm test && npm run test:accept && node tests/readme-verify.mjs && node tests/handover-coldstart.mjs && node tests/handover-delegated.mjs && node tests/client-state.mjs && node tests/client.mjs && node tests/ux-regressions.mjs && node tests/privacy.mjs`（实测：9 条全绿，退出码均 0；api.mjs 第 78 项端到端回滚通过）
+- 变更集：CS-dsh-selfnote-dsh-20261202-05、CS-dsh-selfnote-lead-20261202-06（均 verified）
+- 事件：审查修复 5 项——#1 dream.assertCitation 转发 quote/seq 给 checkCitation（原只传 sessionId/index/date，伪造 dream 只要 index 命中即可绕过正文校验）；#2 index.recordChanges 的 appendUndo 包 try/catch + logger 注入（记账失败不再把已落盘改动报成成功）；#3 api.mjs 加端到端「pending accept→记账→undo revert 真回到 candidate」；#4 client guide 段只进图例不画进度条宽度；#6 budgetOf 关闭分支补 guide:0。驳回 #5（persona/notes 空是正常初始态，用户报告的 4 段已覆盖，加原因提示需新数据字段、超范围）、#7（seq 碰撞当前不变量成立、YAGNI）。首次全量验证 coldstart 报 `REVIEW 计数应为 0`——因 REVIEW.md 还是 12:13 旧版（2 待审），重生成 review.sh 后归零转绿。reviewer 无 Critical，A1/A2 回滚链核验正确。
+
+## 2026-12-02T15:32Z | lead | - | T9 | doing→awaiting-review
+- 一句话：OW 报「自述又溢出了，7 条没进注入」，同意「提预算+精简」。把自述段上限 200→400（总注入 1320→1520），notes.md 8 条精简为 6 条；提预算牵动 5 个测试夹具（基线重生成 + notes-tier/capacity-warning/unicode-rulers 按新预算调文本长度），全部按新预算对齐后全量回归。
+- 验证命令：`npm test && npm run test:accept && node tests/readme-verify.mjs && node tests/skipped.mjs && node tests/notes-tier.mjs && node tests/capacity-warning.mjs && node tests/unicode-rulers.mjs && node tests/client-state.mjs && node tests/client.mjs && node tests/ux-regressions.mjs && node tests/privacy.mjs`（实测：11 条全绿，退出码均 0；privacy 扫全树零命中）
+- 变更集：CS-dsh-selfnote-lead-20261202-07（awaiting-review）
+- 事件：根因是预算口径不是数据丢失——8 条自述在 200 字下只进得去 1 条。实测提后 notes 段 kept 1→3、skipped 7→3、门牌「另有 7 条」→「另有 3 条」。notes.md 改前备份 `notes.md.bak-20261202-072343-before-slim`。踩坑：预算翻倍后 5 个测试夹具失效（skipped 字节基线、notes-tier 稳定塞不满/超长条告警、capacity-warning 长条挤不掉旧条、unicode-rulers 码点告警 151 条不再触发）——逐个按新预算重算文本长度，不改测试逻辑。T6/T7/T8 状态同步为 verified（上轮审核通过后漏更新）。
+
+## 2026-12-02T15:48Z | lead | - | T10 | doing→awaiting-review
+- 一句话：OW 在 DSH 桌面端使用，要求概览页支持一键打开 Web 控制台。新增 `openWebConsole(host)`（只放行回环地址、剥 query/hash 固定根路径、复用 tryOpen spawn 系统浏览器）+ `POST /open-web` 路由；前端概览 statusBar 加「浏览器打开」按钮，传 `location.host`。
+- 验证命令：`npm test && npm run test:accept && node tests/readme-verify.mjs && node tests/handover-coldstart.mjs && node tests/handover-delegated.mjs && node tests/client-state.mjs && node tests/client.mjs && node tests/ux-regressions.mjs && node tests/privacy.mjs`（实测：9 条全绿，退出码均 0；api.mjs 21a/21b/21c 三新例过）
+- 变更集：CS-dsh-selfnote-lead-20261202-08（awaiting-review）
+- 事件：安全口径——浏览器打开只放行 127.0.0.1/localhost/::1/[::1]，且把带进来的 host 重新拼成根路径（丢掉 path/query/hash），避免被当开放代理或夹带 token。踩坑：dryRun 判断原本放在函数开头，导致测试里 `opened` 为空；挪到校验+target 计算之后，dryRun 也返回目标地址。改 lib/index.js（CRLF）用行数组 splice + fs utf8 读写，4746 CRLF/0 bare LF 保持、node --check 过。真机弹窗未实测（测试 NO_OPEN=1 走 dryRun），需 OW 在桌面端点按钮确认。
+
+## 2026-12-02T16:12Z | lead | - | T10 | awaiting-review（复审后修复）
+- 一句话：OW 报「打不开：只允许打开本机的 Web 控制台地址」。根因不是白名单太严，是地址来源选错了——初版让前端传 `location.host`，桌面壳自定义协议下它是 `app`、转发请求的 Host 头是 `dsh-app`，两个都不是 IP 直接被回环白名单拒掉。改为地址一律由服务端自己拼，四条来源按可信度排：`ctx.get('webApp').getAdvertisedUrl()` → `ctx.webServer.getOrigin()` → `req.socket.localPort/localAddress`（billion-context 同招）→ `DSH_WEB_URL` 兜底；再加 `ctx.get('connection').authenticatedUrl(url)` 把宿主启动令牌拼进 URL，否则浏览器打开是 401 页。
+- 验证命令：`node tests/api.mjs && npm test && npm run test:accept && node tests/readme-verify.mjs && node tests/handover-coldstart.mjs && node tests/handover-delegated.mjs && node tests/client-state.mjs && node tests/client.mjs && node tests/ux-regressions.mjs && node tests/privacy.mjs`（实测：9 条全绿，退出码均 0）
+- 变更集：CS-dsh-selfnote-lead-20261202-08（awaiting-review，追加「复审后修复」段）
+- 事件：抄的是 DSH 宿主自己的实现（`dsh-web-app/lib/index.js:101-146`：`appRootUrl = () => publicUrl ?? ctx.webServer.getOrigin()`、`openBrowser(authenticatedUrl)`）加 billion-context 的 `req.socket.localPort` 兜底。踩坑三条：①可选服务要用 `ctx.get('webApp')` / `ctx.get('connection')` 取（dsh-api-* 都是这么写的），直接点属性在服务未 mount 时会抛；②mock ctx 里我一度把 `getAdvertisedUrl` 挂到 webServer 上，测试 21d 因此假绿——真实宿主里 `webApp` 与 `webServer` 是两个服务，mock 必须照真实形状摆；③21f 测「来源全无」时被开发机自带的 `DSH_WEB_URL` 环境变量救了回来，用例里要临时摘掉才测得到降级路径。响应只回 `opened`（origin，不含 token）与 `authenticated`，**不回显令牌**。
+
+## 2026-12-02T16:35Z | lead | - | T10 | awaiting-review（加自制整页控制页）
+- 一句话：OW 实测后回「打开了，但是是 harness 主页」，选了 B 方案——不再指望宿主给「设置页的地址」，由插件自己出一页 `GET /api/selfnote/page`，「浏览器打开」直接打到它。
+- 验证命令：`npm test && npm run test:accept && node tests/readme-verify.mjs && node tests/handover-coldstart.mjs && node tests/handover-delegated.mjs && node tests/client-state.mjs && node tests/client.mjs && node tests/ux-regressions.mjs && node tests/privacy.mjs`（实测：9 条全绿，退出码均 0；npm test 68 文件，含 web-page.mjs 16 项与 api.mjs 21a-21h）
+- 变更集：CS-dsh-selfnote-lead-20261202-09（awaiting-review）；CS-08 末尾加了指向说明
+- 事件：先查证再动手——DSH 前端 bundle（`dist/assets/index-Ciz7DZxv.js`，全前端只 2 个 chunk）里 `window.location` 出现 0 次，`pushState`/`hash`/`URLSearchParams`/`localStorage`/`indexedDB` 全 0，`"settings"` 只出现 2 次且不是路由；设置面板是插件 client 模块往 slot 注入的区块。结论：宿主侧没有「设置页的 URL」，深链无从谈起。踩坑两条：①`h(tag, props, ...children)` 收到 `list.map(...)` 的数组时直接塞 `appendChild`，浏览器整页白屏只留一行 `parameter 1 is not of type 'Node'`，而接口仍回 200——服务端测状态码根本发现不了，于是补了 `tests/web-page.mjs` 用最小 DOM 真跑脚本；②加测试文件会撞两处硬编码计数（README `badge/tests-67%20files`、`全套 67 个文件`、`共 77 个`，以及 readme-verify 里的 67/77），改完一轮才全绿——以后加测试文件先 grep 这几个数。
+
+## 2026-12-02T16:55Z | lead | - | T10 | awaiting-review（真机反馈：按钮点不动）
+- 一句话：OW 在 Web 控制页上点「采纳 / 驳回 / 暂缓」没反应。根因是 `h()` 把所有 props 一律 `el.setAttribute(k, v)`，`disabled: S.busy === 'p-'+id` 传的是 `false`，落到 DOM 上成了 `disabled="false"` —— HTML 布尔属性只看「在不在」，于是三个按钮（连同「保存」「新增」）全被禁用。改成布尔值走 property（`if (k in el) el[k] = v; else if (v) el.setAttribute(k, '')`）。
+- 验证命令：`node tests/web-page.mjs`（20 项；新增 8.17-8.19 三个按钮 `disabled === false` 且无 `disabled` 属性、8.20 点「采纳」真发 POST）+ headless Edge 真浏览器实测（`acceptDisabled:false`、POST 体 `{"ids":["p1"],"action":"accept"}`）+ `npm test`（68 文件）/`npm run test:accept` 12/12/`node tests/readme-verify.mjs` 58/58，三条 exit 0。
+- 变更集：CS-dsh-selfnote-lead-20261202-09（追加「真机反馈修复」段）
+- 事件：最小 DOM 替身没测出这个 bug——替身元素没继承 HTMLElement 的 `disabled` property，`k in el` 为假就静默跳过了。替身补 `disabled: false` 后才复现。教训：**DOM 替身要照着真实元素的能力抄，替身缺字段等于给 bug 开后门**；凡「属性 vs property」的差异（disabled / checked / selected / value）都按这条办。
+
+## 2026-12-02T17:40Z | lead | - | T11 | awaiting-review（analyze 接活 + T2 废弃）
+- 一句话：OW 拍板三件事——T2 砍掉（billion-context 自带交接卡，不重复开发）、`lib/analyze.js` 按方案 A 接进 `selfnote_extract`、快照等 7/8 都没问题后收尾再更新。已把 `material` 预筛接上并自测。
+- 验证命令：`node tests/extract-material.mjs && node tests/analyze.mjs && npm test && npm run test:accept && node tests/readme-verify.mjs && node tests/privacy.mjs`（实测：extract-material 8/8、analyze 7/7、npm test 69 文件、test:accept 12/12、readme-verify 58/58、privacy 零命中，全 exit 0）
+- 变更集：CS-dsh-selfnote-lead-20261202-10（awaiting-review）
+- 事件：**先测再接**。把「信号词筛选」接上后，拿本机真实会话一跑——130 条用户原话命中 0%（放宽词表 1.5%），返回的 68 条候选全是我自己（assistant）的总结。两个结论：①预筛必须只取 `role === 'user'`，否则模型措辞冒充原话；②信号分只能排序，当闸门等于把真实原话全挡掉。于是 `minScore` 默认 0，并在代码注释里写明这个实测数字，免得以后有人「优化」成 1。另踩一处：`minScore = 0` 放行后「嗯」也进来了，`collectMaterial` 里补了长度判定。`tests/extract-material.mjs` 8 项覆盖这些边界（含「assistant 不进候选」与「坏会话文件不炸」）。
+
+## 2026-12-02T17:50Z | lead | - | T11 | awaiting-review（propose 软提醒）
+- 一句话：OW 同意「软提醒、不硬闸」——`propose` 若 10 分钟内没跑过 `material`，结果里附 `hint`，不拦写入。
+- 验证命令：`node tests/extract-material.mjs && npm test`（实测：extract-material 10/10、npm test 69 文件 exit 0）
+- 变更集：CS-dsh-selfnote-lead-20261202-10（追加「propose 的软提醒」段）
+- 事件：不做硬闸的理由写进了代码注释——`material` 只扫最近几个会话，复盘常要抽更早的事（靠 `memory_recall` 拿原话），硬闸会误伤；且「跑过 material」只证明调过一次工具，不等于 facts 真出自那几十条，硬闸给的是虚假安全感。测试第 0 项专门钉「只提醒不拦」（`hint` 有、`topics[0].ok === true`）。
+
+## 2026-12-02T17:46Z | lead | - | T12 | awaiting-review（P0 数据安全 + 0.16.14）
+- 一句话：OW 说「我同意修复，然后发版吧，后面的问题留着给下一个版本」——把两条会静默丢数据的写入路径修掉，再发 0.16.14。
+- 验证命令：`node tests/undo-lock.mjs && npm test && npm run test:accept && node tests/readme-verify.mjs && node tests/handover-coldstart.mjs && node tests/handover-delegated.mjs && node tests/client-state.mjs && node tests/client.mjs && node tests/ux-regressions.mjs && node tests/privacy.mjs`（实测全 exit 0；npm test 70 个文件）
+- 变更集：CS-dsh-selfnote-lead-20261202-11（awaiting-review）
+- 事件：**审计先纠错**。上一轮把「采集整份替换」列为 P0，动手前复核调用链，发现 lib/index.js 早就给 handleEvent 注入了 deps.mutateFacts，而 lib/memory.js 的 mutateFacts 本身就是「加锁→读→改→写」——采集路径一直安全。真正裸奔的是 lib/undo.js 的两个函数和 /import 里那句 writeFacts(merged.facts)。修完做了**反向验证**：把 withUndoLock 拆掉，tests/undo-lock.mjs 立刻报「实测 31 / 应为 80」，说明测试真咬得住并发丢行。另一个坑：该测试第 3 项想验「重复 id 去重」，但 undoId 含 at，重新构造的行时间戳不同自然不算重复，改成复用读出那一行才成立。

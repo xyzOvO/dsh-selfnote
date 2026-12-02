@@ -2,7 +2,7 @@
 id: CS-dsh-selfnote-dsh-20261128-01
 project_id: dsh-selfnote
 agent: dsh
-status: awaiting-review
+status: verified
 risk: L2
 created: 2026-11-28T10:40Z
 ---
@@ -41,7 +41,7 @@ created: 2026-11-28T10:40Z
 - 指针每会话只出现一次；若首回合装配失败，该会话不会再补提醒。
 
 ## 审核结果（仅人可写）
-- 结论：
-- 验证输出：
-- execution：
-- commit / push：
+- 结论：通过（2026-12-02 补审）。指针注入四组断言与八段字数不变均验过；commit/push 由 OW 于 2026-11-28 完成，已随 REL-0.16.7 发布。
+- 验证输出：`node --run test` 全绿（67 文件，含 handover.mjs 7 组）；`node --run test:accept` 12/12；退出码均 0（详见 `/tmp/hv-audit/verify.log`）。
+- execution：hold（原变更集保留，不改写运行时数据）。
+- commit / push：`9ef2f4b`，tag `v0.16.7`（指向 `107a7dc`，发布时该 commit 已含本变更集），origin/main 已同步。

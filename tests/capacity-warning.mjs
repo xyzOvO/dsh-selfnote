@@ -21,11 +21,12 @@ const store = await import('../lib/store.js')
 const { apply } = await import('../lib/index.js')
 
 const pad = (n) => 'x'.repeat(n)
+// 预算提到 400：旧规则各 90 字（共 360 < 400，全进得下），加一条 95 字长条就 455 > 400，必挤掉一条
 const shortRules = [
-  { date: '2026-11-01', text: 'RULE-A' + pad(32), tier: 'stable', pin: false }, // 38
-  { date: '2026-11-02', text: 'RULE-B' + pad(26), tier: 'stable', pin: false }, // 32
-  { date: '2026-11-03', text: 'RULE-C' + pad(25), tier: 'stable', pin: false }, // 31
-  { date: '2026-11-04', text: 'RULE-D' + pad(20), tier: 'stable', pin: false }, // 26
+  { date: '2026-11-01', text: 'RULE-A' + pad(84), tier: 'stable', pin: false }, // 90
+  { date: '2026-11-02', text: 'RULE-B' + pad(84), tier: 'stable', pin: false }, // 90
+  { date: '2026-11-03', text: 'RULE-C' + pad(84), tier: 'stable', pin: false }, // 90
+  { date: '2026-11-04', text: 'RULE-D' + pad(84), tier: 'stable', pin: false }, // 90
 ]
 const reset = (rows = shortRules) => {
   store.writeNotes([])
@@ -63,7 +64,7 @@ console.log('2. 短条不挤人 → 不误报')
 
 /* 3. 保护：整条自己都进不来，仍给「实际能用的字数」告警 */
 reset()
-const huge = 'Q'.repeat(210)
+const huge = 'Q'.repeat(450)
 const warnHuge = await warningOf('stable', huge)
 assert.match(warnHuge, /实际能用的|每回合都看不到它/, '超长条仍要给原本的额度告警：' + JSON.stringify(warnHuge))
 console.log('3. 超长条进不来 → 保留原有额度告警')

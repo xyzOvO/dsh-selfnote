@@ -119,5 +119,26 @@ check('dream 条目的 oldExpired 不能在中转层丢掉', () => {
   assert.equal(items[0].oldExpired, true, '丢掉这个字段，自动档就永远不敢处理过期冲突')
 })
 
+check('A4 一源抛错不影响其它源', () => {
+  const bad = {
+    readDreams: () => { throw new Error('dream 源坏了') },
+    listCandidates: () => [{ id: 'rv-ok', text: '复盘候选', status: 'pending' }],
+    readFacts: () => [{ id: 'f-ok2', text: '事实候选', status: 'candidate' }],
+  }
+  const items = pendingItems({ io: bad })
+  assert.equal(items.length, 2, 'dream 源抛错，另外两源照常返回')
+  assert.ok(items.some((i) => i.source === 'review'))
+  assert.ok(items.some((i) => i.source === 'fact'))
+})
+
+check('A4 全源抛错返回空数组不冒泡', () => {
+  const bad = {
+    readDreams: () => { throw new Error('x') },
+    listCandidates: () => { throw new Error('y') },
+    readFacts: () => { throw new Error('z') },
+  }
+  assert.deepEqual(pendingItems({ io: bad }), [])
+})
+
 console.log(`\n${pass} 项通过`)
 process.exit(process.exitCode ?? 0)

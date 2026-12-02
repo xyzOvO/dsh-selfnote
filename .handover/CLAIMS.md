@@ -13,4 +13,106 @@
 
 | Agent | 文件 | 开始 | last_written_hash | current_hash | 状态 |
 |---|---|---|---|---|---|
-| | | | | | |
+| lead | lib/dream.js | 2026-12-02 11:42 | 2a4c02004798 | 2a4c02004798 | 已释放 |
+| lead | lib/index.js | 2026-12-02 11:42 | 4447a2285a1f | 4447a2285a1f | 已释放 |
+| lead | lib/pending.js | 2026-12-02 11:42 | 06215caae421 | 06215caae421 | 已释放 |
+| lead | lib/auto.js | 2026-12-02 11:42 | e234a383cad0 | e234a383cad0 | 已释放 |
+| lead | lib/undo.js | 2026-12-02 11:42 | 8625dae3ce47 | 8625dae3ce47 | 已释放（未改） |
+| lead | tests/dream.mjs | 2026-12-02 11:42 | ae982abc45d8 | ae982abc45d8 | 已释放 |
+| lead | tests/pending.mjs | 2026-12-02 11:42 | af436ed4f42c | af436ed4f42c | 已释放 |
+| lead | tests/undo.mjs | 2026-12-02 11:42 | 6956ba25cb80 | 6956ba25cb80 | 已释放（未改） |
+| lead | tests/auto.mjs | 2026-12-02 11:42 | b3ff6c257b5e | b3ff6c257b5e | 已释放（未改） |
+| lead | lib/client.js | 2026-12-02 11:52 | 4389fb5fe02e | 4389fb5fe02e | 已释放（收工补记声明） |
+
+| lead | lib/dream.js | 2026-12-02 12:26 | 2a4c02004798 | f2adb185b0eb | 已释放（审查修复 #1） |
+| lead | lib/index.js | 2026-12-02 12:26 | 4447a2285a1f | 590f1844723e | 已释放（审查修复 #2/#6） |
+| lead | lib/client.js | 2026-12-02 12:26 | 4389fb5fe02e | f4881ca2c179 | 已释放（审查修复 #4） |
+| lead | tests/dream.mjs | 2026-12-02 12:26 | ae982abc45d8 | 4b8518379d47 | 已释放（审查修复 #1/#3） |
+
+> 2026-12-02 12:35 释放说明：审查修复复核占用 4 文件，current_hash 已更新为修复后最终值，无外部并发修改。
+| lead | lib/index.js | 2026-12-02 15:24 | 590f1844723e | b4c5cf006032 | 已释放（自述提预算+精简） |
+| lead | lib/client.js | 2026-12-02 15:24 | f4881ca2c179 | d5399c8907dc | 已释放（自述提预算+精简） |
+| lead | tests/readme-verify.mjs | 2026-12-02 15:24 | ee14a574d326 | 4dd1f56f152a | 已释放（自述提预算+精简） |
+| lead | tests/api.mjs | 2026-12-02 15:24 | dea4bfa69cd6 | 99ac73f7a5cb | 已释放（自述提预算+精简） |
+| lead | tests/persona.mjs | 2026-12-02 15:24 | 49e6cb1f8e76 | 9117fd5e874b | 已释放（自述提预算+精简） |
+| lead | README.md | 2026-12-02 15:24 | 8cba25397a8b | 63e9b4ff2677 | 已释放（自述提预算+精简） |
+
+| lead | tests/fixtures/injection-text-baseline.txt | 2026-12-02 15:26 | 6ab45bcf4e98 | 958e7e642f3e | 已释放（提预算后的测试夹具重生成） |
+| lead | tests/fixtures/injection-overhead-baseline.txt | 2026-12-02 15:26 | 537879630753 | 537879630753 | 已释放（提预算后的测试夹具重生成） |
+| lead | tests/notes-tier.mjs | 2026-12-02 15:26 | 33c44858bc46 | 785ab53b7c6f | 已释放（提预算后的测试夹具重生成） |
+
+| lead | tests/capacity-warning.mjs | 2026-12-02 15:28 | 62b96134b9dc | f9c967673e31 | 已释放（提预算后的夹具调整） |
+
+| lead | tests/unicode-rulers.mjs | 2026-12-02 15:30 | 226694ec660f | e1edd504f8ea | 已释放（提预算后的夹具调整） |
+
+> 2026-12-02 12:00 释放说明：last_written_hash 已更新为本轮写入后的最终值，current_hash 与之相符，无外部并发修改。三项标「未改」的文件（undo.js/tests/undo.mjs/tests/auto.mjs）经 git show HEAD 比对 hash 未变。lib/client.js 开工时漏声明，收工补记（11:52）。
+
+| lead | lib/index.js | 2026-12-02 15:48 | de0a3d7d4641 | de0a3d7d4641 | 已释放（概览页打开 Web 控制页，无并发修改） |
+| lead | lib/client.js | 2026-12-02 15:48 | e6adb7f7e08a | e6adb7f7e08a | 已释放（概览页打开 Web 控制页，无并发修改） |
+| lead | tests/api.mjs | 2026-12-02 15:48 | d2e9278b6b47 | d2e9278b6b47 | 已释放（概览页打开 Web 控制页，无并发修改） |
+| lead | README.md | 2026-12-02 15:48 | 45024a7e554a | 45024a7e554a | 已释放（概览页打开 Web 控制页，无并发修改） |
+
+> 2026-12-02 15:32 释放说明：自述提预算+精简占用 11 文件全部释放，current_hash 已更新为最终值，全量回归 11 条全绿（unit/accept/readme/skipped/notes-tier/capwarn/unicode/client-state/client/ux/privacy）。
+
+| lead | lib/index.js | 2026-12-02 15:56 | de0a3d7d4641 | de0a3d7d4641 | 占用（修浏览器打开：host 改从请求头取） |
+| lead | lib/client.js | 2026-12-02 15:56 | e6adb7f7e08a | e6adb7f7e08a | 占用（修浏览器打开：host 改从请求头取） |
+| lead | tests/api.mjs | 2026-12-02 15:56 | d2e9278b6b47 | d2e9278b6b47 | 占用（修浏览器打开：host 改从请求头取） |
+
+> 2026-12-02 15:48 释放说明：T10 浏览器打开占用 4 文件全部释放，current_hash 与 last_written_hash 相符，无外部并发修改。全量回归 9 条全绿。
+
+| lead | lib/index.js | 2026-12-02 16:13 | 69ae7335f525 | 69ae7335f525 | 已释放（修浏览器打开：地址改服务端自取 + 带登录令牌） |
+| lead | lib/client.js | 2026-12-02 16:13 | 915f037560d5 | 915f037560d5 | 已释放（修浏览器打开：地址改服务端自取 + 带登录令牌） |
+| lead | tests/api.mjs | 2026-12-02 16:13 | d635671e5c76 | d635671e5c76 | 已释放（修浏览器打开：地址改服务端自取 + 带登录令牌） |
+| lead | README.md | 2026-12-02 16:13 | dd45df7002dd | dd45df7002dd | 已释放（修浏览器打开：地址改服务端自取 + 带登录令牌） |
+
+> 2026-12-02 16:13 释放说明：T10 复审修复占用 4 文件全部释放，current_hash 与 last_written_hash 相符，无外部并发修改。全量回归 9 条全绿（unit/accept/readme/coldstart/delegated/client-state/client/ux/privacy），api.mjs 21a-21f 六例过。
+
+| lead | lib/index.js | 2026-12-02 16:35 | e45782cab109 | e45782cab109 | 已释放（收工补记声明） |
+| lead | lib/client.js | 2026-12-02 16:35 | 872e11cf8190 | 872e11cf8190 | 已释放（收工补记声明） |
+| lead | lib/web-page.js | 2026-12-02 16:35 | 423cd5e1c0ac | 423cd5e1c0ac | 已释放（收工补记声明） |
+| lead | tests/api.mjs | 2026-12-02 16:35 | 99431647d6fa | 99431647d6fa | 已释放（收工补记声明） |
+| lead | tests/web-page.mjs | 2026-12-02 16:35 | 504fa8bf22ae | 504fa8bf22ae | 已释放（收工补记声明） |
+| lead | tests/readme-verify.mjs | 2026-12-02 16:35 | 97742bcdc9c1 | 97742bcdc9c1 | 已释放（收工补记声明） |
+| lead | README.md | 2026-12-02 16:35 | f39e41eae339 | f39e41eae339 | 已释放（收工补记声明） |
+| lead | package.json | 2026-12-02 16:35 | 443f219eb379 | 443f219eb379 | 已释放（收工补记声明） |
+
+> 2026-12-02 16:55 真机反馈修复：占用并释放 2 文件（lib/web-page.js 2c2cca431a7d、tests/web-page.mjs 1052bbd01b6b），current_hash 与 last_written_hash 相符，无外部并发修改。全量 unit / accept / readme 三条 exit 0，另用 headless Edge 在真浏览器点过待审页。
+
+| lead | lib/web-page.js | 2026-12-02 16:55 | 2c2cca431a7d | 2c2cca431a7d | 已释放（收工补记声明） |
+| lead | tests/web-page.mjs | 2026-12-02 16:55 | 1052bbd01b6b | 1052bbd01b6b | 已释放（收工补记声明） |
+
+> 2026-12-02 17:05 待审区「采纳」不动修复：占用并释放 6 文件，current_hash 与 last_written_hash 相符，无外部并发修改。九条门禁全 exit 0。
+
+| lead | lib/index.js | 2026-12-02 17:05 | d4db8d7d60b9 | d4db8d7d60b9 | 已释放（收工补记声明） |
+| lead | lib/dream.js | 2026-12-02 17:05 | ace65e28cbaf | ace65e28cbaf | 已释放（收工补记声明） |
+| lead | lib/web-page.js | 2026-12-02 17:05 | aadd252f58c4 | aadd252f58c4 | 已释放（收工补记声明） |
+| lead | tests/api.mjs | 2026-12-02 17:05 | e5951fa2d942 | e5951fa2d942 | 已释放（收工补记声明） |
+| lead | tests/dream.mjs | 2026-12-02 17:05 | a6cd428aaea8 | a6cd428aaea8 | 已释放（收工补记声明） |
+| lead | tests/web-page.mjs | 2026-12-02 17:05 | 6f7e0a737760 | 6f7e0a737760 | 已释放（收工补记声明） |
+
+> 2026-12-02 17:20 预算重分配：占用并释放 8 文件，current_hash 与 last_written_hash 相符。全量 12 条门禁 exit 0。
+
+| lead | lib/index.js | 2026-12-02 17:20 | b9d89022719a | b9d89022719a | 已释放（收工补记声明） |
+| lead | lib/client.js | 2026-12-02 17:20 | e3293c08f593 | e3293c08f593 | 已释放（收工补记声明） |
+| lead | README.md | 2026-12-02 17:20 | 911567acb176 | 911567acb176 | 已释放（收工补记声明） |
+| lead | tests/readme-verify.mjs | 2026-12-02 17:20 | d623ada0aa5b | d623ada0aa5b | 已释放（收工补记声明） |
+| lead | tests/relation-inject.mjs | 2026-12-02 17:20 | d75983fe272b | d75983fe272b | 已释放（收工补记声明） |
+| lead | tests/fair.mjs | 2026-12-02 17:20 | ff1a3bf0770d | ff1a3bf0770d | 已释放（收工补记声明） |
+| lead | tests/heat.mjs | 2026-12-02 17:20 | 5d32a0545d2c | 5d32a0545d2c | 已释放（收工补记声明） |
+| lead | tests/facts-fair.mjs | 2026-12-02 17:20 | 8655f7cd342c | 8655f7cd342c | 已释放（收工补记声明） |
+| lead | lib/index.js | 2026-12-02 17:40 | 54971bb32a1a | 54971bb32a1a | 已释放（收工补记声明） |
+| lead | lib/analyze.js | 2026-12-02 17:40 | 4c95f12c4075 | 4c95f12c4075 | 已释放（收工补记声明） |
+| lead | tests/extract-material.mjs | 2026-12-02 17:40 | b644b30b718c | b644b30b718c | 已释放（收工补记声明） |
+| lead | package.json | 2026-12-02 17:40 | f5814bff4cad | f5814bff4cad | 已释放（收工补记声明） |
+| lead | README.md | 2026-12-02 17:40 | de5141cc6c77 | de5141cc6c77 | 已释放（收工补记声明） |
+| lead | tests/readme-verify.mjs | 2026-12-02 17:40 | 94a469630e98 | 94a469630e98 | 已释放（收工补记声明） |
+| lead | .handover/TASKS.md | 2026-12-02 17:40 | 27f0deb18a9e | 27f0deb18a9e | 已释放（收工补记声明） |
+| lead | lib/index.js | 2026-12-02 17:50 | e117ab69f7ac | e117ab69f7ac | 已释放（收工补记声明） |
+| lead | tests/extract-material.mjs | 2026-12-02 17:50 | 5e38199dd1c6 | 5e38199dd1c6 | 已释放（收工补记声明） |
+| lead | lib/undo.js | 2026-12-02 09:44 | 4ce1847d4605 | 4ce1847d4605 | 已释放（收工补记声明） |
+| lead | lib/index.js | 2026-12-02 09:44 | 7aa37aac06e5 | 7aa37aac06e5 | 已释放（收工补记声明） |
+| lead | tests/undo-lock.mjs | 2026-12-02 09:44 | 762388662bdb | 762388662bdb | 已释放（收工补记声明） |
+| lead | package.json | 2026-12-02 09:44 | 9436c99d4059 | 9436c99d4059 | 已释放（收工补记声明） |
+| lead | README.md | 2026-12-02 09:44 | aa2b80094a3e | aa2b80094a3e | 已释放（收工补记声明） |
+| lead | tests/readme-verify.mjs | 2026-12-02 09:44 | 4639b0623b3c | 4639b0623b3c | 已释放（收工补记声明） |
+| lead | .handover/TASKS.md | 2026-12-02 09:44 | d980210795e1 | d980210795e1 | 已释放（收工补记声明） |

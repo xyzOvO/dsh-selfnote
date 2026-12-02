@@ -115,9 +115,13 @@ console.log('6. 设置页预算口径与真注入一致')
 const hotTop = '结论庚辛' + '壬'.repeat(30)        // 34 字，最热
 const midKeep = '留痕丁戊' + '己'.repeat(24)       // 28 字，次热
 const longCold = '对外文本甲乙' + '丙'.repeat(43)  // 49 字，最冷、无 lastHit
+// 预算提到 150 之后，上面三条加起来只有 111 字、全装得下，门牌就不会出现；
+// 再给一条同样热的长条目把额度撑破，才验得到「门牌只附一次」。
+const extraHot = '补充条目癸子' + '丑'.repeat(33)  // 39 字，够热、但会被挤掉
 writeRelFacts([
   { id: 'top', text: hotTop, hitCount: 20, lastHit: stamp(-1000) },
   { id: 'mid', text: midKeep, hitCount: 10, lastHit: stamp(-1000) },
+  { id: 'extra', text: extraHot, hitCount: 12, lastHit: stamp(-1000) },
   { id: 'cold', text: longCold, hitCount: 1 },
 ])
 const doorplate = boot().text()

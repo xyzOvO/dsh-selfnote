@@ -5,8 +5,19 @@
 
 | ID | 任务 | 状态 | Agent | 风险 | 变更集 | 验证命令 | execution |
 |---|---|---|---|---|---|---|---|
-| T1 | 交接卡指针注入（≤100 token，独立段） | awaiting-review | dsh | L2 | CS-dsh-selfnote-dsh-20261128-01 | `npm test && npm run test:accept` | — |
-| T2 | `handover_read` 只读工具 + 只读校验 | todo | dsh | L2 | — | `npm test` | — |
-| T3 | 本仓库冷启动复述测试 + 交接卡准确性修复 | awaiting-review | dsh | L1 | CS-dsh-selfnote-dsh-20261128-03 | `npm test && npm run test:accept && bash .handover/scripts/review.sh && node tests/handover-coldstart.mjs && node tests/handover-delegated.mjs` | — |
-| T4 | 交接卡导入导出（单文件 markdown + 设置页按钮） | awaiting-review | dsh | L2 | CS-dsh-selfnote-dsh-20261128-02 | `npm test && npm run test:accept` | — |
-| T5 | 审查发现问题的修复（F1 徽章一致性 / F2 测试范围 / F3 代码层委派指针与 marker） | awaiting-review | dsh | L1 | CS-dsh-selfnote-dsh-20261128-04 | `npm test && npm run test:accept && bash .handover/scripts/review.sh && node tests/handover-coldstart.mjs && node tests/handover-delegated.mjs` | — |
+| T1 | 交接卡指针注入（≤100 token，独立段） | verified | dsh | L2 | CS-dsh-selfnote-dsh-20261128-01 | `npm test && npm run test:accept` | hold |
+| T2 | ~~`handover_read` 只读工具 + 只读校验~~ **已废弃（见文末废弃记录）** | abandoned | dsh | L2 | — | — | — |
+| T3 | 本仓库冷启动复述测试 + 交接卡准确性修复 | verified | dsh | L1 | CS-dsh-selfnote-dsh-20261128-03 | `npm test && npm run test:accept && bash .handover/scripts/review.sh && node tests/handover-coldstart.mjs && node tests/handover-delegated.mjs` | hold |
+| T4 | 交接卡导入导出（单文件 markdown + 设置页按钮） | verified | dsh | L2 | CS-dsh-selfnote-dsh-20261128-02 | `npm test && npm run test:accept` | hold |
+| T5 | 审查发现问题的修复（F1 徽章一致性 / F2 测试范围 / F3 代码层委派指针与 marker） | verified | dsh | L1 | CS-dsh-selfnote-dsh-20261128-04 | `npm test && npm run test:accept && bash .handover/scripts/review.sh && node tests/handover-coldstart.mjs && node tests/handover-delegated.mjs` | hold |
+| T6 | 交接卡漂移修复（STATE/JOURNAL/HISTORY 补录至 v0.16.13 + CS-01~04 补审 + REVIEW 重生成） | verified | dsh | L1 | CS-dsh-selfnote-dsh-20261202-05 | `npm test && npm run test:accept && node tests/handover-coldstart.mjs` | hold |
+| T7 | 记忆链路 A 档修复（dream 回滚真生效 + 六入口记账 + 出处校验 + pending 异常隔离） | verified | lead | L1 | CS-dsh-selfnote-lead-20261202-06 | `npm test && npm run test:accept && node tests/readme-verify.mjs && node tests/handover-coldstart.mjs && node tests/handover-delegated.mjs` | hold |
+| T8 | 设置页 UI/UX 修复（注入九段对齐 + 空段原因提示 + Web 路由实测）+ 注入空段根因诊断 | verified | lead | L1 | CS-dsh-selfnote-lead-20261202-06 | `node tests/client-state.mjs && node tests/client.mjs && node tests/ux-regressions.mjs` | hold |
+| T9 | 自述段提预算（200→400，总 1320→1520）+ notes.md 精简（8→6 条） | awaiting-review | lead | L1 | CS-dsh-selfnote-lead-20261202-07 | `npm test && npm run test:accept && node tests/readme-verify.mjs && node tests/skipped.mjs && node tests/notes-tier.mjs && node tests/capacity-warning.mjs && node tests/unicode-rulers.mjs && node tests/client-state.mjs && node tests/client.mjs && node tests/ux-regressions.mjs && node tests/privacy.mjs` | — |
+| T10 | 概览页「浏览器打开」→ 插件自制整页控制页 `/api/selfnote/page`（宿主前端无 URL 路由；地址服务端四路自取 + 宿主令牌 + 系统浏览器；含桌面壳 Host=dsh-app 修复） | awaiting-review | lead | L1 | CS-dsh-selfnote-lead-20261202-08、CS-dsh-selfnote-lead-20261202-09 | `npm test && npm run test:accept && node tests/readme-verify.mjs && node tests/handover-coldstart.mjs && node tests/handover-delegated.mjs && node tests/client-state.mjs && node tests/client.mjs && node tests/ux-regressions.mjs && node tests/privacy.mjs` | — |
+| T11 | `lib/analyze.js` 接成 `selfnote_extract` 的 `material` 预筛（只回本人原话 + 信号排序，不当闸门）+ T2 废弃记账 | awaiting-review | lead | L1 | CS-dsh-selfnote-lead-20261202-10 | `node tests/extract-material.mjs && node tests/analyze.mjs && npm test && npm run test:accept && node tests/readme-verify.mjs && node tests/privacy.mjs` | — |
+| T12 | P0 数据安全：撤销账本加锁 + 导入 facts 进事务 | awaiting-review（CS-11） |
+
+## 废弃记录
+
+- **T2 `handover_read` 只读工具 + 只读校验**（2026-12-02，lead，OW 决定）：**废弃**，不实现。理由：交接卡这套东西 billion-context 本身自带，再做一个只读工具属于重复开发。原先想解决的三件事里，「新会话怎么找到交接卡」已由 `AGENTS.md` 的必读顺序 + `tests/handover-coldstart.mjs` 覆盖，「读进来太长」由交接卡自身的字数纪律（STATE 只写当前、历史进 JOURNAL）覆盖。若要补「只读约束」，走 `PROTOCOL.md` 的约定 + 测试断言，不新增工具。

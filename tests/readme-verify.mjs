@@ -38,15 +38,15 @@ const budget = idx.match(/const BUDGET = \{([\s\S]*?)\}/)?.[1] ?? ''
 const kv = [...budget.matchAll(/(\w+):\s*(\d+)/g)].map((m) => [m[1], Number(m[2])])
 const sum = kv.reduce((a, [, v]) => a + v, 0)
 t('BUDGET 是 8 段', kv.length === 8, '实测 ' + kv.length)
-t('BUDGET 合计 1320', sum === 1320, '实测 ' + sum)
-t('README 写「八段，合计 1320」', /八段，合计 1320/.test(readme))
-const pairs = { persona: 320, notes: 200, preset: 160, profile: 120, env: 230, topic: 160, facts: 90, habits: 40 }
+t('BUDGET 合计 1520', sum === 1520, '实测 ' + sum)
+t('README 写「八段，合计 1320」', /八段，合计 1520/.test(readme))
+const pairs = { persona: 320, notes: 400, preset: 160, profile: 120, env: 170, topic: 180, facts: 150, habits: 20 }
 for (const [k, v] of Object.entries(pairs)) {
   const got = kv.find(([kk]) => kk === k)?.[1]
   t(`BUDGET.${k} = ${v}`, got === v, '实测 ' + got)
 }
 t('GUIDE_LIMIT = 80', /GUIDE_LIMIT = 80/.test(idx))
-t('README 写「第九段 ≤80 且算在 1320 之外」', readme.includes('上限 80 字') && readme.includes('算在 1320 之外'))
+t('README 写「第九段 ≤80 且算在 1320 之外」', readme.includes('上限 80 字') && readme.includes('算在 1520 之外'))
 
 console.log('\n[各处常量]')
 t('CACHE_LIMIT = 400', /CACHE_LIMIT = 400/.test(read('lib/memory.js')))
@@ -77,13 +77,13 @@ t('README 体检表恰好 6 组且组名齐全', groupNames.every((k) => readme.
 
 console.log('\n[测试与包]')
 const chain = pkg.scripts.test.split('&&').length
-t('package.json test 链 67 条', chain === 67, '实测 ' + chain)
+t('package.json test 链 70 条', chain === 70, '实测 ' + chain)
 const files = readdirSync(join(ROOT, 'tests')).filter((f) => f.endsWith('.mjs')).length
-t('tests/ 下 77 个 .mjs', files === 77, '实测 ' + files)
-t('README 写「全套 67 个文件」', readme.includes('全套 67 个文件'))
-t('README 写「共 77 个」', readme.includes('共 77 个'))
+t('tests/ 下 80 个 .mjs', files === 80, '实测 ' + files)
+t('README 写「全套 70 个文件」', readme.includes('全套 70 个文件'))
+t('README 写「共 80 个」', readme.includes('共 80 个'))
 t('README 用 npm run 而不是 node --run', !readme.includes('node --run'))
-t('README 徽章 version 与 package.json 一致', readme.includes(pkg.version) && pkg.version === '0.16.13')
+t('README 徽章 version 与 package.json 一致', readme.includes(pkg.version) && pkg.version === '0.16.14')
 t('engines 与命令不冲突（≥20.13）', pkg.engines.node === '>=20.13.0')
 
 console.log('\n[已删掉的过时表述]')

@@ -2,7 +2,7 @@
 id: CS-dsh-selfnote-dsh-20261128-04
 project_id: dsh-selfnote
 agent: dsh
-status: awaiting-review
+status: verified
 risk: L1
 created: 2026-11-28T12:52Z
 ---
@@ -49,7 +49,7 @@ created: 2026-11-28T12:52Z
 - STATE 时间戳过期判断契约仍未规定（此前评估的问题⑤），留待后续。
 
 ## 审核结果（仅人可写）
-- 结论：
-- 验证输出：
-- execution：
-- commit / push：
+- 结论：通过（2026-12-02 补审）。F1 徽章一致性、F2 测试范围、F3 代码层委派指针四处修复均验过；已随 REL-0.16.9 发布。
+- 验证输出：`node --run test` 全绿（67 文件，含 handover-delegated.mjs 4/4）；`node --run test:accept` 12/12；`node tests/handover-coldstart.mjs` 7/7；`node tests/handover-delegated.mjs` 4/4；退出码均 0（详见 `/tmp/hv-audit/verify.log`）。
+- execution：hold（原变更集保留，不改写运行时数据）。
+- commit / push：`64f76a5`，tag `v0.16.9` 已 push，origin/main 已同步；GitHub Release 与 npm `0.16.9` 于 2026-11-28 发布（npm registry 读取延迟，用重发 E409 反证已落库）。

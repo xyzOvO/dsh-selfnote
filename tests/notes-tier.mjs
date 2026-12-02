@@ -165,8 +165,9 @@ console.log('4. 核心不占注入预算，稳定的位一点不动')
 
 /* ---------------- 5. 临时有保底，不会被稳定全部挤掉 ---------------- */
 
+// 12 条 43 字的稳定（预算提到 400 后，5 条已经挤不满了）——稳定段被挤掉时也要留门牌
 const stableHeavy = shot([
-  ...Array.from({ length: 5 }, (_, i) => ({ date: '2026-11-1' + i, text: 'ST' + i + pad(40), tier: 'stable', pin: false })),
+  ...Array.from({ length: 12 }, (_, i) => ({ date: '2026-11-' + String(10 + i).padStart(2, '0'), text: 'ST' + i + pad(40), tier: 'stable', pin: false })),
   { date: ago(1), text: 'TEMP-KEEP' + pad(8), tier: 'temp', pin: false },
 ])
 assert.ok(stableHeavy.includes('TEMP-KEEP'), '临时段有 1/4 保底：' + JSON.stringify(stableHeavy))
@@ -245,14 +246,15 @@ writeFileSync(
   ].join('\n') + '\n',
 )
 
-const tooLongForTemp = await writeWarn('temp', 'T'.repeat(110))
+// 预算提到 400 后临时保底会自动抬到「刚好装下一条」、最多一半（200 字）；要超过一半才会真写不进去
+const tooLongForTemp = await writeWarn('temp', 'T'.repeat(260))
 assert.ok(tooLongForTemp.warning, '写不进去就得当场说，不能静默')
-assert.match(tooLongForTemp.warning, /实际能用的 \d+ 字/, '要说清这轮真实额度，不是整段 200：' + tooLongForTemp.warning)
+assert.match(tooLongForTemp.warning, /实际能用的 \d+ 字/, '要说清这轮真实额度，不是整段 400：' + tooLongForTemp.warning)
 assert.match(tooLongForTemp.warning, /模型每回合都看不到它/)
 
 const fitsTemp = await writeWarn('temp', 'SHORT')
 assert.equal(fitsTemp.warning, '', '装得下就别吓唬人：' + JSON.stringify(fitsTemp.warning))
-console.log('9. 写入告警按「这轮实际能用的字数」算，不是整段 200 字')
+console.log('9. 写入告警按「这轮实际能用的字数」算，不是整段 400 字')
 
 console.log('\n9 项全部通过')
 process.exit(0)
