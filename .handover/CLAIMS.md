@@ -122,3 +122,17 @@
 | lead | tests/privacy.mjs | 2026-12-02 18:30 | 00f72f743398 | 00f72f743398 | 已释放（收工补记声明） |
 | lead | .gitignore | 2026-12-02 18:30 | da11da9feb9b | da11da9feb9b | 已释放（收工补记声明） |
 | lead | .handover/CONTEXT.md | 2026-12-02 18:45 | 19afb51e4f20 | 19afb51e4f20 | 已释放（收工补记声明） |
+| lead | lib/dshgo.js | 2026-12-03 08:20 | f3351aaecdab | f3351aaecdab | 已释放（收工补记声明） |
+| lead | lib/index.js | 2026-12-03 08:20 | eb66f0bb8e16 | eb66f0bb8e16 | 已释放（收工补记声明） |
+| lead | tests/dshgo.mjs | 2026-12-03 08:20 | d7650aca0187 | d7650aca0187 | 已释放（收工补记声明） |
+| lead | package.json | 2026-12-03 08:20 | 039230999a68 | 039230999a68 | 已释放（收工补记声明） |
+| lead | README.md | 2026-12-03 08:20 | f17b399c1b57 | f17b399c1b57 | 已释放（收工补记声明） |
+| lead | tests/readme-verify.mjs | 2026-12-03 08:20 | 8376237daee0 | 8376237daee0 | 已释放（收工补记声明） |
+| lead | lib/dshgo.js | 2026-12-03 08:35 | 10ce2813ea12 | 10ce2813ea12 | 已释放（收工补记声明） |
+| lead | lib/index.js | 2026-12-03 08:35 | b3048f7cb4b4 | b3048f7cb4b4 | 已释放（收工补记声明） |
+| lead | tests/dshgo.mjs | 2026-12-03 08:35 | 1ba8e7e713b5 | 1ba8e7e713b5 | 已释放（收工补记声明） |
+| lead | package.json | 2026-12-03 08:35 | d17e8936caee | d17e8936caee | 已释放（收工补记声明） |
+| lead | README.md | 2026-12-03 08:35 | bf974877a00d | bf974877a00d | 已释放（收工补记声明） |
+| lead | lib/undo.js | 2026-12-03 08:45 | 0fb0b1b99145 | 0fb0b1b99145 | 已释放（收工补记声明） |
+| lead | .handover/TASKS.md | 2026-12-03 08:45 | af0b001ac07f | af0b001ac07f | 已释放（收工补记声明） |
+| lead | .handover/JOURNAL.md | 2026-12-03 08:45 | b533acabdbeb | b533acabdbeb | 已释放（收工补记声明） |

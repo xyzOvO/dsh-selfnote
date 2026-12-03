@@ -77,13 +77,13 @@ t('README 体检表恰好 6 组且组名齐全', groupNames.every((k) => readme.
 
 console.log('\n[测试与包]')
 const chain = pkg.scripts.test.split('&&').length
-t('package.json test 链 70 条', chain === 70, '实测 ' + chain)
+t('package.json test 链 71 条', chain === 71, '实测 ' + chain)
 const files = readdirSync(join(ROOT, 'tests')).filter((f) => f.endsWith('.mjs')).length
-t('tests/ 下 80 个 .mjs', files === 80, '实测 ' + files)
-t('README 写「全套 70 个文件」', readme.includes('全套 70 个文件'))
-t('README 写「共 80 个」', readme.includes('共 80 个'))
+t('tests/ 下 81 个 .mjs', files === 81, '实测 ' + files)
+t('README 写「全套 71 个文件」', readme.includes('全套 71 个文件'))
+t('README 写「共 81 个」', readme.includes('共 81 个'))
 t('README 用 npm run 而不是 node --run', !readme.includes('node --run'))
-t('README 徽章 version 与 package.json 一致', readme.includes(pkg.version) && pkg.version === '0.16.14')
+t('README 徽章 version 与 package.json 一致', readme.includes(pkg.version) && pkg.version === '0.16.15')
 t('engines 与命令不冲突（≥20.13）', pkg.engines.node === '>=20.13.0')
 
 console.log('\n[已删掉的过时表述]')

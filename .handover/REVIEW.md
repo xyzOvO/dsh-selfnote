@@ -1,8 +1,8 @@
 # REVIEW
 
-> 由 scripts/review.sh 生成，Agent 只读。生成时间：2026-12-02 18:14
+> 由 scripts/review.sh 生成，Agent 只读。生成时间：2026-12-03 08:21
 
-共 11 条变更集，其中 awaiting-review **0** 条。
+共 13 条变更集，其中 awaiting-review **2** 条。
 
 | 变更集 | Agent | 风险 | 状态 | 改动文件 | 验证命令 | 冲突 |
 |---|---|---|---|---|---|---|
@@ -17,3 +17,5 @@
 | CS-dsh-selfnote-lead-20261202-09 | lead | L1 | verified | lib/web-page.js, lib/index.js, lib/client.js, tests/api.mjs, tests/web-page.mjs, README.md, tests/readme-verify.mjs | // lib/index.js | - |
 | CS-dsh-selfnote-lead-20261202-10 | lead | L1 | verified | lib/index.js, lib/analyze.js, tests/extract-material.mjs, package.json, README.md, tests/readme-verify.mjs, .handover/TASKS.md | // lib/index.js —— extractHandler 里多一个动作 | - |
 | CS-dsh-selfnote-lead-20261202-11 | lead | L1 | verified | lib/undo.js, lib/index.js, tests/undo-lock.mjs, package.json, README.md, tests/readme-verify.mjs | // lib/undo.js —— 账本也要一把锁：读全量、改、整份写回必须是一段 | - |
+| CS-dsh-selfnote-lead-20261203-12 | lead | L1 | awaiting-review | lib/dshgo.js, lib/index.js, package.json, tests/dshgo.mjs, README.md, tests/readme-verify.mjs | // lib/index.js —— 只有装了桥接的主机才进这段 | - |
+| CS-dsh-selfnote-lead-20261203-13 | lead | L1 | awaiting-review | - | let tries = 0            // 退避：1ms 起、每次加一、封顶 15ms | - |

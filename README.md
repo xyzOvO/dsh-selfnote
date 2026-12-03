@@ -11,10 +11,10 @@
 
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-0.16.14-4f46e5" alt="version">
+  <img src="https://img.shields.io/badge/version-0.16.15-4f46e5" alt="version">
   <img src="https://img.shields.io/badge/license-MIT-16a34a" alt="license">
   <img src="https://img.shields.io/badge/node-%3E%3D20.13-339933" alt="node">
-  <img src="https://img.shields.io/badge/tests-70%20files-0ea5e9" alt="tests">
+  <img src="https://img.shields.io/badge/tests-71%20files-0ea5e9" alt="tests">
 </p>
 
 ---
@@ -165,6 +165,26 @@ plugin_manager { action: "install_bundle", target: "<该目录的绝对路径>" 
 「概览」右上角的「浏览器打开」打开的是**插件自己的一整页控制页**（`/api/selfnote/page`），不是 DSH 的会话主页。原因很实在：DSH Web 前端没有 URL 路由——入口 bundle 里 `window.location` 出现 0 次，也没有 `pushState` / hash / 查询参处理，设置面板是应用内部状态驱动的，**根本不存在「设置页的地址」**可打开。所以地址由插件自己给。
 
 这一页是个瘦版设置页：概览（各段预算条 + 当前注入全文）/ 自述 / 人格 / 记忆 / 待审 / 纠错，看得见也改得动。不引任何外部脚本或样式（断网也能开）、不内联准入 token、只监听本机回环地址；改完直接落盘，下一回合注入自然重算。它**不做**图表、动画、拖拽和多语言——桌面面板仍是主界面，这一页只管「人在外面时也能改一句」。
+
+### 在 dsh-go（手机端）里
+
+dsh-go 是同一个 DSH 引擎的 Android 客户端，插件可以往它的原生界面里挂东西。这里只挂三块，别的一个没动：
+
+| 位置 | 内容 | 说明 |
+| --- | --- | --- |
+| 输入框状态条 | `记忆 3 · 待审 2` | 一分钟刷新一次，不打断打字 |
+| 输入框上方胶囊 | 「AI记忆」 | 一点直接开「记忆概览」，不用翻菜单 |
+| 长按助手回复 | 「记住这句」 | 只取第一行写进自述（≤240 字），提示里回显现在几条；手机录入不用切页面 |
+| 面板「记忆概览」 | 自述/记忆/待审三个数 + 九段预算条 + 注入全文 | 与会话页签并列，也进「功能」列表 |
+| 面板「待审」 | 多选 → 采纳 / 驳回 / 暂缓 | 失败原因直接写进提示，不吞成「执行失败」 |
+| 面板「自述」 | 列表 + 点一行就钉住/取消 | 改写、改型仍在设置页或浏览器控制页 |
+
+两条实现约束值得记下来：
+
+- **只有装了桥接的主机才进这段代码**。注册写在 `ctx.inject(['dshGo'], …)` 里，桌面 DSH 与网页版完全不受影响；如果放进插件顶层的 `inject`，没有桥接的主机上整个插件都起不来。另外必须写 `['dshGo']` 不能写 `['dshGo?']` —— 后者回调永远不执行，是个静默失败。
+- **界面树上限是硬的**：面板 120 节点 / 32 KiB / 8 层，动作一次最多 4 个、至多一个 `primary`，列表 50 行。`lib/dshgo.js` 里的 `auditView()` 在测试里逐条查这些上限，超过就让测试红掉，而不是等真机上崩。
+
+手机端渲染没有自动化测试可跑，`tests/dshgo.mjs` 用假桥接验的是「点按 → 动作 → 效果」这条线（17 项）；真机长什么样要人看一眼。
 
 ### 复盘候选：自动只到提议
 
@@ -765,11 +785,11 @@ auth 项（插件加载状态组）特别区分了「谁被拒」：浏览器页
 ## 开发
 
 ```bash
-npm run test                 # 全套 70 个文件，无外部依赖
+npm run test                 # 全套 71 个文件，无外部依赖
 npm run test:accept          # 12 项：真实 HTTP + 36 进程并发写
 ```
 
-`tests/` 下共 80 个文件，默认链跑 70 个；剩下 10 个单独跑：9 个重活与基准（`perf-incremental` / `perf-state` / `perf-writes` / `worker-facts` / `worker-habit` / `worker-write` / `prof` / `rebuild-real` / `acceptance-runtime`），外加 1 个文档校验 `readme-verify`（核对 README 里的常量与路径有没有跟代码漂移），都要单独跑。
+`tests/` 下共 81 个文件，默认链跑 71 个；剩下 10 个单独跑：9 个重活与基准（`perf-incremental` / `perf-state` / `perf-writes` / `worker-facts` / `worker-habit` / `worker-write` / `prof` / `rebuild-real` / `acceptance-runtime`），外加 1 个文档校验 `readme-verify`（核对 README 里的常量与路径有没有跟代码漂移），都要单独跑。
 
 
 | 文件 | 覆盖 |

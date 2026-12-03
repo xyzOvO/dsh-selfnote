@@ -18,6 +18,8 @@
 | T11 | `lib/analyze.js` 接成 `selfnote_extract` 的 `material` 预筛（只回本人原话 + 信号排序，不当闸门）+ T2 废弃记账 | verified | lead | L1 | CS-dsh-selfnote-lead-20261202-10 | `node tests/extract-material.mjs && node tests/analyze.mjs && npm test && npm run test:accept && node tests/readme-verify.mjs && node tests/privacy.mjs` | — |
 | T12 | P0 数据安全：撤销账本加锁 + 导入 facts 进事务 | verified | lead | L1 | CS-dsh-selfnote-lead-20261202-11 | `node tests/undo-lock.mjs && npm test && npm run test:accept && node tests/readme-verify.mjs && node tests/handover-coldstart.mjs && node tests/privacy.mjs` | — |
 | T13 | 隐私事故收尾：清掉发版带出的本机用户名与笔记库路径、门禁加 denylist、历史重写 | verified | lead | L1 | — | `node tests/privacy.mjs && npm test && git grep -nIE "<denylist 字面量>" $(git rev-list --all)` | 残留：GitHub 旧 SHA 仍可访问，等 Support 清除 |
+| T14 | dsh-go 原生界面适配（状态条 + 记忆概览 / 待审 / 自述三个面板；待审处置抽成 applyPendingAction 与 HTTP 共用） | awaiting-review | lead | L1 | CS-dsh-selfnote-lead-20261203-12 | `node tests/dshgo.mjs && npm test && node tests/readme-verify.mjs && node tests/privacy.mjs` | 真机渲染未验 |
+| T15 | 撤销账本锁退避修复（Windows 定时器粒度导致四进程争用饿死，deadline 3s→8s + 递增退避） | awaiting-review | lead | L1 | CS-dsh-selfnote-lead-20261203-13 | `node tests/undo-lock.mjs && npm test` | 暂无 |
 
 ## 废弃记录
 

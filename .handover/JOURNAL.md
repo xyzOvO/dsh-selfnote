@@ -185,5 +185,32 @@
 
 ## 2026-12-02T18:45Z | lead | 435fb36 | T13 | 隐私红线写进 CONTEXT 硬边界 + 快照 §11.5
 - 一句话：把这次事故的 8 条可执行红线落两处——快照 §11.5（完整版，含本次四处反例）与 `CONTEXT.md` 硬边界（压缩成 5 条，每次启动必读）；顺手把快照里残留的本机用户名与 5 处旧 SHA 换成占位。
-- 验证命令：`node tests/privacy.mjs`（3 项通过）；`grep -c "YangJiaJi|cbc8fda"` 快照 = 0。
+- 验证：`node tests/privacy.mjs` 全过；`.privacy-denylist` 里每条字面量在快照与全历史里的命中数均为 0（不在文档里复述字面量——上一版就是在这里把原文写回去的）。
 - 备注：OW 的笔记库有 Gitee / remotely-save 双通道，快照本身也可能被同步出去——已把快照内的字面量清掉，并提醒 OW 检查同步仓可见性。
+
+
+## 2026-12-03T08:20Z | lead | HEAD | T14 | dsh-go 原生界面适配：状态条 + 三个面板
+- 一句话：插件在 dsh-go（Android 客户端）里有了原生位置——输入框状态条、记忆概览、待审（多选→采纳/驳回/暂缓）、自述（点一行钉住）；桌面 DSH 与网页版行为不变。
+- 做法：注册全部写在 `ctx.inject(['dshGo'], …)` 里（写 `['dshGo?']` 的回调永不执行，是官方文档点名的静默失败；放进顶层 inject 会让没有桥接的主机上整个插件起不来）。`/pending/act` 路由里的批量处置抽成模块级 `applyPendingAction(ids, action)`，HTTP 与手机面板共用——上一版就是两边各写一份，失败原因才会在界面上退化成「执行失败」。
+- 视图：`lib/dshgo.js` 四个纯函数造树 + `auditView()` 自查（组件类型白名单、动作 id 正则、文字长度、面板 120 节点 / 32 KiB 上限）。超上限真机会崩，所以在测试里先查。
+- 验证：`node tests/dshgo.mjs` 12/12（含「点采纳真的调 actPending([['p1'],'accept'])」与「失败原因透到 toast」）；`npm test` 71 个文件全过；`readme-verify` 58/58；`privacy` 3/3；`handover-coldstart` 7/7、`handover-delegated` 4/4、`client-state` 26/26、`client` 12/12、`ux-regressions` 全绿；`lib/index.js` 仍 CRLF（4967 行 / 0 bare LF），`node --check` 过。
+- 未验：真机渲染。假桥接只能证明「点按→动作→效果」这条线，手机上的排版、状态条刷新节奏要人看一眼。
+- 顺手：`package.json` 的 `dshGo` 清单与 `tests/dshgo.mjs` 都是新增；测试计数 70→71、80→81 已同步 README 与 readme-verify。版本未 bump（0.16.14），等 OW 决定发不发 0.16.15。
+
+## 2026-12-03T08:35Z | lead | HEAD | T14 | 补两条手机录入路径：胶囊「AI记忆」+ 长按「记住这句」
+- 一句话：第一版只让人在手机上「看」和「批」，录入还得回设置页打字；现在输入框上方有个胶囊直接开面板，长按一条助手回复就能把这句话存进自述。
+- 做法：胶囊是静态 `effect: open panel:overview`（不用宿主代码）；长按走 `message.actions` + `wants:["message"]`，`bridge.on('remember')` 取第一行、≤240 字截断、写 `appendNote({tier:'stable'})`，回 `refresh:'notes'` + 带条数的 toast。
+- 验证：`node tests/dshgo.mjs` 17/17；`npm test` 71 文件全过；`readme-verify` 58/58；`privacy` 3/3；`client-state` 26/26；`ux-regressions` 全绿；清单 720 字节（上限 16 KiB）。
+- 备注：真机仍未验——胶囊与长按菜单的渲染、第一次点按前 App 会问一次「是否允许附带消息正文」，这一步只有手机上能看到。
+
+## 2026-12-03T08:40Z | lead | HEAD | T14 | 发布 0.16.15（dsh-go 适配）
+- 一句话：OW「你提交推送发布，我去实机测试」——版本 0.16.14 → 0.16.15，提交、tag、push、npm publish 一条走完；GitHub Release 仍要人在网页点。
+- 内容：`lib/dshgo.js`（新，视图 + 自检 + 桥接注册）、`lib/index.js`（`applyPendingAction` 抽出 + `ctx.inject(['dshGo'])` 注册 + `remember` 依赖）、`package.json`（`dshGo` 清单：胶囊 / 长按菜单 / 状态条 / 三个面板）、`tests/dshgo.mjs`（新，17 项）、README 的 dsh-go 小节。
+- 验证：`npm test` 71 文件全过、`readme-verify` 58/58、`privacy` 3/3、`client-state` 26/26、`ux-regressions` 全绿、`handover-coldstart` 7/7、`handover-delegated` 4/4、`dshgo` 17/17。
+- 未验（交给 OW 实机）：App 里胶囊与长按菜单的渲染、第一次点按的「允许附带消息正文」授权、状态条 60 秒刷新节奏。
+
+## 2026-12-03T08:45Z | lead | HEAD | T15 | 发版前门禁红了：撤销账本锁的等待策略在 Windows 上会饿死
+- 一句话：`npm test` 在 `tests/undo-lock.mjs` 报「撤销账本正被别的进程占着（超过 3 秒）」。查出不是实现错，是 `pause(1)` 在 Windows 上实际睡 ~15.6ms（定时器粒度），四个 worker 同时醒、同时抢，3 秒内可能一次都抢不到。
+- 修法：`acquireUndoLock` 期限 3000→8000ms，等待改递增退避 `pause(Math.min(1 + tries, 15))`，报错文案同步「超过 8 秒」。
+- 验证：连跑 `node tests/undo-lock.mjs` 5 次 5/5（改前偶发红）；随后 `npm test` 71 文件全过。记账 CS-13。
+- 教训：跨进程锁的等待不能写固定小间隔——要按「定时器粒度 × 竞争者数」估；这类偶发红只有连跑才能逼出来。
