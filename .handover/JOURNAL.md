@@ -1,5 +1,11 @@
 # JOURNAL
 
+## 2026-12-03T13:04Z — T18 发版 0.16.18（四样齐）
+- OW：「提交推送发版」→ commit `e437030`、tag `v0.16.18`、`main` + tag 已推（ssh 443 绕 schannel）；2FA 走 doneUrl 取 16 位 OTP + `npm publish --otp=`，权威源 HTTP 200、`latest: 0.16.18`；GitHub Release 已建（publishedAt 2026-12-03T05:04:18Z）。
+- 2FA 教训：doneUrl 的 token 是**一次性**的，查一次即消费；第一个 authId `e54704dd` 被我提前轮询查废、第二个 `e95b279b` 被 Python subprocess 里 npm 路径 WinError 2 卡住、第三个 `01d64d7c` 的 token 又被脚本取到后没发出去（其实那次 token 拿到了但 publish 没执行成功）。第四个 `e95b...` 之后重开的 `01d64d7c` 最终由 bash 脚本一次查一次发成功。正解：查一次 doneUrl 立刻 publish，不要预查、不要在 Python subprocess 里调 npm。
+- npm whoami 在默认 registry（npmmirror）报 ENEEDAUTH，但本地 ~/.npmrc 有官方源 40 字符 token；用临时 userconfig 指官方源即可，token 长度 40 别写进任何文件。
+- 真机渲染仍未验（面板重排 + 删胶囊后胶囊行），等 OW 装 0.16.18 看。
+
 ## 2026-12-03T12:47Z — T18：手机端交接文档 B 落源码（面板重排 + 删设置胶囊，0.16.18）
 - OW 传来《电脑端交接-dsh-go.md》（手机端 agent 写给电脑端），两块任务：A 修 App 灰块 bug、B 面板重排实现进源码。三选一确认：只做 B、以交接文档为主、strip 保持撤掉。
 - 概览：全空引导、待审优先标黄、预算余量/超出、分段降序前 5、三动作跳转；设置：脏状态提示+当前值跟随草稿+应用转主按钮；删「设置」胶囊只留 AI记忆。
