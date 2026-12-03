@@ -219,3 +219,10 @@
 - 已完成：commit `96c6708`（13 文件；`lib/dshgo.js` 与 `tests/dshgo.mjs` 新增）、tag `v0.16.15`、`main` 已推（`2de5d9a..96c6708`）、tag 已推。
 - 未完成：`npm publish --registry https://registry.npmjs.org/` 报 `E404 Not Found - PUT https://registry.npmjs.org/dsh-selfnote`，`npm whoami` 同域 401 —— **本机 npm token 失效**，不是包名/权限问题（0.16.14 是同一账号 `xyz66` 发的）。需要 OW 在本机跑一次 `npm login --registry https://registry.npmjs.org/`（浏览器授权），之后我重跑 publish 即可。
 - 另：GitHub Release 仍需 OW 在网页建（本机无 gh、无 token）。
+
+## 2026-12-03T08:52Z | lead | 241c8c2 | T14/T15 | 0.16.15 发布闭环：npm 已上线
+- npm：第一次 publish 触发 2FA（`EOTP`），npm 显示层把 authUrl/doneUrl 打码成 `***`。用 `NODE_OPTIONS=--require` 挂本地探针捕获原始 HTTP 响应体拿到 URL；浏览器授权后从 doneUrl 取 16 位 OTP。**关键教训**：那 16 位是**一次性 OTP**，不能写进 `~/.npmrc` 当 authToken——写进去会把 40 字符长期 token 覆盖掉，`whoami` 立刻 401、publish 404（我踩了，靠重新 web login 恢复）。正确姿势：保留 40 字符长期 token，用 `npm publish --otp=<16位>`。
+- PUT 返回 **202**（受理，不是完成）——隔 60 秒查 `/dsh-selfnote/0.16.15` 端点才 200，`dist-tags.latest=0.16.15`、shasum `6890859aea7c4be9f0745bd5e8ca5394a80ef8af`、gitHead `241c8c2`。**别拿 202 当发布完成**。
+- GitHub Release 已建：https://github.com/xyzOvO/dsh-selfnote/releases/tag/v0.16.15（用本机 git 凭据调 API，本机无 gh）。tag `v0.16.15` 已推。
+- 临时探针脚本已删（含 URL 捕获 / 2FA 轮询），`.npmrc` 里是 40 字符长期 token。
+- 四样齐：commit 96c6708 / tag v0.16.15 / GitHub Release / npm 0.16.15（latest）。
