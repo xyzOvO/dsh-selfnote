@@ -147,3 +147,17 @@
 | lead | README.md | 2026-12-03 10:08 | 6fb6f636f95e | 6fb6f636f95e | 已释放（T16） |
 
 | lead | tests/readme-verify.mjs | 2026-12-03 10:09 | 697c0af95f0c | 697c0af95f0c | 已释放（T16） |
+## T17 撤 composer.strip 规避真机黑块（2026-12-03 11:10 占用）
+
+| Agent | 文件 | 开始 | last_written_hash | current_hash | 状态 |
+|---|---|---|---|---|---|
+| lead | lib/dshgo.js | 2026-12-03 11:10 | 52c72e46a2b6 | 52a150201f8a | 已释放（T17） |
+| lead | package.json | 2026-12-03 11:10 | c6d66ab8a14e | b2296cc7bcd9 | 已释放（T17） |
+| lead | tests/dshgo.mjs | 2026-12-03 11:10 | 4c898ec75fa7 | a4e9bae5a934 | 已释放（T17） |
+| lead | README.md | 2026-12-03 11:10 | 6fb6f636f95e | b429eba76908 | 已释放（T17） |
+| lead | tests/readme-verify.mjs | 2026-12-03 11:10 | 697c0af95f0c | f809a821821f | 已释放（T17） |
+| lead | .handover/TASKS.md | 2026-12-03 11:10 | 445ec22102d8 | 0c21071c1ba2 | 已释放（T17） |
+| lead | .handover/STATE.md | 2026-12-03 11:10 | 7b10b7b901bf | de60344b64aa | 已释放（T17） |
+| lead | .handover/JOURNAL.md | 2026-12-03 11:10 | 14dd69d59687 | d7c2d9494acd | 已释放（T17） |
+
+> 2026-12-03 11:14 释放说明：T17 占用 8 文件全部释放，current_hash 已更新为改后最终值，无外部并发修改。门禁 dshgo 19/19、npm test、version、readme-verify、privacy 全绿。

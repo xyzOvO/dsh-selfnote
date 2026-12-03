@@ -18,7 +18,6 @@ import {
   pendingView,
   registerDshGo,
   settingsView,
-  stripText,
 } from '../lib/dshgo.js'
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url))
@@ -40,7 +39,7 @@ const STATE = {
   injection: { segments: [{ label: '人格', chars: 296, limit: 320 }, { label: '自述', chars: 348, limit: 400 }] },
 }
 
-/* 1. 清单：结构、id 唯一、体积、与注册的 strip id 对得上 */
+/* 1. 清单：结构、id 唯一、体积 */
 const manifest = pkg.dshGo
 assert.ok(manifest, 'package.json 缺 dshGo 清单')
 assert.equal(manifest.v, 1)
@@ -51,7 +50,6 @@ for (const [surface, entries] of Object.entries(manifest.contributes)) {
 }
 assert.equal(new Set(ids).size, ids.length, '清单里的 id 有重复：' + ids.join(','))
 assert.ok(Buffer.byteLength(JSON.stringify(manifest), 'utf8') <= 16 * 1024, '清单超过 16 KiB')
-assert.equal(manifest.contributes['composer.strip'][0].id, 'selfnote')
 console.log(`1. 清单合法：${Object.keys(manifest.contributes).length} 个插槽，id 无重复`)
 
 /* 2. 概览视图：三个关键数 + 预算条 + 段明细，且过自检 */
@@ -102,22 +100,12 @@ assert.equal(rows[1].trailing, '未钉')
 assert.deepEqual(rows[1].action, { id: 'note:pin', args: { index: 1 } })
 console.log('6. 自述列表：钉住状态与行动作正确')
 
-/* 7. 状态条文字不超过 24 字 */
-const strip = stripText(STATE)
-assert.ok(strip.length <= 24, '状态条超过 24 字：' + strip)
-assert.ok(strip.includes('3') && strip.includes('2'), '状态条应带记忆数与待审数')
-console.log(`7. 状态条：「${strip}」`)
-
-/* 8. 桥接注册：面板、动作、状态条都接上；点采纳真的调用 actPending */
+/* 7. 桥接注册：面板和胶囊动作都接上；点采纳真的调用 actPending */
 const calls = []
 const fakeBridge = {
   panels: new Map(),
-  strips: new Map(),
   panel(id, spec) {
     this.panels.set(id, spec)
-  },
-  strip(id, fn) {
-    this.strips.set(id, fn)
   },
   ons: new Map(),
   on(id, handler) {
@@ -135,21 +123,20 @@ const off = registerDshGo(fakeBridge, {
 })
 assert.equal(typeof off, 'function', '应该返回取消函数')
 assert.deepEqual([...fakeBridge.panels.keys()], ['overview', 'pending', 'notes', 'settings'])
-assert.deepEqual([...fakeBridge.strips.keys()], ['selfnote'])
 fakeBridge.panels.get('pending').actions['pending:select']({}, { value: { values: ['p1'] } })
 const accepted = fakeBridge.panels.get('pending').actions['pending:accept']({}, {})
 assert.deepEqual(calls, [[['p1'], 'accept']])
 assert.equal(accepted.refresh, 'pending')
 assert.ok(accepted.toast.includes('1'), '成功提示应带条数')
-console.log('8. 桥接：三个面板 + 状态条，点采纳 → actPending(ids, accept)')
+console.log('7. 桥接：四个面板，点采纳 → actPending(ids, accept)')
 
-/* 9. 一条都没选时只提示，不动作 */
+/* 8. 一条都没选时只提示，不动作 */
 const noop = fakeBridge.panels.get('pending').actions['pending:reject']({}, {})
 assert.equal(calls.length, 1, '没选条目不该再调 actPending')
 assert.ok(noop.toast.includes('先选'))
-console.log('9. 没选条目：只提示，不误操作')
+console.log('8. 没选条目：只提示，不误操作')
 
-/* 10. 处置失败时把原因带到界面上 */
+/* 9. 处置失败时把原因带到界面上 */
 const failing = registerDshGo(fakeBridge, {
   state: () => STATE,
   actPending: () => ({ ok: false, done: [], failed: [{ id: 'p1', error: 'note merge 缺少保留文本' }] }),
@@ -158,21 +145,21 @@ fakeBridge.panels.get('pending').actions['pending:select']({}, { value: { values
 const failure = fakeBridge.panels.get('pending').actions['pending:accept']({}, {})
 assert.ok(failure.toast.includes('缺少保留文本'), '失败原因要透出来：' + failure.toast)
 assert.equal(typeof failing, 'function')
-console.log('10. 处置失败：原因透到 toast')
+console.log('9. 处置失败：原因透到 toast')
 
-/* 11. 没有桥接时不注册、不抛错 */
+/* 10. 没有桥接时不注册、不抛错 */
 assert.equal(registerDshGo(null, {}), null)
 assert.equal(registerDshGo({}, {}), null)
-console.log('11. 没有桥接：静默不注册')
+console.log('10. 没有桥接：静默不注册')
 
-/* 12. 自检本身能抓到坏视图 */
+/* 11. 自检本身能抓到坏视图 */
 const bad = auditView({ type: 'stack', children: [{ type: 'nope', label: 'x'.repeat(300) }] })
 assert.equal(bad.ok, false)
 assert.ok(bad.issues.some((issue) => issue.includes('不认识的组件')))
 assert.ok(bad.issues.some((issue) => issue.includes('超过')))
-console.log('12. 自检能抓到坏组件与超长文字')
+console.log('11. 自检能抓到坏组件与超长文字')
 
-/* 13. 清单里的胶囊与长按菜单 */
+/* 12. 清单里的胶囊与长按菜单 */
 const composer = manifest.contributes['composer.actions'][0]
 assert.equal(composer.id, 'memory')
 assert.ok(composer.label.length <= 10, '胶囊 label 上限 10 字')
@@ -181,9 +168,9 @@ const menu = manifest.contributes['message.actions'][0]
 assert.equal(menu.id, 'remember')
 assert.ok(menu.label.length <= 12, '菜单 label 上限 12 字')
 assert.deepEqual(manifest.wants, ['message'], '长按菜单要声明 wants:["message"]')
-console.log('13. 胶囊「AI记忆」直接开面板，长按菜单「记住这句」已声明')
+console.log('12. 胶囊「AI记忆」直接开面板，长按菜单「记住这句」已声明')
 
-/* 14. 长按一条回复：只取第一行，写完刷新自述面板 */
+/* 13. 长按一条回复：只取第一行，写完刷新自述面板 */
 const written = []
 const offs = []
 const bridge2 = {
@@ -215,14 +202,14 @@ const saved = bridge2.ons.get('remember')({ message: '  先给结论，再给过
 assert.deepEqual(written, ['先给结论，再给过程'])
 assert.equal(saved.refresh, 'notes')
 assert.ok(saved.toast.includes('7'), '提示应带自述条数：' + saved.toast)
-console.log(`14. 长按记住：写入「${written[0]}」，提示「${saved.toast}」`)
+console.log(`13. 长按记住：写入「${written[0]}」，提示「${saved.toast}」`)
 
-/* 15. 没正文就只提示，不写 */
+/* 14. 没正文就只提示，不写 */
 assert.equal(bridge2.ons.get('remember')({}, {}).refresh, undefined)
 assert.equal(written.length, 1, '空正文不该写进去')
-console.log('15. 空正文：只提示，不落盘')
+console.log('14. 空正文：只提示，不落盘')
 
-/* 16. 写入失败要把原因说出来，且提示不超 40 字 */
+/* 15. 写入失败要把原因说出来，且提示不超 40 字 */
 const bridge3 = { panels: new Map(), strips: new Map(), ons: new Map(), panel(id, spec) { this.panels.set(id, spec) }, on(id, h) { this.ons.set(id, h) } }
 registerDshGo(bridge3, {
   state: () => STATE,
@@ -233,15 +220,15 @@ registerDshGo(bridge3, {
 const refused = bridge3.ons.get('remember')({ message: '一句想把记下的话' }, {})
 assert.ok(refused.toast.includes('满到上限'), '失败原因要透出来：' + refused.toast)
 assert.ok(refused.toast.length <= 40, '提示上限 40 字，实测 ' + refused.toast.length)
-console.log(`16. 写失败：${refused.toast}`)
+console.log(`15. 写失败：${refused.toast}`)
 
-/* 17. 取消函数把 on 也解掉 */
+/* 16. 取消函数把 on 也解掉 */
 const offsBefore = offs.length
 offHandle()
 assert.ok(offs.includes('remember'), '取消时应该把长按处理也卸掉')
-console.log('17. 取消注册：长按处理一并卸掉')
+console.log('16. 取消注册：长按处理一并卸掉')
 
-/* 18. 设置面板：开关 / 档位 / 只读引导，过自检 */
+/* 17. 设置面板：开关 / 档位 / 只读引导，过自检 */
 const CONFIG = { enabled: true, personaEnabled: true, profileEnabled: false, memoryMode: 'approve', halfLifeDays: 30, tempTtlDays: 7, maxChars: 1600, maxEntries: 40 }
 const settings = settingsView(STATE, CONFIG)
 const settingsAudit = auditView(settings)
@@ -254,9 +241,9 @@ const settingsActions = settings.children.find((c) => c.type === 'actions')
 assert.equal(settingsActions.items.filter((a) => a.style === 'primary').length, 1, '至多一个 primary')
 assert.ok(settings.children.some((c) => c.type === 'callout'))
 assert.ok(settings.children.some((c) => c.type === 'text' && c.text.includes('桌面设置页')))
-console.log(`18. 设置面板：${settingsAudit.nodes} 个组件 / ${settingsAudit.bytes} 字节，自检通过`)
+console.log(`17. 设置面板：${settingsAudit.nodes} 个组件 / ${settingsAudit.bytes} 字节，自检通过`)
 
-/* 19. 设置写回：选择 → 应用 → setConfig 收到正确补丁 */
+/* 18. 设置写回：选择 → 应用 → setConfig 收到正确补丁 */
 const setCalls = []
 const bridge4 = { panels: new Map(), strips: new Map(), ons: new Map(), panel(id, spec) { this.panels.set(id, spec) }, on(id, h) { this.ons.set(id, h); return () => {} } }
 registerDshGo(bridge4, {
@@ -275,12 +262,12 @@ const applied = sp['settings:apply']({}, {})
 assert.deepEqual(setCalls, [{ enabled: true, personaEnabled: false, profileEnabled: false, memoryMode: 'auto', halfLifeDays: 15, tempTtlDays: 14 }])
 assert.equal(applied.refresh, 'settings')
 assert.ok(applied.toast.includes('已应用'))
-console.log('19. 设置写回：勾选/模式/档位合成一个补丁交给 setConfig')
+console.log('18. 设置写回：勾选/模式/档位合成一个补丁交给 setConfig')
 
-/* 20. 没改任何一项就点应用：只提示，不写 */
+/* 19. 没改任何一项就点应用：只提示，不写 */
 const noChange = sp['settings:apply']({}, {})
 assert.equal(setCalls.length, 1, '没改动不该再写')
 assert.ok(noChange.toast.includes('先改'))
-console.log('20. 空改：只提示，不误写')
+console.log('19. 空改：只提示，不误写')
 
-console.log('\ndshgo: 20 项全部通过')
+console.log('\ndshgo: 19 项全部通过')

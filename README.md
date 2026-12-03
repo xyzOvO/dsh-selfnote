@@ -11,7 +11,7 @@
 
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-0.16.16-4f46e5" alt="version">
+  <img src="https://img.shields.io/badge/version-0.16.17-4f46e5" alt="version">
   <img src="https://img.shields.io/badge/license-MIT-16a34a" alt="license">
   <img src="https://img.shields.io/badge/node-%3E%3D20.13-339933" alt="node">
   <img src="https://img.shields.io/badge/tests-71%20files-0ea5e9" alt="tests">
@@ -172,7 +172,6 @@ dsh-go 是同一个 DSH 引擎的 Android 客户端，插件可以往它的原�
 
 | 位置 | 内容 | 说明 |
 | --- | --- | --- |
-| 输入框状态条 | `记忆 3 · 待审 2` | 一分钟刷新一次，不打断打字 |
 | 输入框上方胶囊 | 「AI记忆」 | 一点直接开「记忆概览」，不用翻菜单 |
 | 长按助手回复 | 「记住这句」 | 只取第一行写进自述（≤240 字），提示里回显现在几条；手机录入不用切页面 |
 | 面板「记忆概览」 | 自述/记忆/待审三个数 + 九段预算条 + 注入全文 | 与会话页签并列，也进「功能」列表 |

@@ -241,3 +241,11 @@
 - PUT 后 registry 异步延迟：连续 5 次查仍 0.16.15，第 6 次（隔约 20 秒）才 `version=0.16.16, dist-tags.latest=0.16.16`，版本端点 HTTP 200。别拿 publish 的 exit 0 当立即可用。
 - GitHub Release：gh CLI（已登录 xyzOvO）首次 `gh release create` 遇 GraphQL EOF 抖动，重试第 1 次成功（https://github.com/xyzOvO/dsh-selfnote/releases/tag/v0.16.16，publishedAt 2026-12-03T02:38:43Z）。
 - 四样齐：commit `0443532` / tag `v0.16.16` / GitHub Release / npm `0.16.16`（latest）。临时探针与发布脚本已删（_npm_probe.cjs / _npm_otp_dump.txt / _t16_publish.py / _t16_release_notes.md）。状态维持 awaiting-review（真机渲染未验，T14 先例）。
+
+## 2026-12-03T11:14Z | lead | HEAD（未 commit） | T17 | 撤 dsh-go strip 状态条规避真机胶囊行黑块
+- 一句话：OW 真机反馈胶囊行出现无字深色块挤掉「设置」胶囊，贴 issue 确认停用 dsh-selfnote 即消失 → 来源是本插件注册的 `composer.strip` 状态条；OW 选方案 A。
+- 定性：协议里 `composer.strip` 是输入框上方独立一行、`composer.actions` 才是胶囊行；真机却把 strip 排进胶囊行，属 App 渲染层错配，插件侧改不了布局，只能换槽规避。
+- 改动：`lib/dshgo.js` 删 `stripText()` 导出与 strip 注册块、入口守卫只认 `bridge.panel`；`package.json` 删 `composer.strip` 清单、版本 0.16.16→0.16.17；`tests/dshgo.mjs` 20→19 项（去状态条断言、编号重编）；README + readme-verify 版本与 dsh-go 段同步。
+- 技术钉子：`NativeAction.label` 是静态清单字段（native_model.dart:182-215），无动态更新通道——胶囊不能写「记忆4·待5」这种会过期的数字，实时数只能进概览面板。
+- 验证：`dshgo` 19/19、`npm test` 71 文件 exit 0、`version` 0.16.17 三处一致、`readme-verify` 58/58、`privacy` 3/3、`node --check` 过。真机复测未验。记账 CS-15。
+- 教训：App 侧槽位错配时别在插件里硬凑布局，先读 App 源码确认有没有动态通道（这里 label 静态、strip 才有 emit），再决定是换槽还是放弃；胶囊 id 与面板 id 同命名空间（T16 踩过），本轮删槽不涉及。

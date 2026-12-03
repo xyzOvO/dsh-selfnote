@@ -21,6 +21,7 @@
 | T14 | dsh-go 原生界面适配（状态条 + 记忆概览 / 待审 / 自述三个面板；待审处置抽成 applyPendingAction 与 HTTP 共用） | awaiting-review | lead | L1 | CS-dsh-selfnote-lead-20261203-12 | `node tests/dshgo.mjs && npm test && node tests/readme-verify.mjs && node tests/privacy.mjs` | 真机渲染未验 |
 | T15 | 撤销账本锁退避修复（Windows 定时器粒度导致四进程争用饿死，deadline 3s→8s + 递增退避） | awaiting-review | lead | L1 | CS-dsh-selfnote-lead-20261203-13 | `node tests/undo-lock.mjs && npm test` | 暂无 |
 | T16 | dsh-go 设置面板（开关/档位 + 应用下一步生效）+ UI/UX 分组文案；applyConfigPatch 与 HTTP /config 共用 | awaiting-review | lead | L1 | CS-dsh-selfnote-lead-20261203-14 | `node tests/dshgo.mjs && npm test && node tests/readme-verify.mjs && node tests/version.mjs && node tests/privacy.mjs` | 真机渲染未验 |
+| T17 | 撤 dsh-go `composer.strip` 状态条规避真机胶囊行黑块（保留「AI记忆」胶囊入口，实时数进概览面板）；版本 0.16.17 | awaiting-review | lead | L1 | CS-dsh-selfnote-lead-20261203-15 | `node tests/dshgo.mjs && npm test && node tests/version.mjs && node tests/readme-verify.mjs && node tests/privacy.mjs` | 真机复测未验 |
 
 ## 废弃记录
 
