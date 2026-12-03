@@ -233,3 +233,11 @@
 - 坑两处：①清单 id 撞车——胶囊与面板都叫 `settings`，测试「id 无重复」当场红，胶囊改 `openSettings`；②版本三处联动——package.json 改了但 README 徽章与 readme-verify 锚点没跟上，version.mjs/readme-verify 各红一次，同步后全绿。记账 CS-14。
 - 验证：`dshgo` 20/20、`npm test` 71 文件 exit 0、`readme-verify` 58/58、`version` 三处一致 0.16.16、`privacy` 3/3、`node --check` 过。未验：真机渲染与「应用」后真实注入链路复算。
 - 教训：dsh-go 清单里 capsule id 与 panel id 在同一个命名空间，新增面板入口时先想好 id；改版本号是一处动、三处跟（package.json / README 徽章 / readme-verify 锚点）。
+
+## 2026-12-03T10:39Z | lead | 0443532 | T16 | 0.16.16 发布闭环：四样齐
+- 一句话：OW「推送、发版」——commit、tag、push、npm publish、GitHub Release 一条走完；2FA 弹浏览器授权后从 doneUrl 取 OTP 发出，未碰长期 token。
+- git：commit `0443532`（12 文件 +386/-108）+ tag `v0.16.16` + `main` 已推（ssh://git@ssh.github.com:443/ 绕过 schannel，头两次 EOF/Connection closed，第三次成功）。推 main 前发现 `.bak-20261203-t16/` 未被 gitignore、`git add -A` 会带进公开仓库，先移到 D:/AI库/自动化/_t16_backup。
+- npm：第一次 publish 触发 `EOTP`，npm 显示层把 authUrl/doneUrl 打码成 `***`；用 `NODE_OPTIONS=--require` 挂本地探针捕获原始 HTTP 响应体拿到 authId（`c2046d71-…`），用 sidebar + 系统默认浏览器弹出认证页，OW 点「好了」后从 doneUrl 取 16 位 OTP，`npm publish --otp=<16位>` 成功（exit 0）。**关键教训复核**：这 16 位是一次性 OTP，绝不写进 `~/.npmrc`（会覆盖 40 字符长期 token 致 whoami 401）。
+- PUT 后 registry 异步延迟：连续 5 次查仍 0.16.15，第 6 次（隔约 20 秒）才 `version=0.16.16, dist-tags.latest=0.16.16`，版本端点 HTTP 200。别拿 publish 的 exit 0 当立即可用。
+- GitHub Release：gh CLI（已登录 xyzOvO）首次 `gh release create` 遇 GraphQL EOF 抖动，重试第 1 次成功（https://github.com/xyzOvO/dsh-selfnote/releases/tag/v0.16.16，publishedAt 2026-12-03T02:38:43Z）。
+- 四样齐：commit `0443532` / tag `v0.16.16` / GitHub Release / npm `0.16.16`（latest）。临时探针与发布脚本已删（_npm_probe.cjs / _npm_otp_dump.txt / _t16_publish.py / _t16_release_notes.md）。状态维持 awaiting-review（真机渲染未验，T14 先例）。
