@@ -214,3 +214,8 @@
 - 修法：`acquireUndoLock` 期限 3000→8000ms，等待改递增退避 `pause(Math.min(1 + tries, 15))`，报错文案同步「超过 8 秒」。
 - 验证：连跑 `node tests/undo-lock.mjs` 5 次 5/5（改前偶发红）；随后 `npm test` 71 文件全过。记账 CS-13。
 - 教训：跨进程锁的等待不能写固定小间隔——要按「定时器粒度 × 竞争者数」估；这类偶发红只有连跑才能逼出来。
+
+## 2026-12-03T08:52Z | lead | 96c6708 | T14/T15 | 发布 0.16.15：git 三样已齐，npm 卡在登录
+- 已完成：commit `96c6708`（13 文件；`lib/dshgo.js` 与 `tests/dshgo.mjs` 新增）、tag `v0.16.15`、`main` 已推（`2de5d9a..96c6708`）、tag 已推。
+- 未完成：`npm publish --registry https://registry.npmjs.org/` 报 `E404 Not Found - PUT https://registry.npmjs.org/dsh-selfnote`，`npm whoami` 同域 401 —— **本机 npm token 失效**，不是包名/权限问题（0.16.14 是同一账号 `xyz66` 发的）。需要 OW 在本机跑一次 `npm login --registry https://registry.npmjs.org/`（浏览器授权），之后我重跑 publish 即可。
+- 另：GitHub Release 仍需 OW 在网页建（本机无 gh、无 token）。
