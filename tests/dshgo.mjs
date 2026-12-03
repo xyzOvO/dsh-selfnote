@@ -52,18 +52,25 @@ assert.equal(new Set(ids).size, ids.length, '清单里的 id 有重复：' + ids
 assert.ok(Buffer.byteLength(JSON.stringify(manifest), 'utf8') <= 16 * 1024, '清单超过 16 KiB')
 console.log(`1. 清单合法：${Object.keys(manifest.contributes).length} 个插槽，id 无重复`)
 
-/* 2. 概览视图：三个关键数 + 预算条 + 段明细，且过自检 */
+/* 2. 概览视图：待审优先三数 + 预算余量 + 分段降序 + 三动作，且过自检 */
 const overview = overviewView(STATE)
 const overviewAudit = auditView(overview)
 assert.deepEqual(overviewAudit.issues, [])
 const metrics = overview.children.find((c) => c.type === 'row').children
-assert.deepEqual(metrics.map((m) => m.label), ['自述', '记忆', '待审'])
+assert.deepEqual(metrics.map((m) => m.label), ['待审', '记忆', '自述'])
 assert.equal(metrics[0].value, 2)
+assert.equal(metrics[0].tone, 'warn')
 assert.equal(metrics[1].value, 3)
-assert.equal(metrics[2].tone, 'warn')
+assert.equal(metrics[2].value, 2)
 const bar = overview.children.find((c) => c.type === 'progress')
 assert.equal(bar.value, 1107)
 assert.equal(bar.max, 1520)
+assert.ok(bar.caption.includes('余'), '预算条应带余量文案：' + bar.caption)
+const kv = overview.children.find((c) => c.type === 'keyValue')
+assert.deepEqual(kv.items.map((r) => r[0]), ['自述', '人格'], '分段按占用降序')
+const ovActions = overview.children.find((c) => c.type === 'actions')
+assert.deepEqual(ovActions.items.map((a) => a.action), ['overview:pending', 'overview:refresh', 'overview:settings'])
+assert.equal(ovActions.items.filter((a) => a.style === 'primary').length, 1, '待审>0 时应有一个 primary')
 console.log(`2. 概览视图：${overviewAudit.nodes} 个组件 / ${overviewAudit.bytes} 字节，自检通过`)
 
 /* 3. 待审为空时给提示条，不画一排空格子 */
@@ -164,6 +171,7 @@ const composer = manifest.contributes['composer.actions'][0]
 assert.equal(composer.id, 'memory')
 assert.ok(composer.label.length <= 10, '胶囊 label 上限 10 字')
 assert.deepEqual(composer.effect, { type: 'open', page: 'panel:overview' })
+assert.equal(manifest.contributes['composer.actions'].length, 1, '设置胶囊已撤，只留 AI记忆')
 const menu = manifest.contributes['message.actions'][0]
 assert.equal(menu.id, 'remember')
 assert.ok(menu.label.length <= 12, '菜单 label 上限 12 字')
@@ -238,9 +246,14 @@ assert.deepEqual(settings.children.find((c) => c.id === 'settings:mode').selecte
 assert.deepEqual(settings.children.find((c) => c.id === 'settings:halfLife').selected, ['30'])
 assert.deepEqual(settings.children.find((c) => c.id === 'settings:tempTtl').selected, ['7'])
 const settingsActions = settings.children.find((c) => c.type === 'actions')
-assert.equal(settingsActions.items.filter((a) => a.style === 'primary').length, 1, '至多一个 primary')
+assert.equal(settingsActions.items.filter((a) => a.style === 'primary').length, 0, '干净时应用设置不是主按钮')
+assert.equal(settingsActions.items[0].style, 'plain')
 assert.ok(settings.children.some((c) => c.type === 'callout'))
-assert.ok(settings.children.some((c) => c.type === 'text' && c.text.includes('桌面设置页')))
+assert.ok(settings.children.some((c) => c.type === 'text' && c.text.includes('开关 · 已开')))
+assert.ok(settings.children.some((c) => c.type === 'text' && c.text.includes('审核模式 · 当前')))
+assert.ok(settings.children.some((c) => c.type === 'text' && c.text.includes('事实半衰期 · 当前')))
+assert.ok(settings.children.some((c) => c.type === 'text' && c.text.includes('临时记忆保留 · 当前')))
+assert.ok(settings.children.some((c) => c.type === 'text' && c.text.includes('设置页')))
 console.log(`17. 设置面板：${settingsAudit.nodes} 个组件 / ${settingsAudit.bytes} 字节，自检通过`)
 
 /* 18. 设置写回：选择 → 应用 → setConfig 收到正确补丁 */
@@ -270,4 +283,27 @@ assert.equal(setCalls.length, 1, '没改动不该再写')
 assert.ok(noChange.toast.includes('先改'))
 console.log('19. 空改：只提示，不误写')
 
-console.log('\ndshgo: 19 项全部通过')
+/* 20. 概览全空：先给引导 callout */
+const blank = overviewView({})
+assert.deepEqual(auditView(blank).issues, [])
+assert.ok(blank.children.some((c) => c.type === 'callout' && c.text.includes('记住这句')))
+console.log('20. 概览全空：先给引导 callout')
+
+/* 21. 超预算：caption 写超出且 tone warn */
+const overState = { ...STATE, budget: { limit: 1000, total: 1080 } }
+const overBar = overviewView(overState).children.find((c) => c.type === 'progress')
+assert.ok(overBar.caption.includes('超出 80'), '超预算 caption：' + overBar.caption)
+assert.equal(overBar.tone, 'warn')
+console.log('21. 超预算：caption 带超出数且标黄')
+
+/* 22. 设置脏状态：草稿值进标题，callout 变黄，应用变主按钮 */
+const dirtyView = settingsView(STATE, CONFIG, { toggles: ['enabled'], mode: 'auto', halfLife: '15', tempTtl: '14' })
+assert.deepEqual(auditView(dirtyView).issues, [])
+assert.equal(dirtyView.children.find((c) => c.type === 'callout').tone, 'warn')
+assert.ok(dirtyView.children.some((c) => c.type === 'text' && c.text.includes('已开 1/3')))
+assert.ok(dirtyView.children.some((c) => c.type === 'text' && c.text.includes('低风险自动')))
+assert.ok(dirtyView.children.some((c) => c.type === 'text' && c.text.includes('当前 15 天')))
+assert.equal(dirtyView.children.find((c) => c.type === 'actions').items[0].style, 'primary')
+console.log('22. 设置脏状态：标题跟随草稿、提示变黄、应用变主按钮')
+
+console.log('\ndshgo: 22 项全部通过')

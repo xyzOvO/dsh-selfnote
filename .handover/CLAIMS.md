@@ -161,3 +161,18 @@
 | lead | .handover/JOURNAL.md | 2026-12-03 11:10 | 14dd69d59687 | d7c2d9494acd | 已释放（T17） |
 
 > 2026-12-03 11:14 释放说明：T17 占用 8 文件全部释放，current_hash 已更新为改后最终值，无外部并发修改。门禁 dshgo 19/19、npm test、version、readme-verify、privacy 全绿。
+## T18 面板重排（交接文档 B）+ 删设置胶囊（0.16.18）
+
+| Agent | 文件 | 开始 | last_written_hash | current_hash | 状态 |
+|---|---|---|---|---|---|
+| lead | lib/dshgo.js | 2026-12-03 12:44 | 52a150201f8a | df74369586a0 | 已释放（T18） |
+| lead | package.json | 2026-12-03 12:44 | b2296cc7bcd9 | 83c51bd0b3a9 | 已释放（T18） |
+| lead | tests/dshgo.mjs | 2026-12-03 12:44 | a4e9bae5a934 | f3572e58ee30 | 已释放（T18） |
+| lead | README.md | 2026-12-03 12:44 | b429eba76908 | 8311f0615d9f | 已释放（T18） |
+| lead | tests/readme-verify.mjs | 2026-12-03 12:44 | f809a821821f | e899cb44ff9e | 已释放（T18） |
+| lead | .handover/TASKS.md | 2026-12-03 12:44 | 0c21071c1ba2 | dedf5133be33 | 已释放（T18） |
+| lead | .handover/STATE.md | 2026-12-03 12:44 | 65cc3e70f73d | 37087f3f6fda | 已释放（T18） |
+| lead | .handover/JOURNAL.md | 2026-12-03 12:44 | 40ddfb8e9d4f | 473440de63eb | 已释放（T18） |
+
+
+> 2026-12-03 12:47 释放说明：T18 占用 8 文件全部释放，current_hash 已更新为改后最终值，无外部并发修改。门禁 dshgo 22/22、npm test、readme-verify、version、privacy 全绿。

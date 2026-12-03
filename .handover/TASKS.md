@@ -23,6 +23,8 @@
 | T16 | dsh-go 设置面板（开关/档位 + 应用下一步生效）+ UI/UX 分组文案；applyConfigPatch 与 HTTP /config 共用 | awaiting-review | lead | L1 | CS-dsh-selfnote-lead-20261203-14 | `node tests/dshgo.mjs && npm test && node tests/readme-verify.mjs && node tests/version.mjs && node tests/privacy.mjs` | 真机渲染未验 |
 | T17 | 撤 dsh-go `composer.strip` 状态条规避真机胶囊行黑块（保留「AI记忆」胶囊入口，实时数进概览面板）；版本 0.16.17 | awaiting-review | lead | L1 | CS-dsh-selfnote-lead-20261203-15 | `node tests/dshgo.mjs && npm test && node tests/version.mjs && node tests/readme-verify.mjs && node tests/privacy.mjs` | 真机复测未验 |
 
+| T18 | 手机端交接文档 B：概览面板重排（空引导/待审优先/预算余量/降序前5/三动作）+ 设置面板脏状态回显 + 删「设置」胶囊只留 AI记忆；版本 0.16.18 | awaiting-review | lead | L1 | CS-dsh-selfnote-lead-20261203-16 | `node tests/dshgo.mjs && npm test && node tests/version.mjs && node tests/readme-verify.mjs && node tests/privacy.mjs` | 真机渲染未验 |
+
 ## 废弃记录
 
 - **T2 `handover_read` 只读工具 + 只读校验**（2026-12-02，lead，OW 决定）：**废弃**，不实现。理由：交接卡这套东西 billion-context 本身自带，再做一个只读工具属于重复开发。原先想解决的三件事里，「新会话怎么找到交接卡」已由 `AGENTS.md` 的必读顺序 + `tests/handover-coldstart.mjs` 覆盖，「读进来太长」由交接卡自身的字数纪律（STATE 只写当前、历史进 JOURNAL）覆盖。若要补「只读约束」，走 `PROTOCOL.md` 的约定 + 测试断言，不新增工具。
