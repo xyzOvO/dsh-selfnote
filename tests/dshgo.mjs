@@ -17,6 +17,7 @@ import {
   overviewView,
   pendingView,
   registerDshGo,
+  settingsView,
   stripText,
 } from '../lib/dshgo.js'
 
@@ -133,7 +134,7 @@ const off = registerDshGo(fakeBridge, {
   togglePin: (index) => ({ ok: true, pin: index === 0 ? false : true }),
 })
 assert.equal(typeof off, 'function', '应该返回取消函数')
-assert.deepEqual([...fakeBridge.panels.keys()], ['overview', 'pending', 'notes'])
+assert.deepEqual([...fakeBridge.panels.keys()], ['overview', 'pending', 'notes', 'settings'])
 assert.deepEqual([...fakeBridge.strips.keys()], ['selfnote'])
 fakeBridge.panels.get('pending').actions['pending:select']({}, { value: { values: ['p1'] } })
 const accepted = fakeBridge.panels.get('pending').actions['pending:accept']({}, {})
@@ -240,4 +241,46 @@ offHandle()
 assert.ok(offs.includes('remember'), '取消时应该把长按处理也卸掉')
 console.log('17. 取消注册：长按处理一并卸掉')
 
-console.log('\ndshgo: 17 项全部通过')
+/* 18. 设置面板：开关 / 档位 / 只读引导，过自检 */
+const CONFIG = { enabled: true, personaEnabled: true, profileEnabled: false, memoryMode: 'approve', halfLifeDays: 30, tempTtlDays: 7, maxChars: 1600, maxEntries: 40 }
+const settings = settingsView(STATE, CONFIG)
+const settingsAudit = auditView(settings)
+assert.deepEqual(settingsAudit.issues, [])
+assert.deepEqual(settings.children.find((c) => c.id === 'settings:toggles').selected, ['enabled', 'personaEnabled'])
+assert.deepEqual(settings.children.find((c) => c.id === 'settings:mode').selected, ['approve'])
+assert.deepEqual(settings.children.find((c) => c.id === 'settings:halfLife').selected, ['30'])
+assert.deepEqual(settings.children.find((c) => c.id === 'settings:tempTtl').selected, ['7'])
+const settingsActions = settings.children.find((c) => c.type === 'actions')
+assert.equal(settingsActions.items.filter((a) => a.style === 'primary').length, 1, '至多一个 primary')
+assert.ok(settings.children.some((c) => c.type === 'callout'))
+assert.ok(settings.children.some((c) => c.type === 'text' && c.text.includes('桌面设置页')))
+console.log(`18. 设置面板：${settingsAudit.nodes} 个组件 / ${settingsAudit.bytes} 字节，自检通过`)
+
+/* 19. 设置写回：选择 → 应用 → setConfig 收到正确补丁 */
+const setCalls = []
+const bridge4 = { panels: new Map(), strips: new Map(), ons: new Map(), panel(id, spec) { this.panels.set(id, spec) }, on(id, h) { this.ons.set(id, h); return () => {} } }
+registerDshGo(bridge4, {
+  state: () => STATE,
+  config: () => CONFIG,
+  actPending: () => ({ ok: true, done: [], failed: [] }),
+  togglePin: () => ({ ok: true, pin: true }),
+  setConfig: (patch) => { setCalls.push(patch); return { ok: true } },
+})
+const sp = bridge4.panels.get('settings').actions
+sp['settings:toggles']({}, { value: { values: ['enabled'] } })
+sp['settings:mode']({}, { value: { values: ['auto'] } })
+sp['settings:halfLife']({}, { value: { values: ['15'] } })
+sp['settings:tempTtl']({}, { value: { values: ['14'] } })
+const applied = sp['settings:apply']({}, {})
+assert.deepEqual(setCalls, [{ enabled: true, personaEnabled: false, profileEnabled: false, memoryMode: 'auto', halfLifeDays: 15, tempTtlDays: 14 }])
+assert.equal(applied.refresh, 'settings')
+assert.ok(applied.toast.includes('已应用'))
+console.log('19. 设置写回：勾选/模式/档位合成一个补丁交给 setConfig')
+
+/* 20. 没改任何一项就点应用：只提示，不写 */
+const noChange = sp['settings:apply']({}, {})
+assert.equal(setCalls.length, 1, '没改动不该再写')
+assert.ok(noChange.toast.includes('先改'))
+console.log('20. 空改：只提示，不误写')
+
+console.log('\ndshgo: 20 项全部通过')

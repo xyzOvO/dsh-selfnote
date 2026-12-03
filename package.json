@@ -1,6 +1,6 @@
 {
   "name": "dsh-selfnote",
-  "version": "0.16.15",
+  "version": "0.16.16",
   "type": "module",
   "description": "Self-narrative memory for DeepSeek Harness: the model writes notes to itself, which persist across sessions and are injected back. | 人格库：模型写给自己看的话，跨会话保留并每回合注入。",
   "keywords": [
@@ -63,6 +63,15 @@
             "type": "open",
             "page": "panel:overview"
           }
+        },
+        {
+          "id": "openSettings",
+          "label": "设置",
+          "icon": "settings",
+          "effect": {
+            "type": "open",
+            "page": "panel:settings"
+          }
         }
       ],
       "message.actions": [
@@ -103,6 +112,14 @@
           "id": "notes",
           "title": "自述",
           "icon": "write",
+          "placement": [
+            "features"
+          ]
+        },
+        {
+          "id": "settings",
+          "title": "设置",
+          "icon": "settings",
           "placement": [
             "features"
           ]

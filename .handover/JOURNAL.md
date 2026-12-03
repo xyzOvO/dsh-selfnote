@@ -226,3 +226,10 @@
 - GitHub Release 已建：https://github.com/xyzOvO/dsh-selfnote/releases/tag/v0.16.15（用本机 git 凭据调 API，本机无 gh）。tag `v0.16.15` 已推。
 - 临时探针脚本已删（含 URL 捕获 / 2FA 轮询），`.npmrc` 里是 40 字符长期 token。
 - 四样齐：commit 96c6708 / tag v0.16.15 / GitHub Release / npm 0.16.15（latest）。
+
+## 2026-12-03T10:10Z | lead | HEAD（未 commit） | T16 | dsh-go 加设置面板 + UI/UX，applyConfigPatch 共用
+- 一句话：OW 说「在适配的 dshgo 页面加入设置，优化 ui/ux」，补上手机端唯一缺的设置入口；顺手把 HTTP 与手机端的配置校验合一。
+- 改动：`lib/dshgo.js` 新增 `settingsView` + 注册（9 节点/1719 字节）；`lib/index.js` 抽 `applyConfigPatch(body)`（CRLF byte-level，4998 CRLF/0 bare LF），HTTP `/config` 改调它，dshGo deps 接 `config()`/`setConfig()`；`package.json` 加「设置」胶囊（`openSettings`）+ 面板 + 版本 0.16.16；`tests/dshgo.mjs` 加 18–20；README + readme-verify 版本锚点同步。
+- 坑两处：①清单 id 撞车——胶囊与面板都叫 `settings`，测试「id 无重复」当场红，胶囊改 `openSettings`；②版本三处联动——package.json 改了但 README 徽章与 readme-verify 锚点没跟上，version.mjs/readme-verify 各红一次，同步后全绿。记账 CS-14。
+- 验证：`dshgo` 20/20、`npm test` 71 文件 exit 0、`readme-verify` 58/58、`version` 三处一致 0.16.16、`privacy` 3/3、`node --check` 过。未验：真机渲染与「应用」后真实注入链路复算。
+- 教训：dsh-go 清单里 capsule id 与 panel id 在同一个命名空间，新增面板入口时先想好 id；改版本号是一处动、三处跟（package.json / README 徽章 / readme-verify 锚点）。

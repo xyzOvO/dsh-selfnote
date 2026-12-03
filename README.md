@@ -11,7 +11,7 @@
 
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-0.16.15-4f46e5" alt="version">
+  <img src="https://img.shields.io/badge/version-0.16.16-4f46e5" alt="version">
   <img src="https://img.shields.io/badge/license-MIT-16a34a" alt="license">
   <img src="https://img.shields.io/badge/node-%3E%3D20.13-339933" alt="node">
   <img src="https://img.shields.io/badge/tests-71%20files-0ea5e9" alt="tests">
@@ -168,7 +168,7 @@ plugin_manager { action: "install_bundle", target: "<该目录的绝对路径>" 
 
 ### 在 dsh-go（手机端）里
 
-dsh-go 是同一个 DSH 引擎的 Android 客户端，插件可以往它的原生界面里挂东西。这里只挂三块，别的一个没动：
+dsh-go 是同一个 DSH 引擎的 Android 客户端，插件可以往它的原生界面里挂东西。这里只挂四块，别的一个没动：
 
 | 位置 | 内容 | 说明 |
 | --- | --- | --- |
@@ -178,6 +178,7 @@ dsh-go 是同一个 DSH 引擎的 Android 客户端，插件可以往它的原�
 | 面板「记忆概览」 | 自述/记忆/待审三个数 + 九段预算条 + 注入全文 | 与会话页签并列，也进「功能」列表 |
 | 面板「待审」 | 多选 → 采纳 / 驳回 / 暂缓 | 失败原因直接写进提示，不吞成「执行失败」 |
 | 面板「自述」 | 列表 + 点一行就钉住/取消 | 改写、改型仍在设置页或浏览器控制页 |
+| 面板「设置」 | 总开关 / 人格画像注入 / 审核模式 / 半衰期 / 临时保质期；「应用」下一步生效 | 长文本（抬头/写自述时机/交接卡目录）只读并引导去桌面设置页；与 HTTP /config 共用 applyConfigPatch 校验 |
 
 两条实现约束值得记下来：
 

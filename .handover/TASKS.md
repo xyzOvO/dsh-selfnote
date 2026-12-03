@@ -20,6 +20,7 @@
 | T13 | 隐私事故收尾：清掉发版带出的本机用户名与笔记库路径、门禁加 denylist、历史重写 | verified | lead | L1 | — | `node tests/privacy.mjs && npm test && git grep -nIE "<denylist 字面量>" $(git rev-list --all)` | 残留：GitHub 旧 SHA 仍可访问，等 Support 清除 |
 | T14 | dsh-go 原生界面适配（状态条 + 记忆概览 / 待审 / 自述三个面板；待审处置抽成 applyPendingAction 与 HTTP 共用） | awaiting-review | lead | L1 | CS-dsh-selfnote-lead-20261203-12 | `node tests/dshgo.mjs && npm test && node tests/readme-verify.mjs && node tests/privacy.mjs` | 真机渲染未验 |
 | T15 | 撤销账本锁退避修复（Windows 定时器粒度导致四进程争用饿死，deadline 3s→8s + 递增退避） | awaiting-review | lead | L1 | CS-dsh-selfnote-lead-20261203-13 | `node tests/undo-lock.mjs && npm test` | 暂无 |
+| T16 | dsh-go 设置面板（开关/档位 + 应用下一步生效）+ UI/UX 分组文案；applyConfigPatch 与 HTTP /config 共用 | awaiting-review | lead | L1 | CS-dsh-selfnote-lead-20261203-14 | `node tests/dshgo.mjs && npm test && node tests/readme-verify.mjs && node tests/version.mjs && node tests/privacy.mjs` | 真机渲染未验 |
 
 ## 废弃记录
 

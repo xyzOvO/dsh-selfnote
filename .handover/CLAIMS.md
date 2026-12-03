@@ -136,3 +136,14 @@
 | lead | lib/undo.js | 2026-12-03 08:45 | 0fb0b1b99145 | 0fb0b1b99145 | 已释放（收工补记声明） |
 | lead | .handover/TASKS.md | 2026-12-03 08:45 | af0b001ac07f | af0b001ac07f | 已释放（收工补记声明） |
 | lead | .handover/JOURNAL.md | 2026-12-03 08:45 | b533acabdbeb | b533acabdbeb | 已释放（收工补记声明） |
+
+## T16 dsh-go 设置面板（2026-12-03 10:05 占用）
+
+| lead | lib/dshgo.js | 2026-12-03 10:05 | 52c72e46a2b6 | 52c72e46a2b6 | 已释放（T16） |
+| lead | lib/index.js | 2026-12-03 10:05 | f3ee1e728eb0 | f3ee1e728eb0 | 已释放（T16） |
+| lead | package.json | 2026-12-03 10:05 | c6d66ab8a14e | c6d66ab8a14e | 已释放（T16） |
+| lead | tests/dshgo.mjs | 2026-12-03 10:05 | 4c898ec75fa7 | 4c898ec75fa7 | 已释放（T16） |
+
+| lead | README.md | 2026-12-03 10:08 | 6fb6f636f95e | 6fb6f636f95e | 已释放（T16） |
+
+| lead | tests/readme-verify.mjs | 2026-12-03 10:09 | 697c0af95f0c | 697c0af95f0c | 已释放（T16） |
