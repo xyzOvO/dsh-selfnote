@@ -249,3 +249,12 @@
 - 技术钉子：`NativeAction.label` 是静态清单字段（native_model.dart:182-215），无动态更新通道——胶囊不能写「记忆4·待5」这种会过期的数字，实时数只能进概览面板。
 - 验证：`dshgo` 19/19、`npm test` 71 文件 exit 0、`version` 0.16.17 三处一致、`readme-verify` 58/58、`privacy` 3/3、`node --check` 过。真机复测未验。记账 CS-15。
 - 教训：App 侧槽位错配时别在插件里硬凑布局，先读 App 源码确认有没有动态通道（这里 label 静态、strip 才有 emit），再决定是换槽还是放弃；胶囊 id 与面板 id 同命名空间（T16 踩过），本轮删槽不涉及。
+
+## 2026-12-03T11:23Z | lead | 81dab12 | T17 | 0.16.17 发布闭环：四样齐
+- 一句话：OW「推送、发版」——commit、tag、push、npm publish、GitHub Release 一条走完；2FA 弹浏览器授权后从 doneUrl 取 OTP 发出，未碰长期 token。
+- git：commit `81dab12`（11 文件 +131/-82）+ tag `v0.16.17` + `main` 已推 + tag 已推；HEAD=origin/main=81dab12=tag。
+- npm：publish 前精确 git add（11 文件，禁 `-A`），隐私双检 privacy 3/3（191 文件零命中）+ `npm pack --dry-run`（42 文件全白名单，无 .handover/tests/docs/本机路径）。第一次 publish 触发 EOTP，npm 显示层把 authUrl/doneUrl 打码成 `***`；用 `NODE_OPTIONS=--require` 挂本地探针捕获原始 HTTP 响应体拿到 authId，浏览器 + sidebar 弹认证页，OW 点「点了」后从 doneUrl 取 16 位 OTP，`npm publish --otp=<16位>` 成功（exit 0）。**关键教训复核**：OTP 绝不写 `~/.npmrc`（会覆盖 40 字符长期 token 致 whoami 401）。
+- **发布延迟的坑**：publish exit 0 后连续 12 次 `npm view ...@0.16.17` 报 404、dist-tags.latest 仍 0.16.16；用 cache-buster `curl -H "Cache-Control: no-cache" "https://registry.npmjs.org/dsh-selfnote/0.16.17?t=$(date +%s)"` 直查权威 registry 立刻 HTTP 200、latest=0.16.17、gitHead=81dab12、shasum 一致。**别拿 npm 本地缓存/CDN 传播的 404 当发版失败**——带 cache-buster 直查权威源定论。
+- GitHub Release 已建：https://github.com/xyzOvO/dsh-selfnote/releases/tag/v0.16.17（publishedAt 2026-12-03T03:22:34Z）。
+- 四样齐：commit `81dab12` / tag `v0.16.17` / GitHub Release / npm `0.16.17`（latest）。临时探针、authId/OTP 捕获文件、release notes 草稿已删（含敏感的一次性 OTP）。
+- 状态维持 awaiting-review（真机复测未验，T14/T16 先例）。
