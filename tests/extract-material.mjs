@@ -114,4 +114,20 @@ assert.equal(afterMaterial.topics[0].ok, true, JSON.stringify(afterMaterial))
 assert.equal(afterMaterial.hint, undefined, JSON.stringify(afterMaterial))
 console.log('9. 十分钟内跑过 material 的 propose 不再带提醒')
 
-console.log('\nextract-material: 10 项全部通过')
+
+
+/* 10. 超长来源切出的片段不算完整证词：材料预筛也挡掉 */
+const longText = "以后都记住这条口径：" + "很长很长的上下文铺垫".repeat(120)
+writeSession('proj', 'session-eeee', [
+  { role: 'user', text: longText },
+  { role: 'user', text: '这条短的是完整的' },
+])
+const fresh = await extractHandler({ action: 'material', sessions: 1 })
+assert.equal(fresh.scanned, 1, JSON.stringify(fresh))
+assert.equal(fresh.total, 1, JSON.stringify({total: fresh.total, skipped: fresh.skipped}))
+assert.ok(fresh.items[0].quote.includes("这条短的是完整的"), JSON.stringify(fresh.items))
+assert.ok(!fresh.items.some((i) => i.quote.includes("很长很长")), '超长来源不进材料')
+assert.ok(fresh.skipped.some((x) => x.reason === 'incomplete-source'), JSON.stringify(fresh.skipped))
+console.log("10. 超长来源的片段不当完整证词，材料预筛也挡掉")
+
+console.log('\nextract-material: 11 项全部通过')

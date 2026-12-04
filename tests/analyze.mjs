@@ -67,9 +67,17 @@ check('没有会话时明说没材料，不装作成功', () => {
 })
 
 check('quote 截断，不把整段会话塞进来', () => {
-  const io = { readSession: () => ({ records: [{ index: 1, text: '记住' + '很长的内容'.repeat(200) }] }) }
+  const io = { readSession: () => ({ records: [{ index: 1, text: '记住' + '很长的内容'.repeat(60) }] }) }
   const r = analyze.collectMaterial({ sessions: [{ id: 's1' }], io })
+  assert.equal(r.items.length, 1)
   assert.ok(r.items[0].quote.length <= 200)
+})
+
+check('超长来源视为不完整，材料预筛直接挡掉', () => {
+  const io = { readSession: () => ({ records: [{ index: 1, text: '记住' + '很长的内容'.repeat(300) }] }) }
+  const r = analyze.collectMaterial({ sessions: [{ id: 's1' }], io })
+  assert.equal(r.items.length, 0)
+  assert.ok(r.skipped.some((x) => x.reason === 'incomplete-source'), JSON.stringify(r.skipped))
 })
 
 console.log(`\n${pass} 项通过`)

@@ -53,7 +53,7 @@ writeSession('proj-a', 'session-aaaa', [
   assistantMessage(1, Date.parse('2026-11-01T10:00:10Z'), '好，先写一个 wiki_recall 的骨架。'),
   userMessage(2, Date.parse('2026-11-01T10:01:00Z'), '回答要短一点，我晕字'),
   // 运行时注入的内容：带「插件」这个词，但它不是他说的
-  userMessage(3, Date.parse('2026-11-01T10:02:00Z'), 'MNEMON RUNTIME MEMORY SNAPSHOT ... 插件 插件 插件', 'dsh-mnemon'),
+  userMessage(3, Date.parse('2026-11-01T10:02:00Z'), 'RUNTIME RUNTIME MEMORY SNAPSHOT ... 插件 插件 插件', 'dsh-runtime'),
 ])
 
 writeSession('proj-b', 'session-bbbb', [
@@ -138,9 +138,9 @@ console.log('10. 空查询返回空而不是全量')
 /* ---------- 11. 注入内容不算他说的话 ---------- */
 
 const older = memory.readSession(list[1])
-assert.ok(!older.records.some((record) => record.text.startsWith('MNEMON')), 'dsh-mnemon 注入不该进记忆')
+assert.ok(!older.records.some((record) => record.text.startsWith('RUNTIME')), 'dsh-runtime 注入不该进记忆')
 const noisy = memory.searchRaw('插件')
-assert.ok(noisy.hits.every((hit) => !hit.snippet.includes('MNEMON')), '检索也不该命中注入内容')
+assert.ok(noisy.hits.every((hit) => !hit.snippet.includes('RUNTIME')), '检索也不该命中注入内容')
 console.log('11. source.kind 不是 user 的注入内容被剔除')
 
 /* ---------- 12. 候选事实：无出处不许进 ---------- */
@@ -308,6 +308,72 @@ console.log('15. memoryStats 数字对得上')
   const cand = memory.stageFact({ text: '一个候选的独有词 YYY。', citation: { sessionId: 'session-aaaa', index: 1 } })
   assert.equal(memory.searchFacts('YYY').hits.some((f) => f.id === cand.fact.id), false, 'candidate 不应进检索')
   console.log('18f. retired 可查、candidate 不进检索')
+}
+
+
+/* ---------- 19. 字段级出处：新 fact 自带关键字段哈希与出处 ---------- */
+{
+  const withLineage = memory.stageFact({
+    text: "字段级出处要跟着语义字段走。",
+    kind: "decision",
+    tags: ["出处"],
+    citation: { sessionId: "session-aaaa", index: 1 },
+  })
+  assert.equal(withLineage.ok, true, JSON.stringify(withLineage))
+  const lineage = withLineage.fact.lineage
+  assert.ok(Array.isArray(lineage) && lineage.length >= 2, "新 fact 应带关键字段的 lineage")
+  const textEntry = lineage.find((entry) => entry.field === "text")
+  assert.ok(textEntry, "text 字段应有 lineage")
+  assert.equal(textEntry.valueHash, memory.hashFieldValue("text", withLineage.fact.text))
+  assert.deepEqual(textEntry.roots, [{ sessionId: "session-aaaa", index: 1 }])
+  assert.equal(memory.verifyFieldLineage(withLineage.fact, "text"), true)
+  assert.equal(memory.verifyFieldLineage(withLineage.fact, "kind"), true)
+  console.log("19. 新 fact 带字段级 hash + roots，校验通过")
+}
+
+/* ---------- 20. 改正文：字段 hash 更新，citation 与 roots 不动 ---------- */
+{
+  const before = memory.listFacts().find((fact) => fact.text === "字段级出处要跟着语义字段走。")
+  const citationBefore = JSON.parse(JSON.stringify(before.citation))
+  const rootsBefore = JSON.parse(JSON.stringify(memory.getFieldLineage(before, "text").roots))
+  const changed = memory.setFactText(before.id, "字段级出处在改正文后必须仍指向原话。", { via: "test" })
+  assert.equal(changed.ok, true, JSON.stringify(changed))
+  assert.deepEqual(changed.fact.citation, citationBefore, "改正文不许冲掉出处")
+  const after = memory.readFacts().find((fact) => fact.id === before.id)
+  assert.deepEqual(after.citation, citationBefore, "落库的 citation 不能被改正文冲掉")
+  assert.deepEqual(memory.getFieldLineage(after, "text").roots, rootsBefore, "roots 仍指原出处")
+  assert.notEqual(memory.getFieldLineage(after, "text").valueHash, memory.getFieldLineage(before, "text").valueHash)
+  assert.equal(after.lineage.find((entry) => entry.field === "text").valueHash, memory.hashFieldValue("text", after.text))
+  assert.equal(memory.verifyFieldLineage(after, "text"), true)
+  assert.equal(memory.verifyFieldLineage(after, "kind"), true)
+  const updates = after.history.filter((entry) => entry.field === "text")
+  assert.equal(updates.length, 1, "字段 hash 变化应追加一条结构化 history")
+  assert.equal(updates[0].via, "field-hash-sync")
+  assert.equal(updates[0].before, memory.getFieldLineage(before, "text").valueHash)
+  assert.equal(updates[0].after, memory.getFieldLineage(after, "text").valueHash)
+  console.log("20. 改正文更新 hash，citation/roots 保留，history 留下结构化记录")
+}
+
+/* ---------- 21. 老 fact 没有 lineage 仍能读写，可按需补建 ---------- */
+{
+  const legacyPath = join(cache, "facts.jsonl")
+  const legacy = { id: "f-legacy", text: "一条没有 lineage 的老记忆。", status: "approved", citation: { sessionId: "session-aaaa", index: 1 } }
+  writeFileSync(legacyPath, memory.readFacts().map((fact) => JSON.stringify(fact)).join("\n") + "\n" + JSON.stringify(legacy) + "\n")
+  const loaded = memory.readFacts().find((fact) => fact.id === "f-legacy")
+  assert.ok(loaded, "老 fact 应可读")
+  assert.equal(loaded.lineage, undefined, "老 fact 不该凭空多出 lineage")
+  assert.equal(memory.getFieldLineage(loaded, "text"), undefined)
+  assert.equal(memory.verifyFieldLineage(loaded, "text"), false)
+  assert.equal(memory.setFactText(loaded.id, "老记忆改正文后也不报错。").ok, true)
+  const after = memory.readFacts().find((fact) => fact.id === "f-legacy")
+  assert.equal(after.lineage, undefined, "没有出处线索时老 fact 仍不带 lineage")
+  assert.equal(after.citation.sessionId, "session-aaaa", "老 fact 的 citation 也要保住")
+
+  const backfilled = memory.attachFieldLineage(loaded, { sessionId: "session-aaaa", index: 1 })
+  assert.equal(backfilled.ok, true)
+  assert.ok(Array.isArray(backfilled.fact.lineage), "可按需给老 fact 补建 lineage")
+  assert.equal(memory.verifyFieldLineage(backfilled.fact, "text"), true)
+  console.log("21. 老 fact 无 lineage 可读写，补建走显式调用")
 }
 
 console.log('\n18 项全部通过')

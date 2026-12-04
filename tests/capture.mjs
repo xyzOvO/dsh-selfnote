@@ -200,5 +200,30 @@ assert.equal(holes <= capture.HOLE_WINDOW, true, '空洞数必须被窗口夹住
 assert.equal(capture.alreadySeen('h3', 7999), false, '最近的空洞留着')
 console.log('24. 空洞最多留 ' + capture.HOLE_WINDOW + ' 个，实际 ' + holes + ' 个')
 
-console.log('\n25 项全部通过')
+/* 25. 采集完整性闸门：完整/超长/截断原文的 sourceComplete 标记 + 可采性过滤 */
+const complete = capture.candidatesDetailed('以后回答都用中文。')
+assert.equal(complete.length, 1)
+assert.equal(typeof complete[0], 'object', '详细候选必须是对象，带来源完整性标记')
+assert.equal(complete[0].text, '以后回答都用中文。')
+assert.equal(complete[0].sourceComplete, true, '完整原文 → true')
+
+const longText = '以后回答都用中文。'.repeat(400)
+const longDetail = capture.candidatesDetailed(longText)
+assert.equal(longDetail.length, 1, '长文本里仍有合法短句，但整体来源不完整')
+assert.equal(longDetail[0].sourceComplete, false, '超长原文 → false')
+assert.equal(capture.isCandidateAdmissible(longDetail[0]), false, '不完整的候选必须被判定为不可采')
+
+const truncated = longText.slice(0, 2000)
+const truncatedDetail = capture.candidatesDetailed(truncated)
+assert.equal(truncatedDetail.length, 1)
+assert.equal(truncatedDetail[0].sourceComplete, false, '截断原文 → false')
+assert.equal(capture.isCandidateAdmissible(truncatedDetail[0]), false)
+assert.equal(capture.isCandidateAdmissible(complete[0]), true, '完整候选可采')
+
+// 兼容旧调用：candidatesOf 仍返回字符串数组
+assert.deepEqual(capture.candidatesOf('以后回答都用中文。'), ['以后回答都用中文。'])
+assert.deepEqual(capture.candidatesOf(truncated), [], '不完整来源一律不采，candidatesOf 保持字符串数组')
+console.log('25. 采集完整性闸门：完整证词可采，超长/截断证词被拦')
+
+console.log('\n26 项全部通过')
 process.exit(0)

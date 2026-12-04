@@ -510,4 +510,67 @@ assert.equal(rA1m.changes.find((c) => c.id === 'f-dup')?.from, 'approved', 'A1 m
 console.log('A1. merge 产出可回滚 changes')
 
 
+/* ---------------- 25. 类型化更正准入：单值放行 / 参数缺失降级 / 语义变化拒绝 ---------------- */
+
+// 25a. 合法单值口头更正：old/new 明确、出处完整、目标唯一 → allowed + value
+const goodCorrection = base({
+  action: 'correct',
+  target: { kind: 'fact', id: 'f-admit-good' },
+  old: '旧值', new: '新值',
+  evidence: { sessionId: 's-admit', index: 2, quote: '口头更正原话' },
+})
+const verdictGood = dream.admitDreamCorrection(goodCorrection)
+assert.equal(verdictGood.allowed, true, '参数齐全的单值更正应放行')
+assert.equal(verdictGood.mode, 'value', '单值更正走 value 模式')
+console.log('25a. 单值更正 → allowed, mode=value')
+
+// 25b. 参数缺失：new 为空 → missing-params，批量准入降级为 confirm（只提示）
+const missingNew = base({
+  action: 'merge',
+  target: { kind: 'note', key: 'k-admit' },
+  old: '旧文本', new: '',
+})
+const verdictMissing = dream.admitDreamCorrection(missingNew)
+assert.equal(verdictMissing.allowed, false, '缺 new 的更正应被拒')
+assert.equal(verdictMissing.reason, 'missing-params', '拒绝原因应是机读 missing-params')
+const [downgraded] = dream.admitDreamCorrections([missingNew])
+assert.equal(downgraded.action, 'confirm', '被拒条目降级为 confirm')
+assert.equal(downgraded.admission, 'missing-params', '降级条目带机读 code')
+console.log('25b. 参数缺失 → missing-params，降级 confirm')
+
+// 25c. 目标不唯一 → ambiguous-target
+const ambiguous = base({ action: 'correct', target: { kind: 'fact', id: '' }, old: '旧', new: '新' })
+assert.equal(dream.admitDreamCorrection(ambiguous).reason, 'ambiguous-target', '目标不唯一应给 ambiguous-target')
+console.log('25c. 目标不唯一 → ambiguous-target')
+
+// 25d. 语义变化：整包替换 → meaning-change，apply 拒绝改动
+const semanticChange = base({
+  action: 'correct',
+  target: { kind: 'fact', id: 'f-admit-sem' },
+  old: '旧值', new: '{"field":"整包替换"}',
+  evidence: { sessionId: 's-admit', index: 3, quote: '整包' },
+})
+const verdictSem = dream.admitDreamCorrection(semanticChange)
+assert.equal(verdictSem.allowed, false, '语义变化应被拒')
+assert.equal(verdictSem.reason, 'meaning-change', '语义变化给机读 meaning-change')
+memory.writeFacts([mkFactA('f-admit-sem', '旧值')])
+dream.writeDreams([baseA({
+  dream_id: 'aaaaaaaaaaa7',
+  action: 'correct', target: { kind: 'fact', id: 'f-admit-sem' },
+  old: '旧值', new: '{"field":"整包替换"}',
+  evidence: { sessionId: 's-admit', index: 3 },
+})])
+const rSem = dream.applyDreams({ ids: ['aaaaaaaaaaa7'], apply: { setFactText: memory.setFactText, readFacts: memory.readFacts } })
+assert.equal(rSem.failed, 1, 'apply 层遇到语义变化应拒绝')
+assert.equal(memory.readFacts().find((f) => f.id === 'f-admit-sem')?.text, '旧值', '语义变化拒绝后正文不许被改')
+console.log('25d. 语义变化 → meaning-change，apply 拒绝落盘')
+
+// 25e. 向后兼容：旧条目无 mode/admission 字段仍正常 apply
+dream.writeDreams([baseA({ dream_id: 'aaaaaaaaaaa8', action: 'correct', target: { kind: 'fact', id: 'f-a1' }, new: '兼容旧值' })])
+memory.writeFacts([mkFactA('f-a1', '原文A1')])
+const rLegacy = dream.applyDreams({ ids: ['aaaaaaaaaaa8'], apply: { setFactText: memory.setFactText, readFacts: memory.readFacts } })
+assert.equal(rLegacy.applied, 1, '旧结构条目不应因新字段失效')
+console.log('25e. 旧 dreams 条目无新字段仍可 apply')
+
+
 process.exit(0)
