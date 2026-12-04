@@ -270,3 +270,41 @@
 - GitHub Release 已建：https://github.com/xyzOvO/dsh-selfnote/releases/tag/v0.16.17（publishedAt 2026-12-03T03:22:34Z）。
 - 四样齐：commit `81dab12` / tag `v0.16.17` / GitHub Release / npm `0.16.17`（latest）。临时探针、authId/OTP 捕获文件、release notes 草稿已删（含敏感的一次性 OTP）。
 - 状态维持 awaiting-review（真机复测未验，T14/T16 先例）。
+
+## 2026-12-04T07:03Z | lead | 8d39bac | T19 | 上架 dsh-go 官方插件市场 PR #267
+- 一句话：OW「将本插件上架 dsh-go 官方插件市场」——fork 市场仓、加单条目、本地实扫通过、提 PR，等上游自动合并。
+- 前置核对：dsh-selfnote@0.16.18 npm=latest、MIT、repository 回链匹配、dist.unpackedSize 1,086,796 字节（<50 MiB）、npm view integrity 一致。
+- fork：xyzOvO/dsh-go-market（gh repo fork），分支 add-dsh-selfnote，单文件 plugins/dsh-selfnote.json（category productivity、中英 title/summary、homepage 回链、无 tier/risk/integrity）。
+- 本地实扫：fork 内 npm ci --ignore-scripts + node scripts/check.mjs <单条目目录> → status: passed、denials 空、dshGo.adapted=true（native-slots）、advisories 空；风险标记 shell/network/filesystem（medium，启发式扫描，属记忆插件正常特征，非本条目问题）。
+- PR：https://github.com/ccch1mneyyy/dsh-go-market/pull/267（OPEN、MERGEABLE）。上游 check.yml 对本仓所有 PR 都 startup_failure（含他人近期 PR），是上游 Actions 问题，不是本条目问题。
+- 未验：上架生效以上游 dist 索引出现 dsh-selfnote 且 App 市场可搜到为准；本轮只改外部市场仓，插件源码零改动。
+
+## 2026-12-04T08:55Z | lead | 8d39bac | T20 | 审计修复 C1+C2（DUAL-AE 任务卡 v1.1）
+- 一句话：OW 走 DUAL-AE 单向闭环（ADVISOR 零写入、EXEC 唯一写入），R6 有条件批准 C2 后落地 C1+C2；A2 不纳入。
+- C1（假清空）：`/corrections/discard` 只回 `{ok,discarded}`，前端原 `apply(data)` 会把整页换空壳。`client.js` 的 `discardPicked()` 改 POST 成功后重拉完整 `/state` 再 apply；POST 失败不刷新、GET 失败留原页并提示手动刷新。测试落 `tests/client-state.mjs` 第 27 项（假 React 的 setSlot 真解 updater 勾证据，三分支）。
+- C2（启动恢复无锁 + 读锁误判）：`persona-tx.js` 的 `lockState()` 增 unknown，读锁异常由 stale 改 unknown（U8：读不到≠过期）；`clearStaleLock()` 拒清 unknown；新增同步原语与 `withPersonaLock()` 共用一套 stale 判定；新增 `recoveryPending` + `recoverOnStartupSync()`；`index.js` 启动恢复改同步原语，`decorateCorrectionPage()` 让 doctor / `self_note read` / `GET /corrections` 三入口 pending 时不把旧 used 标记当确定结果。
+- 新测试 `tests/startup-recovery.mjs`（6 组）：正常启动清标志 / 活锁 held 跳过保锁保日志 / 读锁异常 unknown / 三入口 pending 一致 / commitPersona 清标志 / 恢复失败日志保留。隔离目录 + 真子进程持锁 + 目录伪装锁造 unknown。
+- 反向验证（TDD 红绿）：把 unknown 分支临时改回 stale → 第 3 项转红（actual=stale expected=unknown），恢复后 6 项全绿。证明测试真咬住 U8。
+- 计数：package.json test 链 71→72、README 徽章/正文 72/82、readme-verify 四处硬编码同步。
+- 验证（08:55Z 全 exit 0）：startup-recovery 6/6、npm test 72 文件、accept 12/12、readme 58/58、client-state 27/27、client 12/12、coldstart 7、delegated 4、ux、privacy 3/3、version 0.16.18、`node --check lib/index.js`（CRLF 5021 / bare LF 0）。
+- 遗留（本批次确认不改）：U9 `recover()` 摘要不一致清日志丢证据；A2 dream 部分成功不记账——均列下一批高优先级。其余审计发现（I1/I2/采集开关等）后续批次。
+- DUAL-AE 边界：不提交/不推送/不发布/不 bump，版本仍 0.16.18（HEAD 8d39bac）。记账 CS-20（awaiting-review），待 ADVISOR 文字复核 + OW 审。
+- 踩坑：README 多处替换用长整句锚点会整份不落盘（一个 assert 失败回滚全文件），改短唯一锚点分步写回才成。
+
+## 2026-12-04T09:05Z | lead | 8d39bac | T20 | R7 复核修正（ADVISOR 质询 2）
+- ADVISOR R7 文字复核：C1 放行、C2-a/b 共用一套锁判定放行；质询 2 是唯一分歧——原实现四种恢复结果一律清 `recoveryPending`，但逐行核实 `recover()`（`persona-tx.js:360-382`）的 `rolled-back`（摘要不符，`clearTx()`）与 `quarantined`（坏日志隔离）两分支**都没碰 used 标记**，清标志会让三读入口把旧 used 当确定结果，违背 R6 第 3 条。ADVISOR 给的可推翻条件（这两分支内部已重建 used）不成立。
+- 修正：新增 `recoveryResultIsDeterminate(result)`（只认 `none`/`replayed`），`recoverOnStartupSync()` 与 `commitPersona` 两处清标志都改走它；返回值加 `determinate` 字段；`rolled-back`/`quarantined` 保留 pending 到下次出确定结果。未改 `recover()` 本身（U9 遗留）。
+- 测试 `tests/startup-recovery.mjs` 6→8 项：补 rolled-back（错 sha256）、quarantined（非法 JSON）两组，断言 determinate=false + pending 保留。反向验证：判定改回「一律 true」→ 第 6 项转红（`AssertionError: rolled-back 不是确定状态`），恢复后 8 项全绿，证明咬住质询 2。
+- 其余 [U] 核实（均带行号）：`/state` 的 `withSessionSnapshot()`（memory.js:110-118）只缓存会话扫描、不缓存 corrections → C1 缓存疑虑不成立；三入口都走同一个 `decorateCorrectionPage()`（index.js:1946/3969/4812）→ 无单点遗漏；`self_note read` persona 分支不含 used → 无第四入口；TX_PATH/LOCK_PATH 是插件级全局（persona-tx.js:20-22）→ 模块级 pending 粒度一致，多会话竞态前提待 OW 用机确认，列遗留。
+- 修正后全量门禁重跑全 exit 0：npm test 72 文件、accept 12/12、readme 58/58、coldstart 7、delegated 4、client-state 27、client 12、ux、privacy 3/3、startup-recovery 8/8、version 0.16.18；node --check 两文件过、index.js CRLF 5021/bare LF 0。
+- 仍 DUAL-AE 边界：不提交/不推送/不发布/不 bump，版本 0.16.18（HEAD 8d39bac）。CS-20 已同步，待出 R8 给 ADVISOR 复核 + EXEC《联合交付单》+ OW 审。
+
+## 2026-12-04T09:11Z | lead | 8d39bac | T20 | ADVISOR R8 复核 + pending 假自愈实测
+- ADVISOR R8 文字复核：R7 分歧在文字逻辑层消解（可推翻条件不成立）；两条质询裁定——模块级 pending 竞态=**非阻塞遗留**（须写触发条件「单进程多会话并发保存、OW 用机确认未完成」，不得写「无风险」）；真机点验=**未验证项单列**（附发布前人工点验清单，若交付单直接进发布决策则升级为阻塞）。
+- 新增 [V] 实测（ADVISOR 质疑 none 语义与 U9 交互）：构造 `rolled-back → 重启 → recover(none)` 序列，R1=`{action:'rolled-back',determinate:false}` pending=true，R2=`{action:'none',determinate:true}` **pending 被清**，但证据仍 `{used:true, consumedBy:'tx-rolledback'}` 从未重建 → **pending 假自愈确认**（清标志依据是「日志不在」而非「used 确定」）。探针已删。属 U9 与 pending 交叉点，按裁定本批不修，列下一批 U9 一并处理。
+- 出 EXEC《联合交付单》：列验证覆盖、未验证项、遗留与触发条件、人工点验清单，结尾固定 DUAL-AE 声明。
+
+## 2026-12-04T09:26Z | OW | 8d39bac | T20 | 人工点验验收通过
+- OW 点验后回复「验收通过」。点验覆盖：state / corrections / doctor / page 四端点全 200，corrections 带 `recoveryPending=false` 证明新代码已宿主加载生效，doctor persona-tx 组显示「没有未完成的事务，也没有遗留锁」。
+- 未覆盖：pending 态真机表现未做（未造事务，需动真 `~/.dsh`，OW 未要求）；由 8 组测试 + ADVISOR R8 文字复核覆盖。整页控制页纠错页签未渲染 recoveryPending（web-page.js:379），R6 三入口不含它，属口径缺口、点验未追究，列后续。
+- 边界维持：DUAL-AE 下未提交/未推送/未发版/未 bump，版本 0.16.18，CS-20 status 保持 awaiting-review；execution 级别由 OW 另行指定（PROTOCOL 硬边界，Agent 不写 verified/execution）。

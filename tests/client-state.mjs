@@ -776,6 +776,98 @@ console.log('25. 翻页失败回调自身抛错后，锁仍会释放')
   }
   console.log('26. 批量 preset 操作两步确认：第一次不发包，第二次才执行')
 }
-console.log(String.fromCharCode(10) + '26 项全部通过')
+
+/* ---------- C1：丢弃证据的三分支 ----------
+ * 写接口只回 {ok, discarded}，拿它 apply() 会把整页换成空壳。
+ * 修法：POST 成功后重拉 /state 用完整状态覆盖。这里把三个分支都钉住：
+ *   POST 失败 → 不发 GET、不动 state、只报「丢弃失败」；
+ *   POST 成功 / GET 失败 → 保留原页面，报「刷新状态失败」；
+ *   POST 成功 / GET 成功 → 应用完整 /state（含写接口没有的字段）。
+ */
+{
+  const settleDiscard = () => new Promise((resolve) => setImmediate(() => setImmediate(resolve)))
+  const discardState = {
+    ...base,
+    heading: '旧抬头',
+    corrections: {
+      total: 1, unused: 1, lastScannedAt: '', nextCursor: null,
+      items: [{ id: 'ev-x', quote: '这条要丢弃', at: '2026-11-05T08:00:00.000Z', session: 's1', idx: 3, used: false, usedAt: null, consumedBy: null }],
+    },
+  }
+  const freshState = { ...discardState, heading: '新抬头（只可能在完整 state 里）' }
+  const previousFetch = globalThis.fetch
+  let calls = []
+
+  function clickDiscard(mode) {
+    calls = []
+    stateBySlot.clear()
+    // 当前页面正展示 discardState（自动采集页勾选区在 persona 页里）
+    stateBySlot.set(1, discardState)
+    forcedTab = 'persona'
+    forcedBusy = ''
+    forcedNotice = null
+    globalThis.fetch = (url, init) => {
+      const method = (init && init.method) || 'GET'
+      calls.push({ url, method })
+      if (mode === 'writeFail' && method === 'POST') {
+        return Promise.resolve({ ok: false, status: 500, text: async () => JSON.stringify({ error: 'boom' }) })
+      }
+      if (mode === 'readFail' && method === 'GET' && url.includes('/state')) {
+        return Promise.resolve({ ok: false, status: 403, text: async () => JSON.stringify({ error: 'forbidden' }) })
+      }
+      return Promise.resolve({
+        ok: true,
+        status: 200,
+        text: async () => JSON.stringify(method === 'POST' ? { ok: true, discarded: 1 } : freshState),
+      })
+    }
+    // 首帧：勾上唯一那条证据
+    current = discardState
+    useStateCall = 0
+    const first = wrapper.type({})
+    const boxes = collect(first).filter((n) => n.type === 'input' && n.props.type === 'checkbox')
+    assert.ok(boxes.length >= 1, 'persona 页应渲染出纠偏勾选框')
+    boxes[0].props.onChange()
+    // 第二帧：点「丢弃选中的证据」
+    useStateCall = 0
+    const second = wrapper.type({})
+    const btn = collect(second).find((n) => n.type === 'button' && typeof n.children[0] === 'string' && n.children[0].includes('丢弃选中的证据'))
+    assert.ok(btn, '找不到「丢弃选中的证据」按钮')
+    assert.equal(btn.props.disabled, false, '勾了证据之后丢弃按钮应可点')
+    btn.props.onClick()
+  }
+
+  try {
+    // a. POST 失败：只发一次 POST，不发 GET，state 与页面都没变，报「丢弃失败」
+    clickDiscard('writeFail')
+    await settleDiscard()
+    assert.equal(calls.filter((c) => c.method === 'POST').length, 1, 'POST 失败也只该发一次 POST')
+    assert.equal(calls.some((c) => c.method === 'GET' && c.url.includes('/state')), false, 'POST 失败绝不能重拉 /state')
+    assert.equal(readSlot(1), discardState, 'POST 失败不该动整页 state')
+    assert.match(String((readSlot(2) || {}).text || ''), /丢弃失败/, 'POST 失败要报原因')
+
+    // b. POST 成功 / GET 失败：发了 POST + GET，页面仍是旧的，报「刷新状态失败」
+    clickDiscard('readFail')
+    await settleDiscard()
+    assert.equal(calls.filter((c) => c.method === 'POST').length, 1)
+    assert.equal(calls.some((c) => c.method === 'GET' && c.url.includes('/state')), true, 'POST 成功后要重拉 /state')
+    assert.equal(readSlot(1), discardState, 'GET 失败要保留原页面，不能被写接口的残缺响应覆盖')
+    assert.match(String((readSlot(2) || {}).text || ''), /刷新状态失败/, 'GET 失败要提示手动刷新')
+
+    // c. 都成功：应用完整 /state（新抬头只有完整响应里才有），报成功
+    clickDiscard('ok')
+    await settleDiscard()
+    assert.equal(calls.filter((c) => c.method === 'POST').length, 1)
+    assert.equal(calls.some((c) => c.method === 'GET' && c.url.includes('/state')), true)
+    assert.equal(readSlot(1).heading, '新抬头（只可能在完整 state 里）', '都成功要应用完整的 /state，不是写接口的残缺响应')
+    assert.match(String((readSlot(2) || {}).text || ''), /已丢弃/, '成功要报已丢弃')
+  } finally {
+    globalThis.fetch = previousFetch
+    forcedTab = null
+    forcedNotice = null
+  }
+  console.log('27. C1 丢弃证据三分支：POST 失败不刷新 / GET 失败留原页 / 成功应用完整 state')
+}
+console.log(String.fromCharCode(10) + '27 项全部通过')
 
 process.exit(0)

@@ -176,3 +176,36 @@
 
 
 > 2026-12-03 12:47 释放说明：T18 占用 8 文件全部释放，current_hash 已更新为改后最终值，无外部并发修改。门禁 dshgo 22/22、npm test、readme-verify、version、privacy 全绿。
+
+## T19 上架 dsh-go 官方市场（外部仓 PR，不改插件源码）
+
+| Agent | 文件 | 开始 | last_written_hash | current_hash | 状态 |
+|---|---|---|---|---|---|
+| lead | .handover/TASKS.md | 2026-12-04 07:03 | dedf5133be33 | 20aff125cff1 | 已释放（T19） |
+| lead | .handover/STATE.md | 2026-12-04 07:03 | c9b27b674bce | ad2f89d85d2e | 已释放（T19） |
+| lead | .handover/JOURNAL.md | 2026-12-04 07:03 | 16c43bfd8ba6 | 4efc8803220d | 已释放（T19） |
+
+> 2026-12-04 07:03 释放说明：T19 只改交接卡 3 文件、插件源码零改动；实际改动在外部市场仓 fork 的 plugins/dsh-selfnote.json（已在 market_fork 仓提交推送）。无外部并发修改。
+
+## T20 审计修复 C1+C2（DUAL-AE，2026-12-04 08:38 占用）
+
+协议边界：DUAL-AE 下 lead 是唯一写入方（EXEC），ADVISOR 零写入；本批次只改工作区、不提交/不推送/不发布。
+
+| Agent | 文件 | 开始 | last_written_hash | current_hash | 状态 |
+|---|---|---|---|---|---|
+| lead | lib/client.js | 2026-12-04 08:38 | f40bbc6fc361 | f40bbc6fc361 | 已释放（T20 C1） |
+| lead | lib/persona-tx.js | 2026-12-04 08:38 | 74c4a0e4b538 | 4d4b896a9245 | 已释放（T20 C2；R7 复核修正后补记 hash：加 recoveryResultIsDeterminate） |
+| lead | lib/index.js | 2026-12-04 08:38 | 19b1a5c12a88 | 19b1a5c12a88 | 已释放（T20 C2） |
+| lead | tests/client.mjs | 2026-12-04 08:38 | 1987cdc9563a | 1987cdc9563a | 已释放（T20 未改，占用后无需动） |
+| lead | tests/corrections.mjs | 2026-12-04 08:38 | e8b3c7ad11b2 | e8b3c7ad11b2 | 已释放（T20 未改，占用后无需动） |
+| lead | tests/api.mjs | 2026-12-04 08:38 | e5951fa2d942 | e5951fa2d942 | 已释放（T20 未改，占用后无需动） |
+| lead | tests/client-state.mjs | 2026-12-04 08:55 | 07d46b16ba50 | 07d46b16ba50 | 已释放（T20 收工补记声明：C1 测试第 27 项） |
+| lead | tests/startup-recovery.mjs | 2026-12-04 08:55 | 2a0ece13e7cd | e337ebbcc375 | 已释放（T20 收工补记声明：新增 C2 测试，R7 后 6→8 项补记 hash） |
+| lead | package.json | 2026-12-04 08:38 | 7c739104deed | 7c739104deed | 已释放（T20 测试链） |
+| lead | README.md | 2026-12-04 08:38 | ca0c99889b4a | ca0c99889b4a | 已释放（T20 计数） |
+| lead | tests/readme-verify.mjs | 2026-12-04 08:38 | bdccdd9d1c1e | bdccdd9d1c1e | 已释放（T20 计数同步） |
+| lead | .handover/TASKS.md | 2026-12-04 08:38 | 3cc9105abf6d | 3cc9105abf6d | 已释放（T20 T20 行） |
+| lead | .handover/STATE.md | 2026-12-04 08:38 | 5c07b219cbb2 | 5c07b219cbb2 | 已释放（T20 当前工作） |
+| lead | .handover/JOURNAL.md | 2026-12-04 08:38 | 5689551bf688 | 5689551bf688 | 已释放（T20 T20 条） |
+
+> 2026-12-04 09:05 释放说明：T20 只改上述文件，全量门禁 11 项 exit 0（见 CS-20）。DUAL-AE 下 lead 是唯一写入方，无并发冲突；不提交/不推送/不发布/不 bump。tests/client.mjs、tests/corrections.mjs、tests/api.mjs 当初占用但最终未改，一并释放。tests/client-state.mjs 与 tests/startup-recovery.mjs 为收工补记声明。R7 复核修正后 `lib/persona-tx.js`（4d4b896a9245）与 `tests/startup-recovery.mjs`（e337ebbcc375）hash 已更新为最终值。

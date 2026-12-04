@@ -11,10 +11,10 @@
 
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-0.16.18-4f46e5" alt="version">
+  <img src="https://img.shields.io/badge/version-0.16.19-4f46e5" alt="version">
   <img src="https://img.shields.io/badge/license-MIT-16a34a" alt="license">
   <img src="https://img.shields.io/badge/node-%3E%3D20.13-339933" alt="node">
-  <img src="https://img.shields.io/badge/tests-71%20files-0ea5e9" alt="tests">
+  <img src="https://img.shields.io/badge/tests-72%20files-0ea5e9" alt="tests">
 </p>
 
 ---
@@ -474,6 +474,7 @@ DSH 的会话文件是**逐条追写**的 zstd 序列（一次写入 = 一个 fr
 - **冲突并排**：说法对不上时不合并，左右各放一条，你自己判断哪条算数。
 - **人工档下采纳 / 退役都要人点**：出现次数再多也不会自己拍板；退役的事实不会因为新候选出现就自己复活。自动档只接管「可证明」的三类（见上面「两档」），矛盾与复盘候选照旧留给你。
 - **留痕**：每次改状态记下时间、从哪改的（`via: settings`）、前后状态（`history`），事后可查。
+- **丢弃证据不闪空页**：`POST /corrections/discard` 只回「丢弃了几条」，设置页不会拿这个残缺结果重绘整页——而是丢弃成功后重新拉完整状态再渲染；丢弃失败保留原页，刷新失败也会明说，不会把自述 / 人格 / 待审误显示成空。
 
 ### 候选为空时，怎么知道它到底有没有在听
 
@@ -664,6 +665,8 @@ L2 为空时那句指路句也不发（不能指一条空路）。L2 有内容�
 
 `GET /api/selfnote/doctor` 返回 `{ok, level, version, groups, checks, fixes, next, summary, at}`，每项 `{key, label, level, group, detail, fix}`。
 
+人格事务恢复拿不到锁（另一进程正握着）或状态读不出来时，persona-tx 组会明确显示「事务恢复尚未完成」，`used` 标记标为暂不可判定——不会在恢复没做完时把旧标记当成确定结果。标记只有在真正恢复到确定状态后才清除。
+
 auth 项（插件加载状态组）特别区分了「谁被拒」：浏览器页面被拒才报警，`curl` / `node` 这类脚本拿错凭据被挡属于设计如此（脚本本来就不该拿页面凭据）。旧版本记下的 `token-length:0`（那时候凭据还是必填的）也不再算拒绝 —— 现在带个空的凭据头等于没带，直接放行。
 
 `next` 是「**先做这一件**」：十几项检查人只会动第一条，所以服务端按后果排好序 —— 插件加载与数据完整性（版本/事实/习惯，丢了补不回来）> 索引与注入（检索和注入能不能用）> 人格与异常事务 > 准入与自述/纠偏/心跳。设置页把这条顶在列表上方。
@@ -785,11 +788,11 @@ auth 项（插件加载状态组）特别区分了「谁被拒」：浏览器页
 ## 开发
 
 ```bash
-npm run test                 # 全套 71 个文件，无外部依赖
+npm run test                 # 全套 72 个文件，无外部依赖
 npm run test:accept          # 12 项：真实 HTTP + 36 进程并发写
 ```
 
-`tests/` 下共 81 个文件，默认链跑 71 个；剩下 10 个单独跑：9 个重活与基准（`perf-incremental` / `perf-state` / `perf-writes` / `worker-facts` / `worker-habit` / `worker-write` / `prof` / `rebuild-real` / `acceptance-runtime`），外加 1 个文档校验 `readme-verify`（核对 README 里的常量与路径有没有跟代码漂移），都要单独跑。
+`tests/` 下共 82 个文件，默认链跑 72 个；剩下 10 个单独跑：9 个重活与基准（`perf-incremental` / `perf-state` / `perf-writes` / `worker-facts` / `worker-habit` / `worker-write` / `prof` / `rebuild-real` / `acceptance-runtime`），外加 1 个文档校验 `readme-verify`（核对 README 里的常量与路径有没有跟代码漂移），都要单独跑。
 
 
 | 文件 | 覆盖 |
@@ -800,6 +803,7 @@ npm run test:accept          # 12 项：真实 HTTP + 36 进程并发写
 | `tests/notes-tier.mjs` | 自述三型：行格式来回、注入顺序（稳定★→临时）、核心不进注入只留素材门牌、临时 1/4 保底、过期与保质期可配 |
 | `tests/persona.mjs` | 人格三段：解析（标题认不出、同层拼接、无标题整篇进 L1）、码点计数、三条上限、L0 运行期截断、框架句与边界句的位置、L2 只给指路句 |
 | `tests/corrections.mjs` | 纠偏证据：强弱信号与误命中、事件级去重、分页游标、200 条上限、按 usedAt 清理、水位不回填、跨三文件事务的幂等恢复与坏日志隔离、指纹计数 |
+| `tests/startup-recovery.mjs` | 启动恢复与锁判定：正常恢复清 pending、活锁 / 锁读异常不删锁不清日志、三入口 pending 表达、rolled-back / quarantined 保留 pending、恢复失败留痕 |
 | `tests/capture.mjs` `tests/capture-p1b.mjs` `tests/capture-debug.mjs` | 触发词、去重合并、游标幂等与崩溃恢复、迟到事件（空洞）、采集轨迹落点 |
 | `tests/dream.mjs` `tests/pending.mjs` `tests/auto.mjs` `tests/undo.mjs` `tests/promote.mjs` `tests/analyze.mjs` | 纠错五类检测与 apply、三源待办、自动档策略与触发阈值、账本与回滚、跨会话重复转正、会话提取预筛 |
 | `tests/twomode.mjs` `tests/privacy.mjs` | 两档端到端（不注入 io）：待办非空、自动档真处理、过期冲突只留新的、回滚改回记忆；发布红线守卫（本机路径 / 令牌 / 邮箱零容忍，发布包白名单） |
