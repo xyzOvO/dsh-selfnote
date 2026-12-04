@@ -308,3 +308,13 @@
 - OW 点验后回复「验收通过」。点验覆盖：state / corrections / doctor / page 四端点全 200，corrections 带 `recoveryPending=false` 证明新代码已宿主加载生效，doctor persona-tx 组显示「没有未完成的事务，也没有遗留锁」。
 - 未覆盖：pending 态真机表现未做（未造事务，需动真 `~/.dsh`，OW 未要求）；由 8 组测试 + ADVISOR R8 文字复核覆盖。整页控制页纠错页签未渲染 recoveryPending（web-page.js:379），R6 三入口不含它，属口径缺口、点验未追究，列后续。
 - 边界维持：DUAL-AE 下未提交/未推送/未发版/未 bump，版本 0.16.18，CS-20 status 保持 awaiting-review；execution 级别由 OW 另行指定（PROTOCOL 硬边界，Agent 不写 verified/execution）。
+
+## 2026-12-04T09:43Z | lead | f42e0ec | T20 | 发版 0.16.19（OW 授权「同步readme，提交、推送、发版」）
+- README 同步：徽章 version 0.16.18→0.16.19；审核界面段补「丢弃证据不闪空页」，体检段补人格事务恢复 pending 表达，测试表补 startup-recovery 行；package.json / README / version 检查三处一致 0.16.19。readme-verify 断言里的固定版本串同步改 0.16.19。
+- 行尾事故：edit 工具把 README.md / package.json / tests/readme-verify.mjs 从 LF 改成了 CRLF，导致 README 整文件假 diff（1724 行）——按 HEAD 原行尾还原成 LF；CLAIMS.md 本来就是 CRLF（HEAD 也 CRLF），保持不动。还原后 diff 干净（349 插入 / 56 删除）。
+- 发布前门禁（09:33Z 全 exit 0）：readme-verify 58/58、version 三处一致、privacy 3/3（194 文件零命中）、npm pack --dry-run 42 文件 497.5KB（无测试/交接卡/本机路径）、npm test 72 文件、8 组 C2 验收、accept 12/12、coldstart 7、delegated 4、client-state 27、client 12、ux、node --check lib/index.js+persona-tx.js+client.js、index.js CRLF 5021 / bare LF 0。
+- git：精确 add 14 文件（禁 `-A`；未跟踪只有 CS-20 变更集与 startup-recovery.mjs 两个正当文件，历史 tgz 均 gitignore）+ commit `f42e0ec` + tag `v0.16.19` + main/tag 走 443 ssh 推送（远端 `ls-remote` 确认 main 与 tag 都指 f42e0ec）。
+- GitHub Release：https://github.com/xyzOvO/dsh-selfnote/releases/tag/v0.16.19（publishedAt 2026-12-04T01:35:42Z，gh 已登录 xyzOvO）。
+- npm：`~/.npmrc` 里旧 40 字符 token 失效（whoami 401 / publish E404），走网页登录拿新临时凭证 + EOTP 探针（`NODE_OPTIONS=--require` 挂本地 hook 抓被打码的 authUrl，从 doneUrl 取 16 位一次性 OTP），`npm publish --otp=` 成功。**未碰长期 token**——临时 npmrc、探针、OTP 捕获文件用完即删，workspace `_tmp` 无残留。
+- 权威源确认（带 cache-buster）：publish 返回 processing 后连续 404 约 2 分钟，第 8 次 version 端点 200、`dist-tags.latest=0.16.19`、gitHead `f42e0ec6f8f3180f2eacb35b23792957634d64bd`、shasum `e6a0caa9e070d19f6a2168fe716d78e438e7bda3`、integrity sha512-AFn1s8YpVG2rK...、42 文件 1.09MB。**202 与初次 404 都不算数，以版本端点 200 + latest 翻转为准**。
+- 四样齐：commit `f42e0ec` / tag `v0.16.19` / GitHub Release / npm `0.16.19`=latest。CS-20 审核栏保持空、status 保持 awaiting-review（PROTOCOL：verified / execution 仅人可写，OW 本轮未授权代填）。

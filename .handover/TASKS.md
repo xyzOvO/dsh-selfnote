@@ -25,7 +25,7 @@
 
 | T18 | 手机端交接文档 B：概览面板重排（空引导/待审优先/预算余量/降序前5/三动作）+ 设置面板脏状态回显 + 删「设置」胶囊只留 AI记忆；版本 0.16.18 | awaiting-review | lead | L1 | CS-dsh-selfnote-lead-20261203-16 | `node tests/dshgo.mjs && npm test && node tests/version.mjs && node tests/readme-verify.mjs && node tests/privacy.mjs` | 真机渲染未验 |
 | T19 | 提交 dsh-selfnote@0.16.18 上架 dsh-go 官方插件市场（fork 市场仓 → 单条目 plugins/dsh-selfnote.json → 本地 check.mjs 实扫通过 → PR #267） | awaiting-review | lead | L1 | — | `node scripts/check.mjs <单条目目录>`（dsh-go-market fork 内执行） | 上游 CI 全仓 startup_failure（非本条目问题），自动合并待上游 |
-| T20 | 审计修复 C1+C2（DUAL-AE 任务卡 v1.1）：C1 纠偏丢弃后重拉完整 state 消假清空；C2 启动恢复改同步锁原语 + unknown 分类 + recoveryPending 覆盖三读入口 | awaiting-review | lead | L1 | CS-dsh-selfnote-lead-20261204-20 | `node tests/startup-recovery.mjs && npm test && npm run test:accept && node tests/readme-verify.mjs && node tests/client-state.mjs && node tests/privacy.mjs` | U9/A2 遗留未修；DUAL-AE 下不提交/不推送/不发布 |
+| T20 | 审计修复 C1+C2（DUAL-AE 任务卡 v1.1）：C1 纠偏丢弃后重拉完整 state 消假清空；C2 启动恢复改同步锁原语 + unknown 分类 + recoveryPending 覆盖三读入口 | awaiting-review | lead | L1 | CS-dsh-selfnote-lead-20261204-20 | `node tests/startup-recovery.mjs && npm test && npm run test:accept && node tests/readme-verify.mjs && node tests/client-state.mjs && node tests/privacy.mjs` | U9/A2 遗留未修；内容已随 0.16.19 发版（commit f42e0ec），但 CS-20 审核栏/status 保持 awaiting-review，verified 仅人可写 |
 
 ## 废弃记录
 
