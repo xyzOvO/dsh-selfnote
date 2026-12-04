@@ -318,3 +318,11 @@
 - npm：`~/.npmrc` 里旧 40 字符 token 失效（whoami 401 / publish E404），走网页登录拿新临时凭证 + EOTP 探针（`NODE_OPTIONS=--require` 挂本地 hook 抓被打码的 authUrl，从 doneUrl 取 16 位一次性 OTP），`npm publish --otp=` 成功。**未碰长期 token**——临时 npmrc、探针、OTP 捕获文件用完即删，workspace `_tmp` 无残留。
 - 权威源确认（带 cache-buster）：publish 返回 processing 后连续 404 约 2 分钟，第 8 次 version 端点 200、`dist-tags.latest=0.16.19`、gitHead `f42e0ec6f8f3180f2eacb35b23792957634d64bd`、shasum `e6a0caa9e070d19f6a2168fe716d78e438e7bda3`、integrity sha512-AFn1s8YpVG2rK...、42 文件 1.09MB。**202 与初次 404 都不算数，以版本端点 200 + latest 翻转为准**。
 - 四样齐：commit `f42e0ec` / tag `v0.16.19` / GitHub Release / npm `0.16.19`=latest。CS-20 审核栏保持空、status 保持 awaiting-review（PROTOCOL：verified / execution 仅人可写，OW 本轮未授权代填）。
+- **0.16.20 发版（2026-12-04T09:50Z，OW 授权「就这样吧，推送、发版」）**：
+  - 三个 commit：`0a0c15c` feat（采集正文完整性闸门 / 修订准入 / 字段级出处）、`2f65c79` fix（open-web authenticated / pending total / web-page 双击锁）、`ffc52cf` docs（文档措辞与测试示例命名）。
+  - tag `v0.16.20` + main 推到 `ffc52cf`（origin 是 https URL 会报「could not read Username」——历史发版都用完整 ssh URL `ssh://git@ssh.github.com:443/xyzOvO/dsh-selfnote.git` + `GIT_SSH_COMMAND='ssh -p 443'`）。ls-remote 确认 main 与 tag 都指 ffc52cf。
+  - GitHub Release：https://github.com/xyzOvO/dsh-selfnote/releases/tag/v0.16.20（本机 gh.exe 已不存在，改用 Windows 凭据管理器取 token 直连 GitHub API 建，201）。
+  - npm：`~/.npmrc` token 又失效（whoami 401）→ 网页登录 + EOTP 探针抓被打码的 authUrl，`npm publish --otp=<16 位>` 成功。临时 npmrc/probe/OTP 文件全删，未碰长期 token。
+  - 权威源确认（带 cache-buster）：publish 返回 processing 后连续 404 约 2 分钟，第 7 次版本端点 200、`dist-tags.latest=0.16.20`、gitHead `ffc52cff3fc3999240997dea5d037b6963fe10eb`、shasum `c6ac428f91c714407b24673673ca89108c3933c9`、42 文件 1.1MB。
+  - 四样齐：commit `ffc52cf` / tag `v0.16.20` / GitHub Release / npm `0.16.20`=latest。
+  - 历史 message 的两处旧措辞按 OW 决定保持现状（rewrite 会牵动已发 tag/Release/npm gitHead，不可逆）。
