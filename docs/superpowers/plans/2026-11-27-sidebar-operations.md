@@ -13,7 +13,7 @@
 ## Global Constraints
 
 - 版本保持 0.16.3，不 push / 不 tag / 不发版；发版升 0.16.4 待 OW 点头。
-- commit 与文档不写任何来源痕迹（出处/口语/UP主/视频/借鉴来源）。
+- 
 - 服务端零改动：`lib/index.js`（CRLF=3922）与 `tests/client-state.mjs`（CRLF=776）本次**不碰**。
 - 行尾：`lib/client.js`、`tests/client.mjs`、`tests/ux-regressions.mjs` 均纯 LF，改动保持。
 - 不静默改错条目：精确回指唯一命中才直改；多条列候选让人选；零命中提示去设置页。
@@ -164,7 +164,7 @@ git commit -m "feat: wire sidebar memory operations with precise skipped-item lo
 
 - [ ] **Step 1: 派独立复审**
 
-派只读子代理审整分支（BASE..HEAD），重点：spec D1-D8 边界、previewOf 复刻是否与 lib/explain.js 一致、多命中/零命中/空草稿三分支、hook 序号 i=2、服务端零改动（lib/index.js sha256 不变）、CRLF 保真、测试非自证、无来源痕迹。
+派只读子代理审整分支（BASE..HEAD），重点：spec D1-D8 边界、previewOf 复刻是否与 lib/explain.js 一致、多命中/零命中/空草稿三分支、hook 序号 i=2、服务端零改动（lib/index.js sha256 不变）、CRLF 保真、测试非自证、
 
 - [ ] **Step 2: 处理 Critical/Important**
 

@@ -18,7 +18,7 @@
 - **换行符硬约束**：`lib/index.js` / `tests/client-state.mjs` 纯 CRLF（CRLF=3813 / 776，LF-only=0）；其余改动文件纯 LF。改 CRLF 文件必须走 node 字节级脚本（`b.toString('utf8').split('\r\n')` → 按行替换 → `Buffer.from(lines.join('\r\n'),'utf8')` 写回），禁止用 edit 工具直接写 CRLF 文件。
 - 纠偏事件 `idx` 是事件 seq 不是物理行号（`lib/review.js:151`）；核出处用 `checkCitation({ sessionId, seq: event.idx, quote })`。
 - 不额外调用 LLM；判据是确定性的信号词 + provenance + 词匹配 + 人工确认。
-- commit / 文档不写任何来源指向性内容（OW 硬要求）。
+- 
 - 只在本分支本地提交；**不 push / 不 tag / 不发版**。
 
 ## Review Focus

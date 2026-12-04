@@ -8,7 +8,7 @@
 - lib/index.js 是 CRLF，改动一律走 byte-level 脚本（`split('\r\n')` / `join('\r\n')`），改完 `node --check`。
 - 只动 `lib/index.js`、新增 `tests/notes-fair.mjs`、改 `package.json` test 串。
 - 不改 OW 的 notes.md / persona.md / state.json 内容。
-- 不 push / 不 tag / 不发版；commit 不写来源痕迹。
+- 不 push / 不 tag / 不发版；
 - 每个 Task 先红后绿，绿了再进下一个。
 
 ## Task 1：packNotesFair + noteId（纯函数层）

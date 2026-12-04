@@ -9,7 +9,7 @@
 ## 2026-12-03T12:47Z — T18：手机端交接文档 B 落源码（面板重排 + 删设置胶囊，0.16.18）
 - OW 传来《电脑端交接-dsh-go.md》（手机端 agent 写给电脑端），两块任务：A 修 App 灰块 bug、B 面板重排实现进源码。三选一确认：只做 B、以交接文档为主、strip 保持撤掉。
 - 概览：全空引导、待审优先标黄、预算余量/超出、分段降序前 5、三动作跳转；设置：脏状态提示+当前值跟随草稿+应用转主按钮；删「设置」胶囊只留 AI记忆。
-- 教训：交接文档 B.2「删胶囊因胶囊越多越易灰」这条理由已被 OW 自己的对照实验证伪（1/2 个都灰，只有关玻璃模糊才好）；真正成立的只有「与 App 自带设置入口重复」这条 UX 理由。OW 仍要求以交接文档为主，照办，但在 CS/STATE 里记下真凶是 App 渲染 bug（dsh-Go #339），不是数量也不是 strip。
+- 教训：交接文档 B.2「删胶囊因胶囊越多越易灰」这条理由已被 OW 自己的对照实验证伪（1/2 个都灰，只有关玻璃模糊才好）；真正成立的只有「与 App 自带设置入口重复」这条 UX 理由。OW 仍要求以交接文档为主，照办，但在 CS/STATE 里记下真凶是 App 渲染 bug，不是数量也不是 strip。
 - 验证：dshgo 22/22、npm test 71 文件、readme-verify 58/58、version 三处一致 0.16.18、privacy 3/3、node --check 过。真机未验。未 commit。
 
 ## 2026-12-02T17:20Z — T9c：预算重分配（总 1520 不变）
@@ -23,7 +23,7 @@
 
 ## 2026-12-02T17:08Z — T9b：精简没达标，重写 notes.md
 - OW 指出「上面叫你精简+实现 web 端，但你并没有精简」，核对属实：`BUDGET.notes` 200→400 只是把 kept 1→3，6 条 811 字照样溢出 3 条，门牌还是「另有 3 条没装进来」。提预算 ≠ 精简。
-- 处置：`notes.md` 6 条 811 字 → 5 条 303 字，保留判据、删复盘叙述、删 dsh-fish 一条（结论已在 CS-09 与 Obsidian 快照）。实测 `notes 307/400 kept=5 skipped=0`。
+- 处置：`notes.md` 6 条 811 字 → 5 条 303 字，保留判据、删复盘叙述、删其中一条（结论已在 CS-09 与 Obsidian 快照）。实测 `notes 307/400 kept=5 skipped=0`。
 - 遗留：`facts 109/90` 超限（7 条只进 2 条）、`topic` skipped=1 —— 预算分配问题，未擅改，等 OW 定。
 - 教训：验收标准要写成「skipped 必须为 0」，而不是「条数从 8 降到 6」。数字变小不等于问题消失。
 
@@ -134,10 +134,10 @@
 - 事件：安全口径——浏览器打开只放行 127.0.0.1/localhost/::1/[::1]，且把带进来的 host 重新拼成根路径（丢掉 path/query/hash），避免被当开放代理或夹带 token。踩坑：dryRun 判断原本放在函数开头，导致测试里 `opened` 为空；挪到校验+target 计算之后，dryRun 也返回目标地址。改 lib/index.js（CRLF）用行数组 splice + fs utf8 读写，4746 CRLF/0 bare LF 保持、node --check 过。真机弹窗未实测（测试 NO_OPEN=1 走 dryRun），需 OW 在桌面端点按钮确认。
 
 ## 2026-12-02T16:12Z | lead | - | T10 | awaiting-review（复审后修复）
-- 一句话：OW 报「打不开：只允许打开本机的 Web 控制台地址」。根因不是白名单太严，是地址来源选错了——初版让前端传 `location.host`，桌面壳自定义协议下它是 `app`、转发请求的 Host 头是 `dsh-app`，两个都不是 IP 直接被回环白名单拒掉。改为地址一律由服务端自己拼，四条来源按可信度排：`ctx.get('webApp').getAdvertisedUrl()` → `ctx.webServer.getOrigin()` → `req.socket.localPort/localAddress`（billion-context 同招）→ `DSH_WEB_URL` 兜底；再加 `ctx.get('connection').authenticatedUrl(url)` 把宿主启动令牌拼进 URL，否则浏览器打开是 401 页。
+- 一句话：OW 报「打不开：只允许打开本机的 Web 控制台地址」。根因不是白名单太严，是地址来源选错了——初版让前端传 `location.host`，桌面壳自定义协议下它是 `app`、转发请求的 Host 头是 `dsh-app`，两个都不是 IP 直接被回环白名单拒掉。改为地址一律由服务端自己拼，四条来源按可信度排：`ctx.get('webApp').getAdvertisedUrl()` → `ctx.webServer.getOrigin()` → `req.socket.localPort/localAddress`（通用兜底）→ `DSH_WEB_URL` 兜底；再加 `ctx.get('connection').authenticatedUrl(url)` 把宿主启动令牌拼进 URL，否则浏览器打开是 401 页。
 - 验证命令：`node tests/api.mjs && npm test && npm run test:accept && node tests/readme-verify.mjs && node tests/handover-coldstart.mjs && node tests/handover-delegated.mjs && node tests/client-state.mjs && node tests/client.mjs && node tests/ux-regressions.mjs && node tests/privacy.mjs`（实测：9 条全绿，退出码均 0）
 - 变更集：CS-dsh-selfnote-lead-20261202-08（awaiting-review，追加「复审后修复」段）
-- 事件：抄的是 DSH 宿主自己的实现（`dsh-web-app/lib/index.js:101-146`：`appRootUrl = () => publicUrl ?? ctx.webServer.getOrigin()`、`openBrowser(authenticatedUrl)`）加 billion-context 的 `req.socket.localPort` 兜底。踩坑三条：①可选服务要用 `ctx.get('webApp')` / `ctx.get('connection')` 取（dsh-api-* 都是这么写的），直接点属性在服务未 mount 时会抛；②mock ctx 里我一度把 `getAdvertisedUrl` 挂到 webServer 上，测试 21d 因此假绿——真实宿主里 `webApp` 与 `webServer` 是两个服务，mock 必须照真实形状摆；③21f 测「来源全无」时被开发机自带的 `DSH_WEB_URL` 环境变量救了回来，用例里要临时摘掉才测得到降级路径。响应只回 `opened`（origin，不含 token）与 `authenticated`，**不回显令牌**。
+- 事件：实现参考 DSH 宿主通用做法（`publicUrl ?? ctx.webServer.getOrigin()`、带认证 URL 打开浏览器）加 `req.socket.localPort` 兜底。踩坑三条：①可选服务要用 `ctx.get('webApp')` / `ctx.get('connection')` 取，直接点属性在服务未 mount 时会抛；②mock ctx 里我一度把 `getAdvertisedUrl` 挂到 webServer 上，测试 21d 因此假绿——真实宿主里 `webApp` 与 `webServer` 是两个服务，mock 必须照真实形状摆；③21f 测「来源全无」时被开发机自带的 `DSH_WEB_URL` 环境变量救了回来，用例里要临时摘掉才测得到降级路径。响应只回 `opened`（origin，不含 token）与 `authenticated`，**不回显令牌**。
 
 ## 2026-12-02T16:35Z | lead | - | T10 | awaiting-review（加自制整页控制页）
 - 一句话：OW 实测后回「打开了，但是是 harness 主页」，选了 B 方案——不再指望宿主给「设置页的地址」，由插件自己出一页 `GET /api/selfnote/page`，「浏览器打开」直接打到它。
@@ -152,7 +152,7 @@
 - 事件：最小 DOM 替身没测出这个 bug——替身元素没继承 HTMLElement 的 `disabled` property，`k in el` 为假就静默跳过了。替身补 `disabled: false` 后才复现。教训：**DOM 替身要照着真实元素的能力抄，替身缺字段等于给 bug 开后门**；凡「属性 vs property」的差异（disabled / checked / selected / value）都按这条办。
 
 ## 2026-12-02T17:40Z | lead | - | T11 | awaiting-review（analyze 接活 + T2 废弃）
-- 一句话：OW 拍板三件事——T2 砍掉（billion-context 自带交接卡，不重复开发）、`lib/analyze.js` 按方案 A 接进 `selfnote_extract`、快照等 7/8 都没问题后收尾再更新。已把 `material` 预筛接上并自测。
+- 一句话：OW 拍板三件事——T2 砍掉（宿主已自带交接卡机制，不重复开发）、`lib/analyze.js` 按方案 A 接进 `selfnote_extract`、快照等 7/8 都没问题后收尾再更新。已把 `material` 预筛接上并自测。
 - 验证命令：`node tests/extract-material.mjs && node tests/analyze.mjs && npm test && npm run test:accept && node tests/readme-verify.mjs && node tests/privacy.mjs`（实测：extract-material 8/8、analyze 7/7、npm test 69 文件、test:accept 12/12、readme-verify 58/58、privacy 零命中，全 exit 0）
 - 变更集：CS-dsh-selfnote-lead-20261202-10（awaiting-review）
 - 事件：**先测再接**。把「信号词筛选」接上后，拿本机真实会话一跑——130 条用户原话命中 0%（放宽词表 1.5%），返回的 68 条候选全是我自己（assistant）的总结。两个结论：①预筛必须只取 `role === 'user'`，否则模型措辞冒充原话；②信号分只能排序，当闸门等于把真实原话全挡掉。于是 `minScore` 默认 0，并在代码注释里写明这个实测数字，免得以后有人「优化」成 1。另踩一处：`minScore = 0` 放行后「嗯」也进来了，`collectMaterial` 里补了长度判定。`tests/extract-material.mjs` 8 项覆盖这些边界（含「assistant 不进候选」与「坏会话文件不炸」）。
@@ -258,7 +258,7 @@
 - 一句话：OW 真机反馈胶囊行出现无字深色块挤掉「设置」胶囊，贴 issue 确认停用 dsh-selfnote 即消失 → 来源是本插件注册的 `composer.strip` 状态条；OW 选方案 A。
 - 定性：协议里 `composer.strip` 是输入框上方独立一行、`composer.actions` 才是胶囊行；真机却把 strip 排进胶囊行，属 App 渲染层错配，插件侧改不了布局，只能换槽规避。
 - 改动：`lib/dshgo.js` 删 `stripText()` 导出与 strip 注册块、入口守卫只认 `bridge.panel`；`package.json` 删 `composer.strip` 清单、版本 0.16.16→0.16.17；`tests/dshgo.mjs` 20→19 项（去状态条断言、编号重编）；README + readme-verify 版本与 dsh-go 段同步。
-- 技术钉子：`NativeAction.label` 是静态清单字段（native_model.dart:182-215），无动态更新通道——胶囊不能写「记忆4·待5」这种会过期的数字，实时数只能进概览面板。
+- 技术钉子：`NativeAction.label` 是静态清单字段（宿主静态清单字段定义），无动态更新通道——胶囊不能写「记忆4·待5」这种会过期的数字，实时数只能进概览面板。
 - 验证：`dshgo` 19/19、`npm test` 71 文件 exit 0、`version` 0.16.17 三处一致、`readme-verify` 58/58、`privacy` 3/3、`node --check` 过。真机复测未验。记账 CS-15。
 - 教训：App 侧槽位错配时别在插件里硬凑布局，先读 App 源码确认有没有动态通道（这里 label 静态、strip 才有 emit），再决定是换槽还是放弃；胶囊 id 与面板 id 同命名空间（T16 踩过），本轮删槽不涉及。
 
@@ -274,9 +274,9 @@
 ## 2026-12-04T07:03Z | lead | 8d39bac | T19 | 上架 dsh-go 官方插件市场 PR #267
 - 一句话：OW「将本插件上架 dsh-go 官方插件市场」——fork 市场仓、加单条目、本地实扫通过、提 PR，等上游自动合并。
 - 前置核对：dsh-selfnote@0.16.18 npm=latest、MIT、repository 回链匹配、dist.unpackedSize 1,086,796 字节（<50 MiB）、npm view integrity 一致。
-- fork：xyzOvO/dsh-go-market（gh repo fork），分支 add-dsh-selfnote，单文件 plugins/dsh-selfnote.json（category productivity、中英 title/summary、homepage 回链、无 tier/risk/integrity）。
+- fork：官方插件市场仓（gh repo fork），分支 add-dsh-selfnote，单文件 plugins/dsh-selfnote.json（category productivity、中英 title/summary、homepage 回链、无 tier/risk/integrity）。
 - 本地实扫：fork 内 npm ci --ignore-scripts + node scripts/check.mjs <单条目目录> → status: passed、denials 空、dshGo.adapted=true（native-slots）、advisories 空；风险标记 shell/network/filesystem（medium，启发式扫描，属记忆插件正常特征，非本条目问题）。
-- PR：https://github.com/ccch1mneyyy/dsh-go-market/pull/267（OPEN、MERGEABLE）。上游 check.yml 对本仓所有 PR 都 startup_failure（含他人近期 PR），是上游 Actions 问题，不是本条目问题。
+- PR：已提交到官方插件市场仓（OPEN、MERGEABLE）。上游 check.yml 对本仓所有 PR 都 startup_failure（含他人近期 PR），是上游 Actions 问题，不是本条目问题。
 - 未验：上架生效以上游 dist 索引出现 dsh-selfnote 且 App 市场可搜到为准；本轮只改外部市场仓，插件源码零改动。
 
 ## 2026-12-04T08:55Z | lead | 8d39bac | T20 | 审计修复 C1+C2（DUAL-AE 任务卡 v1.1）

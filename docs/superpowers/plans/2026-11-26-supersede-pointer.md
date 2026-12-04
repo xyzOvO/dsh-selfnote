@@ -13,7 +13,7 @@
 ## Global Constraints
 
 - 版本保持 0.16.2；本地实现与提交，不 push / 不 tag / 不发版。
-- commit 信息、spec、文档不写任何来源指向性内容。
+- 
 - 行尾按文件现状保真：`lib/memory.js` / `tests/memory.mjs` / `tests/api.mjs` 为纯 LF；`lib/index.js` / `tests/client-state.mjs` 为纯 CRLF（本计划不改这两个，若确需改必须 byte-level，用 node Buffer 读写，禁止 edit 写 LF）。
 - 验证行尾以 node Buffer 计数为准（`b.count(b'\r\n')` / `b.count(b'\n')`），不用 `git diff --check` 判 CRLF（对 CRLF 文件报 trailing whitespace 是假阳性）。
 - 不物理删除任何事实；只改状态与字段。

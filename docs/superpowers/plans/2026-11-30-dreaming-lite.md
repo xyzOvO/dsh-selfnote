@@ -4,7 +4,7 @@
 
 **Goal:** 给 dsh-selfnote 加一个 `memory_dream` 工具：读最近会话 + notes/facts，用五条机械规则产出人工审核报告 `dreams.jsonl`，人明确勾选后才逐条落盘；配套写入轻引导与 wiki 松耦合提示。
 
-**Architecture:** 新建自包含 `lib/dream.js`（存储层 + 五类检测 + apply 映射，副作用通过注入参数传入，便于测试），`lib/index.js` 只加一个 import、一个工具注册块、两处描述文字。不改 dsh-wiki-notes 一行代码，仅在报告条目里附 `hint` 字符串。
+**Architecture:** 新建自包含 `lib/dream.js`（存储层 + 五类检测 + apply 映射，副作用通过注入参数传入，便于测试），`lib/index.js` 只加一个 import、一个工具注册块、两处描述文字。不改任何其他插件一行代码，仅在报告条目里附 `hint` 字符串。
 
 **Tech Stack:** Node ESM，零第三方依赖（复用 `node:crypto` sha1、`node:fs`），沿用项目 `writeAtomic`/`writeJsonAtomic` 与 corrections.js 的模式。
 

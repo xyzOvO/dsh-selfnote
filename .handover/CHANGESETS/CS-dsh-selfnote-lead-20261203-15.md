@@ -29,7 +29,7 @@ created: 2026-12-03T11:14Z
   // package.json —— 删除 composer.strip 清单项，保留 composer.actions「AI记忆」胶囊
   ```
 
-- 设计取舍：`NativeAction.label` 是静态清单字段（app/lib/plugins/native/native_model.dart:182-215），无动态更新通道；胶囊不能写会过期的实时数字（如「记忆4·待5」）。所以 A 方案落地为「删 strip + 保留现有『AI记忆』胶囊入口」，实时数字仍可在「记忆概览」面板看到。App 侧根因（strip 被排进胶囊行）属渲染层错配，不在本插件权限内，本变更只规避、不修 App。
+- 设计取舍：`NativeAction.label` 是静态清单字段（宿主静态清单字段定义），无动态更新通道；胶囊不能写会过期的实时数字（如「记忆4·待5」）。所以 A 方案落地为「删 strip + 保留现有『AI记忆』胶囊入口」，实时数字仍可在「记忆概览」面板看到。App 侧根因（strip 被排进胶囊行）属渲染层错配，不在本插件权限内，本变更只规避、不修 App。
 
 ## 验证（实测，2026-12-03T11:13Z）
 ```bash

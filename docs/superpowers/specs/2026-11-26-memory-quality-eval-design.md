@@ -30,7 +30,7 @@
 ## 3. 约束
 
 - 仓库：`dsh-selfnote`；版本保持 0.16.2；本轮只做本地交付，**不 push / 不 tag / 不发版**。
-- commit 和文档不写任何来源痕迹，只写通用做法。
+- 只写通用做法。
 - 行尾：`lib/index.js`、`tests/client-state.mjs` 是 CRLF；新建文件与其余测试是纯 LF。本设计大概率只新增文件 + 改 `package.json`（LF）。
 - 沙盘套路照抄现有范式：`tests/heat.mjs`（临时目录 + 环境变量 + 纯函数断言）、`tests/fixtures/injection-fixture.mjs`（起真注入管线、拿 `injectionText()`）。
 
@@ -68,7 +68,7 @@
 
 - 新建 `tests/memory-quality.mjs`，末尾打印项数 + `process.exit(0)`，风格对齐现有测试。
 - `package.json` 的 `scripts.test` 末尾追加 `&& node tests/memory-quality.mjs`（纯 LF 文件，按行改）。
-- 验证：`node tests/memory-quality.mjs` 绿 → `npm test` 全绿 → `test:accept` 12/12 → 行尾终检（新文件 LF、`lib/index.js` CRLF 未变）→ 来源痕迹扫描 0 命中。
+- 验证：`node tests/memory-quality.mjs` 绿 → `npm test` 全绿 → `test:accept` 12/12 → 行尾终检（新文件 LF、`lib/index.js` CRLF 未变）→ 。
 - 交给 builder 的部分：题集具体条目、k 值、facts 字段细节、阈值常量名——这些不改变要建的东西，builder 自定并在题集文件顶部注释说明。
 
 ## 7. 明确不做

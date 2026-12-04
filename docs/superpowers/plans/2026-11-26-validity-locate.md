@@ -13,7 +13,7 @@
 ## Global Constraints
 
 - 版本保持当前（不升版本），不 push / 不 tag / 不发版；这是本地提交。
-- commit 信息与文档不写任何来源指向性内容。
+- 
 - **行尾硬约束**：`lib/index.js` 是纯 CRLF，含中文，必须 byte-level 按 UTF-8 行数组改（`b.toString('utf8').split('\r\n')` 逐行替换、`Buffer.from(lines.join('\r\n'),'utf8')` 写回），不可用 latin1、不可用普通 edit（会把 CRLF 冲成 LF）。`lib/validity.js`/`lib/corrections.js`/`tests/*.mjs` 是纯 LF，正常编辑即可。改完用 node Buffer 数行尾核对：`lib/index.js` CRLF 保持、LF-only=0；其余文件 CRLF=0。
 - `state.json` 不参与 `injectionKey()`（index.js:1246 注释已确认），往里加字段不会让注入缓存失效。
 - 注入热路径不许抛异常：所有新写盘沿用 `noteInjection` 的 try/catch 静默语义。

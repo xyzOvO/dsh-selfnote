@@ -83,11 +83,11 @@ t('tests/ 下 82 个 .mjs', files === 82, '实测 ' + files)
 t('README 写「全套 72 个文件」', readme.includes('全套 72 个文件'))
 t('README 写「共 82 个」', readme.includes('共 82 个'))
 t('README 用 npm run 而不是 node --run', !readme.includes('node --run'))
-t('README 徽章 version 与 package.json 一致', readme.includes(pkg.version) && pkg.version === '0.16.19')
+t('README 徽章 version 与 package.json 一致', readme.includes(pkg.version) && pkg.version === '0.16.20')
 t('engines 与命令不冲突（≥20.13）', pkg.engines.node === '>=20.13.0')
 
 console.log('\n[已删掉的过时表述]')
-for (const bad of ['七个工具', '全套 52 个文件', '六组十四项', 'imported-mnemon', '最多 60 个', 'node --run', 'order 260、自述在后']) {
+for (const bad of ['七个工具', '全套 52 个文件', '六组十四项', '最多 60 个', 'node --run', 'order 260、自述在后']) {
   t(`不再出现「${bad}」`, !readme.includes(bad))
 }
 

@@ -15,7 +15,7 @@
 - 主改 `lib/review.js`（纯 LF，CRLF=0）；`tests/review.mjs`（纯 LF）。如需同步工具描述文字，`lib/index.js` 是纯 CRLF（CRLF=3813/LF=0），必须走 byte-level（`b.toString('utf8').split('\r\n')` 按行替换、`Buffer.from(lines.join('\r\n'),'utf8')` 写回），不得用 edit 工具写它。
 - 不改 `lib/corrections.js`、`lib/memory.js`、注入装配与缓存键、候选采纳/退役流程、证据池 `corrections.jsonl` 结构与 retention。
 - 三档固定字符串：`own` / `quoted` / `pasted`。
-- commit message、代码注释、测试名只用"证据来源分级 / provenance / 本人原话"，不出现任何外部来源或视频措辞。
+- commit message、代码注释、测试名只用"证据来源分级 / provenance / 本人原话"，
 - TDD：每步先红后绿，每 Task 单 commit；本地全绿 + 独立复审后交付；不 push / tag / Release / npm publish。
 - 老证据无 `provenance` 字段一律按 `own` 处理（向后兼容）。
 

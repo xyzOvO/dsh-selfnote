@@ -12,7 +12,7 @@
 
 ## Global Constraints
 
-- 零第三方依赖；React 由宿主提供，不 `require('@deepseek-ai/dsh-client-ui-primitives')` 或任何宿主 Client 包。
+- 零第三方依赖；React 由宿主提供，不 require 任何宿主 Client 包。
 - 不写 `document.body`、不用 iframe、不另建 app root；可见 UI 文本硬编码中文（本次不接 `ctx.locale`，已批准）。
 - panel id 固定 `selfnote-memory-confirm`；侧栏 entry 的 `id` 与 main panel 的 `key` 必须完全相同。
 - 侧栏 `order:10`，`label: () => '记忆确认'`；不抢 plugin-manager（`order:0`）位置。
@@ -44,7 +44,7 @@ spec 隐含但任务测试之外、最容易咬使用者的输入与失败模式
 - Modify: `dsh-selfnote/tests/client.mjs:58-102`（factory 断言与 ctx/slots 桩、`apply` 后断言）
 
 **Interfaces:**
-- Consumes: 工厂顶层已有 `React` / `h`（`lib/client.js:14-15`）、`apiGet`/`apiPost`/`citeOf`（同文件 `:48-77`）、`dsh-selfnote-styles` 的 ctx.effect（`:2695-2701`）。`triggerLabel` 目前在 `SelfNoteSection` 内部（`:842-847`），Task 2 才会上提到工厂顶层，本任务不依赖它。
+- Consumes: 工厂顶层已有 `React` / `h`（`lib/client.js:14-15`）、`apiGet`/`apiPost`/`citeOf`（同文件 `:48-77`）、现有样式注入的 ctx.effect（`:2695-2701`）。`triggerLabel` 目前在 `SelfNoteSection` 内部（`:842-847`），Task 2 才会上提到工厂顶层，本任务不依赖它。
 - Produces:
   - `SelfNotePanelIcon(props)` — 侧栏图标函数组件，入参含 `size`，返回 SVG 元素；不 require 宿主图标包。
   - `MemoryConfirmPage(props)` — 主区确认页函数组件；Task 1 里只做骨架（返回容器 + "读取中…"），Task 2 填真实内容。
@@ -131,7 +131,7 @@ spec 隐含但任务测试之外、最容易咬使用者的输入与失败模式
   - `notice` 非空 → 顶部 `h(Notice, {text:notice, tone: notice.indexOf('失败')>=0 || notice.indexOf('没改成')>=0 ? 'warn':'ok'})`（`Notice` 是工厂内已有组件，`lib/client.js:79-88`）。
   - 样式：在 `CSS` 字符串里加 `.sn-confirm{...}.sn-confirm-item{...}.sn-confirm-empty{...}.sn-confirm-hint{...}.sn-btn{...}` 等最小规则；容器/按钮色优先用 `var(--dsw-alias-*)`（HSL 三元组 token 需包 `hsl(...)`），找不到对应 token 时退回现有 `sn-*` 已有配色，不硬编码品牌色。
   - 第一版不做 AbortController（spec §6.4 的"或等价方式取消在途请求"在测试替身里无法验证，设为非目标）：`apiGet`/`apiPost` 返回的 promise 链按现有写法不取消；若实机发现卸载后 setState 警告，作为后续独立小任务处理。
-  - 不新增 `ctx.effect`（沿用 `dsh-selfnote-styles` 那一个），不调用 `ctx.layout.selectPanel`（第一版不造返回按钮）。
+  - 不新增 `ctx.effect`（沿用现有那一个），不调用 `ctx.layout.selectPanel`（第一版不造返回按钮）。
 
 - [ ] **Step 4: 跑测试确认通过**
 

@@ -27,7 +27,7 @@
 - 事件类型分开了：`user/message` / `assistant/message` / `tool/result` / `system/message`。
 - 消息自带 `source.kind`：`user` / `model` / `tool` / `system-prompt`。
 
-注入进来的内容（系统提示、mnemon 快照、工具回填）不会伪装成 `user/message`；即便落在 user 通道，`source.kind !== 'user'` 也能筛掉。这套判断 `memory_recall` 已经在用（`CACHE_VERSION=2` 那次修的），采集直接复用，不另写一套。
+注入进来的内容（系统提示、运行时快照、工具回填）不会伪装成 `user/message`；即便落在 user 通道，`source.kind !== 'user'` 也能筛掉。这套判断 `memory_recall` 已经在用（`CACHE_VERSION=2` 那次修的），采集直接复用，不另写一套。
 
 ### 3. 会不会重复处理同一条消息
 

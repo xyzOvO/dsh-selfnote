@@ -12,7 +12,7 @@
 
 ## Global Constraints
 
-- 版本保持 0.16.2（v0.16.3 已发布）；**不 push / 不 tag / 不发版**；commit 与文档不写任何来源痕迹。
+- 版本保持 0.16.2（v0.16.3 已发布）；**不 push / 不 tag / 不发版**；
 - 行尾：`lib/index.js`、`tests/client-state.mjs` 为纯 CRLF，字节不得变 LF（改它们必须 byte-level：`buf.toString('utf8').split('\r\n')` 按行替换再 `Buffer.from(lines.join('\r\n'),'utf8')` 写回，含中文不能用 latin1）；其余 `lib/*.js`、新建 `tests/*.mjs`、`package.json` 为纯 LF。
 - 不改 `BUDGET`、`profileMaxChars` 上限、命中数公式、`hitCount` 语义；不改环境段 `packEnv`/`packEnvFair` 本体；不改 skipReason 枚举；不新增 UI。
 - 存量事实（含 approved 的 tags）、merge/conflict 分支的目标事实：一概不回写。只改新 fact 生成处。
@@ -98,7 +98,7 @@
 - [ ] **Step 3: 全量验证**
   `npm test`（exit=0、失败标记 0）、`node tests/facts-fair.mjs`、`node tests/capture-tags.mjs`、`npm run test:accept`（12/12）。
 - [ ] **Step 4: 行尾与痕迹终检**
-  `lib/index.js` CRLF 数与基线一致、LF-only=0；`tests/client-state.mjs` 未变；新文件/改动文件纯 LF；`git diff --check`；来源痕迹扫描 0 命中；`git status` 确认未跟踪 docs 未进包。
+  `lib/index.js` CRLF 数与基线一致、LF-only=0；`tests/client-state.mjs` 未变；新文件/改动文件纯 LF；`git diff --check`；`git status` 确认未跟踪 docs 未进包。
 - [ ] **Step 5: 派独立复审（整分支）**
   只读复审三件事：形状同构真被测到、存量/approved 未被回写、缓存串两处一致；无 Critical/Important 方可交付。有问题按 TDD 修。
 - [ ] **Step 6: 交付本地试用，不 push/tag/发版**（版本仍 0.16.2；后续发版另立 0.16.4 并待 OW 点头）

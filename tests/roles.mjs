@@ -53,7 +53,7 @@ const humanFile = writeSession('session-human', [
 const subFile = writeSession('session-sub', [
   { type: 'session', seq: 0, data: { id: 'session-sub' } },
   { type: 'subagent/descriptor', seq: 1, data: { agent: 'reviewer', task: 'review' } },
-  userMsg(2, '[dsh-mnemon:delegated review]\n' + PHRASE + '：请复核这段结论。'),
+  userMsg(2, '[dsh-runtime:delegated review]\n' + PHRASE + '：请复核这段结论。'),
   userMsg(3, '这是另一个子代理提示，也含同样的字。'),
 ])
 

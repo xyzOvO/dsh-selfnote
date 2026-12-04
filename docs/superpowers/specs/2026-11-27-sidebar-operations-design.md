@@ -110,6 +110,6 @@ function locateByPreview(preview, facts) {
 ## 9. 交付边界
 
 - 版本 0.16.3 不动；本次改动是本地新增，发版升 0.16.4 待 OW 点头。
-- 不 push / 不 tag / 不发版；commit 与文档不写来源痕迹。
+- 不 push / 不 tag / 不发版。
 - 行尾：lib/client.js 纯 LF、tests/client.mjs 纯 LF；lib/index.js（CRLF=3922）与 tests/client-state.mjs（CRLF=776）本次不碰。
 - 交付后需 OW 重启实机验：侧栏折叠区可见、三个动作真生效。

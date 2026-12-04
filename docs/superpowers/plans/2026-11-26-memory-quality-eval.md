@@ -13,7 +13,7 @@
 ## Global Constraints
 
 - 版本保持 0.16.2，**不 push / 不 tag / 不发版**。
-- commit 与文档**不写任何来源痕迹**，只写通用做法。
+- 只写通用做法。
 - 不读、不写 OW 真实 `~/.dsh/memory` 或 `~/.dsh/selfnote`；全部在 `mkdtempSync` 沙盘里。
 - 题集是**人工合成数据**，不抄真实记忆原文、不自动从 `corrections.jsonl` 转换。
 - 行尾：新建文件与 `package.json` 一律纯 LF（CRLF=0）；不得改动 `lib/index.js`（CRLF=3863）与 `tests/client-state.mjs`（CRLF=776）。
@@ -137,7 +137,6 @@ Expected: `npm test` exit=0、失败标记 0；`test:accept` 12/12。
 - [ ] **Step 3: 行尾与痕迹终检**
 
 - 行尾：`tests/memory-quality.mjs` / `tests/fixtures/memory-quality-cases.mjs` / `package.json` 均 CRLF=0；`lib/index.js` CRLF=3863、`tests/client-state.mjs` CRLF=776 未变。
-- 来源痕迹：`git log BASE..HEAD` 的提交信息里禁用词 0 命中。
 
 - [ ] **Step 4: Commit**
 

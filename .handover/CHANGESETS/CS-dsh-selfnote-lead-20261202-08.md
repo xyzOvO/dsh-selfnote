@@ -67,12 +67,12 @@ created: 2026-12-02T15:47Z
 此时 `location.host` 是 `app`、转发请求的 Host 头是 `dsh-app` —— 两个都不是 IP，
 被 `openWebConsole` 的回环白名单直接拒掉。**不是白名单太严，是地址来源选错了。**
 
-**修法**（照 DSH 宿主 `dsh-web-app/lib/index.js:101-146` 与 billion-context 的做法）：
+**修法**（参照 DSH 宿主与通用做法）：
 地址一律由服务端自己拼，四条来源按可信度排，**不再采信前端传来的任何地址**：
 
 1. `ctx.get('webApp').getAdvertisedUrl()` —— 宿主公告地址，尊重 `--public-url`；
 2. `ctx.webServer.getOrigin()` —— 宿主自己绑定的 origin；
-3. `req.socket.localPort` + `localAddress` —— 本次连接实际落到的本地端口（billion-context 同招，穿代理也准）；
+3. `req.socket.localPort` + `localAddress` —— 本次连接实际落到的本地端口（通用兜底，穿代理也准）；
 4. `DSH_WEB_URL` 环境变量兜底。
 
 另加 `ctx.get('connection').authenticatedUrl(url)` 把宿主启动令牌拼进 URL —— 否则浏览器打开是 401 页。

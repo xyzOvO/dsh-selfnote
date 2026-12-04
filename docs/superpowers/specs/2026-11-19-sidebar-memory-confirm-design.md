@@ -55,9 +55,9 @@ dsh-selfnote 会往 AI 的长期记忆里攒「候选」（自动采集/模型�
   - `sidebar.panellist` 是 root list，`list id` 直接对应 main panel 的 key；侧栏自己画按钮、label、选中态，注册方只提供图标组件（`PropsRuntime<'sidebar.panellist'>` 给 `size`/`active`）。
   - 主区页注册到 root keyed `main`，`key` 为该页唯一 id；`ctx.layout.selectPanel(id)` 选中，`null` 回对话；页面替换对话区，不渲染 Chat/Trajectory tab。
   - 入口与目标必须**分别** `ctx.slots.inject` 注册、分别返回 disposer；disposer 丢了热重载会重复注册并失联（现有 client.js:2704-2705 注释就是这个坑）。
-  - 真实范例：`dsh-client-ui-plugin-manager/src/client/index.ts:129-173`——`inject('main')` 注册 `key:PANEL_ID` 的页面，`inject('sidebar.panellist')` 注册 `id:PANEL_ID` 的图标，两者同 id。
-  - 图标**不能** `require('@deepseek-ai/dsh-client-ui-primitives')` 或其他宿主 Client 包（practices.md:35）；手写 SVG（`templates/decoration/client.js` 是手写 `h('svg',...)` 的现成范式）。
-  - 样式走 `--dsw-alias-*` 主题 token（practices.md:34），具体 token 名以运行时 Theme 列表为准。
+  - 参考宿主面板注册范式：`inject('main')` 注册 `key:PANEL_ID` 的页面，`inject('sidebar.panellist')` 注册 `id:PANEL_ID` 的图标，两者同 id。
+  - 图标**不能** require 任何宿主 Client 包；手写 SVG（用 `h('svg',...)` 构造）。
+  - 样式走 `--dsw-alias-*` 主题 token，具体 token 名以运行时 Theme 列表为准。
   - 可见 UI 文本按规则应走 `ctx.locale`（ui-plugin.md 末段），本项目当前未接（见 §8 my call 3）。
 
 ## 4. 硬约束
@@ -123,7 +123,7 @@ dsh-selfnote 会往 AI 的长期记忆里攒「候选」（自动采集/模型�
 - `module.exports` 从 `inject:['slots']` 改为 `inject:['slots','layout']`（`ctx.layout.selectPanel` 需要 layout 注入，参照 plugin-manager 的 inject 列表）。连带 `tests/client.mjs:60` 的断言要改。
 - 现有 `settings.section` 注册**原样保留**，不迁移、不删。
 - 两个新注册都把 disposer 交还注入器；`ctx.effect` 只用于必要的资源；组件卸载时 `[AbortController]` 或等价方式取消在途 fetch，避免卸载后 setState。
-- CSS：复用现有 `.sn-*` 体系（同一份 `dsh-selfnote-styles`）；新增规则加 `.sn-confirm-*` 前缀；容器/按钮颜色优先用 `--dsw-alias-*`，找不到对应 token 时退回现有 `sn-*` 样式变量，禁止硬编码品牌色。
+- CSS：复用现有 `.sn-*` 体系；新增规则加 `.sn-confirm-*` 前缀；容器/按钮颜色优先用 `--dsw-alias-*`，找不到对应 token 时退回现有 `sn-*` 样式变量，禁止硬编码品牌色。
 
 ### 6.5 测试策略（TDD，先红后绿）
 
