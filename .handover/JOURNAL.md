@@ -330,3 +330,11 @@
 - 两条 prompt 规则补代码层校验：`lib/review.js` 新增 `isExternalTextBody()`（标题/引用/代码围栏/评审元话语）在 proposeCandidates 过滤外部文本形态正文；新增 `quoteHasBoundary()`，boundary 除三个外层标志外再解析引文限制词（除了/但是/否则/红线是/反例/除非/只…才）。
 - `tests/review.mjs` 16→18 项；TDD 先 RED（`4 !== 0`）后 GREEN；两次反向验证（isExternalTextBody 恒 false / quoteHasBoundary 恒 false）分别让第 17/18 项转红，恢复后全绿。11 项门禁全 exit 0，review 18/18，readme-verify 57/0，privacy 3/3，version 三处一致未 bump；两文件纯 LF，node --check 过。
 - 未真机跑定时复盘（明早 08:20 核回数/候选数才算闭环）；不提交/不推送/不发布/不 bump。CS-22 awaiting-review，审核栏与 execution 留空（仅人可写）。
+## 2026-12-04T11:46Z | lead | 537827a | T22 | 发版 0.16.21（OW「发版」）
+- 版本 0.16.20→0.16.21 三处一致（package.json / README 徽章 / readme-verify 固定串）；readme-verify PASS 57/0、version 三处 0.16.21。
+- 发布前门禁全绿：npm test 72 文件、accept 12/12、review 18/18、coldstart 7、delegated 4、client-state 27、client 12、ux、privacy 3/3、node --check lib/review.js、npm pack 42 文件 501.8KB（shasum d99d16473bd6c39f4e55531ecdea4f40a35168db）。
+- commit `6da4c0a`（feat 复盘校验加固 + 交接卡记账）+ `537827a`（chore 版本 bump）；tag `v0.16.21`；main 与 tag 走 443 ssh 推送，ls-remote 确认同为 537827a。
+- GitHub Release：https://github.com/xyzOvO/dsh-selfnote/releases/tag/v0.16.21 （publishedAt 2026-12-04T11:36:09Z）。gh 直接用 PATH 里的 2.106.1 + keyring 登录态，无需再读凭据管理器。
+- npm：旧登录态失效 → 网页登录拿临时 token 写临时 npmrc；首次 publish 触发 EOTP，探针抓原始 authUrl 后请 OW 授权，但该 authId 的 doneUrl 已 404（session 过期）→ 重新触发 publish 拿新 authId，OW 二次授权后取 16 位 OTP `****` 发布成功。**未碰 ~/.npmrc**，临时 npmrc/OTP/探针/日志用完即删。
+- 权威源确认：连续 7 次 404 后第 8 次 200，`0.16.21`=latest、gitHead `537827a`、shasum `d99d16473bd6c39f4e55531ecdea4f40a35168db`、unpackedSize 1107973、42 文件。
+- 四样齐：commit `537827a` / tag `v0.16.21` / GitHub Release / npm `0.16.21`=latest。CS-22 审核栏与 execution 留空（仅人可写）。

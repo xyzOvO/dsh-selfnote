@@ -1,6 +1,6 @@
 # REVIEW
 
-> 由 scripts/review.sh 生成，Agent 只读。生成时间：2026-12-04 19:29
+> 由 scripts/review.sh 生成，Agent 只读。生成时间：2026-12-04 19:50
 
 共 18 条变更集，其中 awaiting-review **7** 条。
 

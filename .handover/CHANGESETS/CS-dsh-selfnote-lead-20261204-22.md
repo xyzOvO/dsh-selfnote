@@ -45,6 +45,9 @@ node --check lib/review.js        # OK，纯 LF
 ## 文档影响
 - 无行为文档改动（补的是校验闸门，不改变用户可见接口）；README 未动。
 
+## 关联发布
+- REL-0.16.21（commit `537827a` / tag `v0.16.21` / GitHub Release / npm `0.16.21`=latest）
+
 ## 回滚
 - 未提交，直接 `git checkout -- lib/review.js tests/review.mjs` 即退回；若已提交则 `git revert <hash>`。
 
