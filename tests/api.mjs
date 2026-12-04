@@ -392,7 +392,7 @@ assert.equal(r.payload.opened, 'https://mem.example.com/api/selfnote/page')
 advertisedUrl = ''
 console.log('21d. 有 --public-url 时用它，没有才回落到绑定 origin')
 
-/* 21e. 宿主没给 origin 时，用本次连接落到的本地端口兜底（billion-context 同招，穿代理也准） */
+/* 21e. 宿主没给 origin 时，用本次连接落到的本地端口兜底（穿代理也准） */
 serverOrigin = ''
 r = await call('POST', '/api/selfnote/open-web')
 assert.equal(r.status, 200)
@@ -2023,6 +2023,43 @@ console.log('\n全部通过（data dir: ' + dir + '）')
   assert.ok(reverted.reverted >= 1, '要真回滚至少一条')
   assert.equal(readFact(fid)?.status, 'candidate', 'revert 后事实应回到 candidate —— 真回滚')
   console.log('78. A2 端到端：pending accept → 记账 → undo revert 真回到 candidate')
+}
+
+/* 79. open-web 的 authenticated 跟随真实签名结果：宿主没给令牌就不能谎报已认证 */
+{
+  const savedConn = ctx.connection
+  ctx.connection = undefined
+  r = await call('POST', '/api/selfnote/open-web')
+  assert.equal(r.status, 200, JSON.stringify(r.payload))
+  assert.equal(r.payload.ok, true)
+  assert.equal(r.payload.authenticated, false, '拿不到 connection 就不能报已认证')
+  ctx.connection = savedConn
+  console.log('79. open-web authenticated 跟随真实签名结果，不再恒 true')
+}
+
+/* 80. GET /pending 的 total 是待确认总数，不是本页条数（分页 limit=50 时两者不同） */
+{
+  const dream = await import('../lib/dream.js')
+  const rows = []
+  for (let i = 0; i < 52; i++) {
+    rows.push({
+      dream_id: 'page-probe-' + String(i).padStart(3, '0'),
+      created: '2026-12-04T00:00:00.000Z',
+      target: { kind: 'note', key: 'probe-key-' + i },
+      action: 'confirm',
+      reason: "分页探针",
+      evidence: { sessionId: '', index: 0, quote: '' },
+      status: 'pending',
+    })
+  }
+  dream.writeDreams(rows)
+  const pr = await call('GET', '/api/selfnote/pending')
+  assert.equal(pr.status, 200, JSON.stringify(pr.payload))
+  assert.equal(pr.payload.items.length, 50, '本页最多 50 条')
+  assert.ok(pr.payload.total >= 52, 'total 必须是待确认总数，不是本页 50')
+  assert.equal(pr.payload.total, pr.payload.pending, 'total 与 pending 应一致')
+  dream.writeDreams([])
+  console.log('80. GET /pending total 用待确认总数，不再被本页 50 条截断')
 }
 
 process.exit(0)
