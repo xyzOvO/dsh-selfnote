@@ -1,8 +1,8 @@
 # REVIEW
 
-> 由 scripts/review.sh 生成，Agent 只读。生成时间：2026-12-04 17:30
+> 由 scripts/review.sh 生成，Agent 只读。生成时间：2026-12-04 19:29
 
-共 17 条变更集，其中 awaiting-review **6** 条。
+共 18 条变更集，其中 awaiting-review **7** 条。
 
 **待审队列已满（超过 3 条），先清队列再接新任务。**
 
@@ -25,3 +25,4 @@
 | CS-dsh-selfnote-lead-20261203-15 | lead | L1 | awaiting-review | lib/dshgo.js, package.json, tests/dshgo.mjs, README.md, tests/readme-verify.mjs | // lib/dshgo.js —— 删除整块 | - |
 | CS-dsh-selfnote-lead-20261203-16 | lead | L1 | awaiting-review | lib/dshgo.js, package.json, tests/dshgo.mjs, README.md, tests/readme-verify.mjs | cd <dsh-selfnote 包目录> | - |
 | CS-dsh-selfnote-lead-20261204-20 | lead | L1 | awaiting-review | lib/client.js, lib/persona-tx.js, lib/index.js, tests/client-state.mjs, tests/startup-recovery.mjs, package.json, README.md, tests/readme-verify.mjs | cd <dsh-selfnote 包目录> | - |
+| CS-dsh-selfnote-lead-20261204-22 | lead | L1 | awaiting-review | lib/review.js, tests/review.mjs | cd <dsh-selfnote 包目录> | - |

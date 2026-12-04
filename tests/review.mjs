@@ -502,4 +502,61 @@ assert.deepEqual(citationErrorReport.rejected[0].provenance, { own: 0, quoted: 0
 
 console.log('15-16. propose 只认独立核回的本人原话，门槛与报告分布同步')
 
-console.log('16 项全部通过')
+
+/* 17. 候选正文是外部文本形态（markdown 标题 / 引用块 / 代码围栏 / 评审元话语）时打回 */
+const pastedTextPlan = review.proposeCandidates({
+  items: [
+    { id: 'md-heading', text: '### 建议改为这样写', risk: 'procedure', verified: true, evidence: [task2Evidence('t2-own-a', 0, ownAQuote)] },
+    { id: 'quote-block', text: '> 这是粘贴进来的评审意见', risk: 'procedure', verified: true, evidence: [task2Evidence('t2-own-a', 0, ownAQuote)] },
+    { id: 'code-fence', text: '照下面这段改：\n\u0060\u0060\u0060\nfoo()\n\u0060\u0060\u0060', risk: 'procedure', verified: true, evidence: [task2Evidence('t2-own-a', 0, ownAQuote)] },
+    { id: 'meta-talk', text: '这段不对，评审建议修订为结论先行', risk: 'procedure', verified: true, evidence: [task2Evidence('t2-own-a', 0, ownAQuote)] },
+  ],
+  now: new Date(AT),
+})
+assert.equal(pastedTextPlan.saved.length, 0, '正文是外部文本形态的候选一律打回')
+assert.equal(pastedTextPlan.rejected.length, 4)
+for (const row of pastedTextPlan.rejected) assert.match(String(row.reason), /正文|外部|粘贴|形态/)
+
+/* 18. boundary 不只看外层标志：引文含限制词（除了 / 但是 / 否则 / 只 / 红线是 / 之外的都不）也算有边界 */
+const limitQuote = '以后自述除了我明确点头，都不要自动批准'
+const plainOwnQuote = '这类事情要留个反例给我确认'
+writeSession('t22-limit', [userMessage(0, Date.parse(AT) + 15000, limitQuote)])
+writeSession('t22-plain', [userMessage(0, Date.parse(AT) + 16000, plainOwnQuote)])
+const parsedBoundaryPlan = review.proposeCandidates({
+  items: [{
+    id: 'parsed-boundary',
+    text: '自动批准必须留边界',
+    risk: 'behavior',
+    target: 'candidate-fact',
+    // 故意不传 boundary / counterexample / hasBoundary
+    evidence: [
+      task2Evidence('t22-limit', 0, limitQuote),
+      task2Evidence('t22-plain', 0, plainOwnQuote),
+    ],
+  }],
+  now: new Date(AT),
+})
+assert.equal(parsedBoundaryPlan.saved.length, 1, '引文含限制词时，没传 boundary 标志也应视为有边界')
+assert.equal(parsedBoundaryPlan.rejected.length, 0)
+assert.equal(parsedBoundaryPlan.saved[0].boundary, true, '解析出的边界要回写到候选')
+
+// 护栏：2 own / 2 会话但引文都无限制词、也没标志，仍要打回（防止过度放宽）
+const noBoundaryPlan = review.proposeCandidates({
+  items: [{
+    id: 'no-boundary',
+    text: '说话要简洁一点',
+    risk: 'behavior',
+    target: 'candidate-fact',
+    evidence: [
+      task2Evidence('t2-own-a', 0, ownAQuote),
+      task2Evidence('t2-own-b', 0, ownBQuote),
+    ],
+  }],
+  now: new Date(AT),
+})
+assert.equal(noBoundaryPlan.saved.length, 0, '引文无限制词且无标志，仍打回')
+assert.match(String(noBoundaryPlan.rejected[0].reason), /边界/)
+
+console.log('17-18. 正文形态过滤 + boundary 引文解析')
+
+console.log('18 项全部通过')

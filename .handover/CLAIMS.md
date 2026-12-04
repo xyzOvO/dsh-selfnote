@@ -209,3 +209,19 @@
 | lead | .handover/JOURNAL.md | 2026-12-04 08:38 | 5689551bf688 | 5689551bf688 | 已释放（T20 T20 条） |
 
 > 2026-12-04 09:05 释放说明：T20 只改上述文件，全量门禁 11 项 exit 0（见 CS-20）。DUAL-AE 下 lead 是唯一写入方，无并发冲突；不提交/不推送/不发布/不 bump。tests/client.mjs、tests/corrections.mjs、tests/api.mjs 当初占用但最终未改，一并释放。tests/client-state.mjs 与 tests/startup-recovery.mjs 为收工补记声明。R7 复核修正后 `lib/persona-tx.js`（4d4b896a9245）与 `tests/startup-recovery.mjs`（e337ebbcc375）hash 已更新为最终值。
+
+## T22 复盘校验加固（2026-12-04 19:25 占用）
+
+任务：proposeCandidates 加候选正文形态过滤 + boundary 引文限制词解析；OW 已同意（m06142）。
+
+| Agent | 文件 | 开始 | last_written_hash | current_hash | 状态 |
+|---|---|---|---|---|---|
+| lead | lib/review.js | 2026-12-04 19:25 | 0c8e1f409c50 | 8b6c7a7c6d80 | 已释放（T22 复盘校验加固，hash 为最终值） |
+| lead | tests/review.mjs | 2026-12-04 19:25 | b0223ba6a1b9 | ced7869f1e2f | 已释放（T22 复盘校验加固，hash 为最终值） |
+
+| lead | .handover/TASKS.md | 2026-12-04 19:28 | — | — | 已释放（T22 收工补记声明：T22 行） |
+| lead | .handover/STATE.md | 2026-12-04 19:28 | — | — | 已释放（T22 收工补记声明：当前工作 + last_updated） |
+| lead | .handover/JOURNAL.md | 2026-12-04 19:28 | — | — | 已释放（T22 收工补记声明：11:28Z 条） |
+| lead | .handover/CHANGESETS/CS-dsh-selfnote-lead-20261204-22.md | 2026-12-04 19:28 | — | — | 已释放（T22 收工补记声明：新建变更集） |
+
+> 2026-12-04 19:28 释放说明：T22 只改上述两处代码/测试与四处交接卡，11 项门禁全 exit 0（见 CS-22）。不提交/不推送/不发布/不 bump。CS-22 审核栏与 execution 留空（仅人可写）。

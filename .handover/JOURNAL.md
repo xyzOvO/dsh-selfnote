@@ -326,3 +326,7 @@
   - 权威源确认（带 cache-buster）：publish 返回 processing 后连续 404 约 2 分钟，第 7 次版本端点 200、`dist-tags.latest=0.16.20`、gitHead `ffc52cff3fc3999240997dea5d037b6963fe10eb`、shasum `c6ac428f91c714407b24673673ca89108c3933c9`、42 文件 1.1MB。
   - 四样齐：commit `ffc52cf` / tag `v0.16.20` / GitHub Release / npm `0.16.20`=latest。
   - 历史 message 的两处旧措辞按 OW 决定保持现状（rewrite 会牵动已发 tag/Release/npm gitHead，不可逆）。
+## 2026-12-04T11:28Z | lead | ec43749 | T22 | 复盘校验加固（OW「同意。优化」）
+- 两条 prompt 规则补代码层校验：`lib/review.js` 新增 `isExternalTextBody()`（标题/引用/代码围栏/评审元话语）在 proposeCandidates 过滤外部文本形态正文；新增 `quoteHasBoundary()`，boundary 除三个外层标志外再解析引文限制词（除了/但是/否则/红线是/反例/除非/只…才）。
+- `tests/review.mjs` 16→18 项；TDD 先 RED（`4 !== 0`）后 GREEN；两次反向验证（isExternalTextBody 恒 false / quoteHasBoundary 恒 false）分别让第 17/18 项转红，恢复后全绿。11 项门禁全 exit 0，review 18/18，readme-verify 57/0，privacy 3/3，version 三处一致未 bump；两文件纯 LF，node --check 过。
+- 未真机跑定时复盘（明早 08:20 核回数/候选数才算闭环）；不提交/不推送/不发布/不 bump。CS-22 awaiting-review，审核栏与 execution 留空（仅人可写）。
