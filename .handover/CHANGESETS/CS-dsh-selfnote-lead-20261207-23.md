@@ -55,7 +55,7 @@ created: 2026-12-07T19:47Z
 - 方式：`git revert <hash>`；规则库数据文件 rules.jsonl / rules-log.jsonl 在运行时目录，不随代码回滚。
 
 ## 关联发布
-- 无（本轮只实现与测试，未 bump / 未 commit / 未 push / 未发版）。
+- REL-0.16.22（2026-12-07 OW「提交、推送、发版」授权；T23/T24/T25 三批合并发布；commit `5d0d44e` / tag `v0.16.22` / GitHub Release https://github.com/xyzOvO/dsh-selfnote/releases/tag/v0.16.22 （publishedAt 2026-12-07T13:15:53Z）/ npm `0.16.22`=latest，shasum `be116bbc318e6e49cfc53aa3cfca8b20718258fb`，gitHead `5d0d44e`）
 
 ## 未知 / 风险
 - [ ] 规则段只按任务文本 bigram 匹配，无 embedding；同义改写可能漏命中——下一批可调 triggerTokens 词表。

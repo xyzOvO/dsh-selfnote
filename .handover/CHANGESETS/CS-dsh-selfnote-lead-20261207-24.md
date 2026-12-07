@@ -45,7 +45,7 @@ created: 2026-12-07T20:28Z
 - 方式：`git revert <hash>`；运行时产物 rules.jsonl / snapshot/ 在插件数据目录，不随代码回滚。定时任务需单独 `schedule_edit` 删除。
 
 ## 关联发布
-- 无（本轮只实现与测试，未 bump / 未 commit / 未 push / 未发版）。
+- REL-0.16.22（2026-12-07 OW「提交、推送、发版」授权；T23/T24/T25 三批合并发布；commit `5d0d44e` / tag `v0.16.22` / GitHub Release https://github.com/xyzOvO/dsh-selfnote/releases/tag/v0.16.22 （publishedAt 2026-12-07T13:15:53Z）/ npm `0.16.22`=latest，shasum `be116bbc318e6e49cfc53aa3cfca8b20718258fb`，gitHead `5d0d44e`）
 
 ## 未知 / 风险
 - [ ] 规则卡与快照目录是纯功能新增，真机（桌面端点开设置页看规则卡、改快照目录）尚未人工点验；测试用 DOM 替身覆盖，非真浏览器。

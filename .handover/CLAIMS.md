@@ -285,3 +285,5 @@
 | lead | tests/rules-http.mjs | 2026-12-07 20:58 | 71bff25711d5 | 71bff25711d5 | 已释放（收工补记声明） |
 | lead | tests/twomode.mjs | 2026-12-07 20:58 | 7eea0f31467a | 7eea0f31467a | 已释放（收工补记声明） |
 | lead | README.md | 2026-12-07 20:58 | 131dd555715b | 131dd555715b | 已释放（收工补记声明） |
+
+> 2026-12-07 21:26 发版回填：T23/T24/T25 三批合发 0.16.22（commit 5d0d44e / tag v0.16.22 / GitHub Release / npm latest）。回填文件：CS-23/24/25 关联发布段、STATE、JOURNAL、TASKS、HISTORY。回填不涉源码改动，源码 hash 以 T23/T24/T25 释放段为准；CS 审核栏留空（仅人可写 verified/execution）。

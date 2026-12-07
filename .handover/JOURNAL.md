@@ -368,3 +368,13 @@
 - npm：旧登录态失效 → 网页登录拿临时 token 写临时 npmrc；首次 publish 触发 EOTP，探针抓原始 authUrl 后请 OW 授权，但该 authId 的 doneUrl 已 404（session 过期）→ 重新触发 publish 拿新 authId，OW 二次授权后取 16 位 OTP `****` 发布成功。**未碰 ~/.npmrc**，临时 npmrc/OTP/探针/日志用完即删。
 - 权威源确认：连续 7 次 404 后第 8 次 200，`0.16.21`=latest、gitHead `537827a`、shasum `d99d16473bd6c39f4e55531ecdea4f40a35168db`、unpackedSize 1107973、42 文件。
 - 四样齐：commit `537827a` / tag `v0.16.21` / GitHub Release / npm `0.16.21`=latest。CS-22 审核栏与 execution 留空（仅人可写）。
+## 2026-12-07T21:26Z | lead | 5d0d44e | T23/T24/T25 | 发版 0.16.22（OW「提交、推送、发版」+「注意隐私」）
+- 三批合并发布：T23 规则层 + T24 前端规则面板/每日快照自动化 + T25 自动挡默认/规则编译直接生效。版本 0.16.21→0.16.22 三处一致（package.json / README 徽章 / readme-verify 固定串，无 VERSION 文件、无 CHANGELOG）。
+- 发布前门禁全绿：npm test 79 文件、readme-verify 58-0、version 0.16.22、privacy 3/3 212 文件、twomode 10、rules 12、rules-http 18、node --check 全过；npm pack 46 文件 515.4KB（shasum be116bbc318e6e49cfc53aa3cfca8b20718258fb，integrity sha512-qXEU3xsp0Opf...），清单零敏感文件。
+- 精确 add 29 文件（禁 -A）；提交身份用 git -c xyzOvO <xyzOvO@users.noreply.github.com> 未写全局（首次误用 Selfnote Bot 身份，--amend --reset-author 统一）。release commit `5d0d44e`；annotated tag object `0f92822`，`v0.16.22^{commit}`=5d0d44e=HEAD。
+- 推送：remote 是 https，直推报 could not read Username→改显式 `ssh://git@ssh.github.com:443/xyzOvO/dsh-selfnote.git` + `GIT_SSH_COMMAND="ssh -p 443 -o IdentitiesOnly=no"`；main 868d3a8..5d0d44e 与 tag 均推送，ls-remote 确认。
+- GitHub Release：https://github.com/xyzOvO/dsh-selfnote/releases/tag/v0.16.22 （publishedAt 2026-12-07T13:15:53Z，gh keyring 登录态）。
+- npm：whoami E401（长期 token 失效）→网页登录 POST /-/v1/login（头 npm-auth-type:web + npm-command:login）拿临时 token 写 _tmp/npmrc-01622；publish 两次 EOTP（显示层打码成 ***）→NODE_OPTIONS=--require 挂 eotp-probe.cjs（patch http/https.request + fetch）抓原始 authUrl/authId→请 OW 浏览器授权，轮询 doneUrl 取 16 位 OTP `****`→`npm publish --otp=<16位> --userconfig <临时npmrc>` 成功。**未碰 ~/.npmrc**，临时 npmrc/OTP/探针/轮询脚本用完即删。
+- 权威源确认：publish 返回「being processed」后轮询版本端点，latest=0.16.22 / gitHead `5d0d44e` / shasum `be116bbc318e6e49cfc53aa3cfca8b20718258fb` / integrity `sha512-qXEU3xsp0Opf9iD5DtvDlu/mWupUmsoggF6VgttMyDLgE8ivH0ZQ9ZAjv3w1uj7Joa/RGZYT4S8nRXEL6YARpA==` / unpackedSize 1155318。
+- 四样齐：commit `5d0d44e` / tag `v0.16.22` / GitHub Release / npm `0.16.22`=latest。CS-23/24/25 审核栏与 execution 留空（仅人可写）。隐私红线全守：release notes 中性、pack 零敏感、privacy 零命中、git -c 身份。
+
