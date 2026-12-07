@@ -25,10 +25,10 @@ const t = (name, cond, extra = '') => {
 }
 
 console.log('\n[工具清单]')
-const toolSection = readme.split('## 十个工具')[1]?.split('## ')[0] ?? ''
+const toolSection = readme.split('## 十一个工具')[1]?.split('## ')[0] ?? ''
 const toolNames = [...toolSection.matchAll(/^\| `([a-z_]+)` \|/gm)].map((m) => m[1])
-t('README 标题写「十个工具」', readme.includes('## 十个工具'))
-t('表格里恰好 10 个工具名', toolNames.length === 10, '实测 ' + toolNames.length)
+t('README 标题写「十一个工具」', readme.includes('## 十一个工具'))
+t('表格里恰好 11 个工具名', toolNames.length === 11, '实测 ' + toolNames.length)
 for (const n of toolNames) {
   t(`  ${n} 在 lib/index.js 里注册`, idx.includes(`name: '${n}'`))
 }
@@ -77,13 +77,13 @@ t('README 体检表恰好 6 组且组名齐全', groupNames.every((k) => readme.
 
 console.log('\n[测试与包]')
 const chain = pkg.scripts.test.split('&&').length
-t('package.json test 链 72 条', chain === 72, '实测 ' + chain)
+t('package.json test 链 79 条', chain === 79, '实测 ' + chain)
 const files = readdirSync(join(ROOT, 'tests')).filter((f) => f.endsWith('.mjs')).length
-t('tests/ 下 82 个 .mjs', files === 82, '实测 ' + files)
-t('README 写「全套 72 个文件」', readme.includes('全套 72 个文件'))
-t('README 写「共 82 个」', readme.includes('共 82 个'))
+t('tests/ 下 89 个 .mjs', files === 89, '实测 ' + files)
+t('README 写「全套 75 个文件」', readme.includes('全套 79 个文件'))
+t('README 写「共 85 个」', readme.includes('共 89 个'))
 t('README 用 npm run 而不是 node --run', !readme.includes('node --run'))
-t('README 徽章 version 与 package.json 一致', readme.includes(pkg.version) && pkg.version === '0.16.21')
+t('README 徽章 version 与 package.json 一致', readme.includes(pkg.version) && pkg.version === '0.16.22')
 t('engines 与命令不冲突（≥20.13）', pkg.engines.node === '>=20.13.0')
 
 console.log('\n[已删掉的过时表述]')

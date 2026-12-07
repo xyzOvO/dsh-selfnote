@@ -232,5 +232,14 @@ check('shouldRun 按会话数决定跑不跑，且默认阈值有配置来源', 
   assert.equal(shouldRun({ lastSessions: 11, sessions: 12, threshold: 10 }), false)
 })
 
+console.log('9. 默认档是自动档（T25）')
+
+{
+  const { currentConfig } = await import('../lib/index.js')
+  check('没有磁盘配置时默认 memoryMode=auto', () => {
+    assert.equal(currentConfig({}).memoryMode, 'auto', '新装用户默认就该是自动档')
+  })
+}
+
 console.log(`\n两档模式 ${pass} 项通过`)
 process.exit(process.exitCode ?? 0)

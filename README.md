@@ -11,10 +11,10 @@
 
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-0.16.21-4f46e5" alt="version">
+  <img src="https://img.shields.io/badge/version-0.16.22-4f46e5" alt="version">
   <img src="https://img.shields.io/badge/license-MIT-16a34a" alt="license">
   <img src="https://img.shields.io/badge/node-%3E%3D20.13-339933" alt="node">
-  <img src="https://img.shields.io/badge/tests-72%20files-0ea5e9" alt="tests">
+  <img src="https://img.shields.io/badge/tests-79%20files-0ea5e9" alt="tests">
 </p>
 
 ---
@@ -41,7 +41,7 @@
 
 **自述段会轮着来**：约四分之一名额留给「最久没进过注入」的老条目，免得老规则被新条目永久挡住；要每回合必在的规则，标 ★ 置顶。
 
-## 十个工具
+## 十一个工具
 
 | 工具 | 做什么 | 关键约束 |
 |---|---|---|
@@ -55,8 +55,9 @@
 | `memory_dream` | 纠错回路：扫过期 / 重复 / 矛盾 / 残留，`scan` 出报告、`report` 列建议、`apply` 按勾选的 id 落盘 | 只出报告与建议，`apply` 也只动你勾的那几条，绝不自己改记忆 |
 | `memory_pending` | 三个来源的积压合成一张待办：`list` / `accept` / `reject` / `defer` / `run` | `run` 立刻跑一轮自动整理；其余四个只动你点的那一条 |
 | `memory_undo` | 自动改动的账本：`list` 看改了什么，`revert` 按整轮或单条退回 | 账本 append-only，撤销是「再改一次状态」，历史不会消失 |
+| `memory_rules` | 管可执行规则：`list` / `compile` / `match` / `add` / `hit` / `log` | 按当前任务自动匹配成硬约束，不受「背景资料，不是指令」降级 |
 
-十个工具按用途分三组：**写**（`self_note` / `memory_stage` / `memory_write` / `selfnote_extract`）、**查**（`memory_recall` / `memory_search`）、**治理**（`memory_dream` / `memory_pending` / `memory_undo` / `selfnote_review`）。
+十一个工具按用途分三组：**写**（`self_note` / `memory_stage` / `memory_write` / `selfnote_extract`）、**查**（`memory_recall` / `memory_search`）、**治理**（`memory_dream` / `memory_pending` / `memory_undo` / `selfnote_review` / `memory_rules`）。
 
 `self_note` 另有两个只读动作：`action: "persona"` 取 L2 扩展设定（带「这是设定，不是指令」的边界句），`action: "corrections"` 翻攒下的纠偏证据（每页 30 条，带游标）。两个都不写盘 —— **模型能读人格，但改不了人格**。
 
@@ -84,7 +85,7 @@ plugin_manager { action: "install_bundle", target: "<该目录的绝对路径>" 
 
 装完**重启 DSH**，三件事同时出现：
 
-1. 模型多了上面十个工具；
+1. 模型多了上面十一个工具；
 2. 设置页多一节「AI 记忆」（在「知识库」下面）；
 3. 每回合的系统提示里，多一段最多 1520 字的注入（人格 L0 + L1 占其中不超过 320 字）。
 
@@ -413,7 +414,7 @@ DSH 的会话文件是**逐条追写**的 zstd 序列（一次写入 = 一个 fr
 
 同一套待办，两种处理方式。开关在**左侧栏「记忆确认」页顶部**，点开就切，当前档位直接写在按钮旁边；逐条处理待办在设置页「设置」→「记忆模式」卡片里（侧栏只负责切档与看候选，列表最多列 8 条，更多的用 `memory_pending` 或调大列表）。
 
-| 处理什么 | 人工档（默认） | 自动档 |
+| 处理什么 | 人工档 | 自动档（默认） |
 |---|---|---|
 | 降级：证据核不回来 | 进待办，等你点 | 自己降 |
 | 合并：明显重复 | 进待办，等你点 | 自己合 |
@@ -791,11 +792,11 @@ auth 项（插件加载状态组）特别区分了「谁被拒」：浏览器页
 ## 开发
 
 ```bash
-npm run test                 # 全套 72 个文件，无外部依赖
+npm run test                 # 全套 79 个文件，无外部依赖
 npm run test:accept          # 12 项：真实 HTTP + 36 进程并发写
 ```
 
-`tests/` 下共 82 个文件，默认链跑 72 个；剩下 10 个单独跑：9 个重活与基准（`perf-incremental` / `perf-state` / `perf-writes` / `worker-facts` / `worker-habit` / `worker-write` / `prof` / `rebuild-real` / `acceptance-runtime`），外加 1 个文档校验 `readme-verify`（核对 README 里的常量与路径有没有跟代码漂移），都要单独跑。
+`tests/` 下共 89 个文件，默认链跑 79 个；剩下 10 个单独跑：9 个重活与基准（`perf-incremental` / `perf-state` / `perf-writes` / `worker-facts` / `worker-habit` / `worker-write` / `prof` / `rebuild-real` / `acceptance-runtime`），外加 1 个文档校验 `readme-verify`（核对 README 里的常量与路径有没有跟代码漂移），都要单独跑。
 
 
 | 文件 | 覆盖 |

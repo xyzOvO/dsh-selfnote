@@ -1,5 +1,35 @@
 # JOURNAL
 
+## 2026-12-07T20:58Z | lead | 868d3a8 | T25 | 自动挡默认 + 规则编译直接生效（未发版）
+- 目的：让长期记忆规则层「默认即生效」。OW m07211 三答复「1 用户自动挡默认一起开启，直接生效。2 我同意，你审查后更新。3 等待修复完了测试了再说」。
+- 改动1 默认档：lib/index.js 的 DEFAULT_CONFIG.memoryMode `approve`→`auto`（注释同步），stateOf 与 memory_pending 回包两处 `?? 'approve'`→`?? 'auto'`；README 两档表默认标注改「自动档（默认）」。已装用户磁盘 config.json 若已有值，合并顺序 DEFAULT<inline<磁盘，不受影响。
+- 改动2 规则直接生效：lib/rules.js 的 compileFromMemory 产出 status `candidate`→`approved`，当轮即参与 matchRules 命中；新增 backupRulesBeforeCompile()（compile 写回前复制 rules.jsonl 为 .bak-<stamp>-before-compile）；lib/rules-http.js 与 tools/daily-sync.mjs 两个 compile 写回点在 added>0 时先备份再写；lib/client.js 三处文案、index.js RULES_DESCRIPTION 同步。手工 add 仍 candidate、跨两会话命中两次转正，逻辑不变。
+- 测试：tests/twomode.mjs 第 9 项断言默认 auto；tests/rules.mjs 第 3 项 candidate→approved + 新增 4b「compile 产出当轮可 match」；tests/rules-http.mjs 备份桩断言写库前备份 1 次、added=0 不备份。
+- 两次反向验证：compile status 改回 candidate → tests/rules.mjs 转红；默认档改回 approve → tests/twomode.mjs 第 9 项转红；均还原后全绿。隔离端到端：编译产出 approved、当轮 match score=1.000、二次幂等新增 0、备份生成、真实数据目录未污染。
+- 全量门禁 2026-12-07T20:58Z：npm test exit 0、privacy 3/3（211 文件零命中）、readme PASS 58/FAIL 0、version 三处 0.16.21、twomode 10 项、rules 12+4b、rules-http 18 项全绿；8 文件 node --check 过；lib/index.js CRLF 5151/bare LF 0。
+- 未 bump / 未 commit / 未 push / 未发版（OW 明确「等待修复完了测试了再说」）；版本仍 0.16.21（HEAD 868d3a8）。记账 CS-25（awaiting-review，审核栏留空，verified 仅人可写）。
+
+## 2026-12-07T20:28Z | lead | 868d3a8 | T24 | 前端规则面板 + 每日快照自动化（未发版）
+- 目的：更新前端 UI（设置页加规则卡 + 快照目录配置）并补自动化（每日编译规则 + 只读快照 CLI + 定时任务）。OW m06842「现在更新一下前端ui，并更新自动化」+ 澄清「公开项目考虑通用性，自定义路径即可，默认插件目录；同意规则面板」「提醒建议全自动开自动化」。
+- 两子代理交付并 lead 独立复验：snap-build → lib/snapshot.js（snapshotOutDir/generateSnapshot，manifest 幂等只删自己生成的旧页，用户手放文件不碰）+ tools/daily-sync.mjs（CLI --snapshot-dir，先 compile 规则再生成快照，stdout 单行 JSON）+ tests/snapshot.mjs 7/7 + tests/daily-sync.mjs 5/5；rules-http → lib/rules-http.js（rulesAction 六动作收口、依赖可注入）+ tests/rules-http.mjs 18/18。全 LF，零私人路径字面量。
+- lead 集成 lib/index.js（CRLF 5151/bare LF 0）：import 三新模块；DEFAULT_CONFIG/applyConfigPatch/stateOf 加 snapshotDir 与 rules 状态字段；memory_rules 工具 execute 38 行→1 行调 rulesAction；新增 GET/POST /rules 与 POST /snapshot 路由。lib/client.js（LF）：设置页「更多」折叠加规则卡（规则统计+编译按钮+前 8 条表+快照目录输入框 id=sn-snapshot-dir），零新增 useState/页签。tests/api.mjs 加 81-88 条。
+- 隐私事故（已处置）：冒烟跑 daily-sync 漏设 DSH_SELFNOTE_DIR，把 5 条编译候选写进真实 ~/.dsh/selfnote/rules.jsonl（此前不存在）；已备份 rules.jsonl.bak-2026-12-07T12-24-31-214Z-accidental-probe 后删除恢复原状。教训：跑 daily-sync 冒烟必须先 export DSH_SELFNOTE_DIR 到临时目录。
+- 计数同步：package test 链 76→79、README 徽章/全套/共 89、readme-verify 四处；踩坑——锚点「全套 75 个文件'」实际是「readme.includes('全套 76 个文件')」，整批 assert 未写任何文件，改精确锚点重跑成功。
+- 全量门禁 2026-12-07T20:27Z：npm test 79 文件 exit 0、readme PASS 58/FAIL 0、version 0.16.21、privacy 3/3（211 文件零命中）、client-state 27、api 88 全绿；node --check 全过。
+- 自动化：建 schedule-7df4aa61-f56a-4b99-96d8-945ce264377b「每日编译记忆规则并同步快照」DTSTART 2026-12-08 08:00 Asia/Shanghai FREQ=DAILY target=new_once，跑 node tools/daily-sync.mjs。已提醒 OW 建议开全自动。
+- 未 bump / 未 commit / 未 push / 未发版（OW 本轮未授权）。CS-24 审核栏/status 保持 awaiting-review（verified/execution 仅人可写）。
+
+## 2026-12-07T19:47Z | lead | 868d3a8 | T23 | 规则层实现与迁移试金石（未发版）
+- 目的：补六维审计里唯一「未实现」的迁移能力。把磨合做法编译成 trigger→action 硬约束，按当前任务自动匹配进注入，且不受「背景资料，不是指令」降级。OW m06535 授权 + m06544 子代理协作。
+- 三子代理交付：lib/rules.js（8 导出，id=r-<sha12>，recordHit 'wx' 锁 + 跨两会话自动转正）、lib/rule-match.js（buildRuleConstraint/scoreRule，只收 approved，top5/240字）、tools/export_rules.mjs + import_rules.mjs（manifest 幂等、导入绝不碰运行态 json）+ 三测试（12+12+5）。
+- lead 集成 lib/index.js（CRLF 5140/bare LF 0）：import 新函数；injectionKey 加 rules.jsonl stamp；session/event 里 isUserAuthored && !isDelegated 时缓存本人原话作当前任务；composeInjection 匹配规则段 + 每会话去重记账；assembleInjection 插在人格段后、边界句前；新增 memory_rules 工具（list/compile/match/add/hit/log）。新 tests/rules-integration.mjs 4 项端到端。
+- 隐私事故已修：子代理初版把本机路径字面量写进测试/工具触发 privacy.mjs，改为环境变量 + 中性回落，复验 203 文件零命中。
+- 踩坑：①工具数同步脚本用硬编码字节串，最后一个锚点匹配失败导致 README/readme-verify 整份回滚（api.mjs 已单独写成功），改 utf8 字符串 + 精确锚点重跑；②README 工具表有 4 处「十个工具」要同步（标题/表格下说明/编号列表），用 grep 逐处确认。
+- 全量门禁 14 项全 exit 0：npm test 76 文件、api、accept 12、coldstart 7、delegated 4、client-state 27、client 12、ux、version 0.16.21、startup-recovery 8、dshgo 22、extract-material 11、readme PASS 58/FAIL 0、privacy 3/3；node --check 全过，lib/index.js CRLF 5140/bare LF 0。
+- 试金石（迁移定性验证）：litmus-rules 独立新会话、零偏好复述，只给硬约束段 + 全新发版任务，对「清旧构建产物/本机路径改占位/发布说明带公司名/执行发布」四步全部自主标「先问 OW」；对比无规则注入时「缺信息按合理假设填并动手」——规则层迁移生效（单次定性，未做统计）。
+- 未 bump / 未 commit / 未 push / 未发版（OW 本轮只授权实现与测试）。CS-23 审核栏/status 保持 awaiting-review（verified/execution 仅人可写）。
+
+
 ## 2026-12-03T13:04Z — T18 发版 0.16.18（四样齐）
 - OW：「提交推送发版」→ commit `e437030`、tag `v0.16.18`、`main` + tag 已推（ssh 443 绕 schannel）；2FA 走 doneUrl 取 16 位 OTP + `npm publish --otp=`，权威源 HTTP 200、`latest: 0.16.18`；GitHub Release 已建（publishedAt 2026-12-03T05:04:18Z）。
 - 2FA 教训：doneUrl 的 token 是**一次性**的，查一次即消费；第一个 authId `e54704dd` 被我提前轮询查废、第二个 `e95b279b` 被 Python subprocess 里 npm 路径 WinError 2 卡住、第三个 `01d64d7c` 的 token 又被脚本取到后没发出去（其实那次 token 拿到了但 publish 没执行成功）。第四个 `e95b...` 之后重开的 `01d64d7c` 最终由 bash 脚本一次查一次发成功。正解：查一次 doneUrl 立刻 publish，不要预查、不要在 Python subprocess 里调 npm。

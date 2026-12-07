@@ -29,6 +29,11 @@
 | T21 | 记忆质量三项（采集正文完整性闸门 / 修订准入 / 字段级出处）+ 三处修复（open-web authenticated / pending total / web-page 双击锁）；版本 0.16.20，已发版 | 已发版（CS 审核栏待 OW 点头） | lead | L1 | — | `npm test && node tests/readme-verify.mjs && node tests/privacy.mjs && npm pack --dry-run` | 真机点验未做 |
 | T22 | 复盘校验加固：proposeCandidates 过滤外部文本形态正文（标题/引用/围栏/评审元话语）+ boundary 解析引文限制词；TDD 红绿 + 两次反向验证，review 16→18 项 | awaiting-review | lead | L1 | CS-dsh-selfnote-lead-20261204-22 | `node tests/review.mjs && npm test && npm run test:accept && node tests/readme-verify.mjs && node tests/privacy.mjs` | 未真机跑定时复盘；内容已随 0.16.21 发版（commit 537827a），CS-22 审核栏留空待 OW |
 
+| T23 | 长期记忆规则层：compile→approved 硬约束按当前任务匹配进注入（不受背景资料降级）+ memory_rules 工具 + 导出导入；补迁移能力试金石通过 | awaiting-review | lead | L1 | CS-dsh-selfnote-lead-20261207-23 | `node tests/rules.mjs && node tests/rule-match.mjs && node tests/rules-io.mjs && node tests/rules-integration.mjs && npm test && node tests/readme-verify.mjs && node tests/privacy.mjs` | 未 bump/未发版；试金石单次定性验证 |
+| T24 | 前端规则面板（设置页规则卡+快照目录配置）+ 每日快照自动化（snapshot.js/daily-sync CLI/定时任务） | awaiting-review | lead | L1 | CS-dsh-selfnote-lead-20261207-24 | `node tests/snapshot.mjs && node tests/daily-sync.mjs && node tests/rules-http.mjs && npm test && node tests/readme-verify.mjs && node tests/privacy.mjs && node tests/client-state.mjs` | 未 bump/未发版；真机点验未做；冒烟误写真实 rules.jsonl 已清理 |
+
+| T25 | 自动挡默认（memoryMode approve→auto）+ 规则编译产出 candidate→approved 当轮生效，compile 写回前留 .bak 备份；版本仍 0.16.21 未发版 | awaiting-review | lead | L1 | CS-dsh-selfnote-lead-20261207-25 | `node tests/twomode.mjs && node tests/rules.mjs && node tests/rules-http.mjs && npm test && node tests/readme-verify.mjs && node tests/version.mjs && node tests/privacy.mjs` | 未 bump/未发版；真机点验未做；规则写库不进 undo 账本，靠 .bak 兜底 |
+
 ## 废弃记录
 
 - **T2 `handover_read` 只读工具 + 只读校验**（2026-12-02，lead，OW 决定）：**废弃**，不实现。理由：交接卡这套东西宿主本身自带，再做一个只读工具属于重复开发。原先想解决的三件事里，「新会话怎么找到交接卡」已由 `AGENTS.md` 的必读顺序 + `tests/handover-coldstart.mjs` 覆盖，「读进来太长」由交接卡自身的字数纪律（STATE 只写当前、历史进 JOURNAL）覆盖。若要补「只读约束」，走 `PROTOCOL.md` 的约定 + 测试断言，不新增工具。

@@ -76,7 +76,7 @@ apply(ctx, {})
 
 assert.ok(handler, '没有注册 /api/selfnote 路由')
 const toolNames = toolHold.map((tool) => tool.name)
-assert.deepEqual(toolNames, ['self_note', 'memory_recall', 'memory_stage', 'memory_search', 'memory_write', 'selfnote_review', 'selfnote_extract', 'memory_dream', 'memory_pending', 'memory_undo'])
+assert.deepEqual(toolNames, ['self_note', 'memory_recall', 'memory_stage', 'memory_search', 'memory_write', 'selfnote_review', 'selfnote_extract', 'memory_dream', 'memory_pending', 'memory_undo', 'memory_rules'])
 // 批 Task5：写入轻引导——self_note / memory_stage 的说明要提醒「写成可复用规则，别记流水账」
 assert.match(toolHold[0].description, /可复用规则|流水账|未来.*用/, 'self_note 说明要有写入轻引导')
 const stageToolDef = toolHold.find((tool) => tool.name === 'memory_stage')
@@ -2060,6 +2060,66 @@ console.log('\n全部通过（data dir: ' + dir + '）')
   assert.equal(pr.payload.total, pr.payload.pending, 'total 与 pending 应一致')
   dream.writeDreams([])
   console.log('80. GET /pending total 用待确认总数，不再被本页 50 条截断')
+}
+
+/* 81-86. /rules HTTP 路由：GET 列表 + POST 六动作共用 rulesAction；鉴权与 /config 同一道闸 */
+{
+  const R = '/api/selfnote/rules'
+  let rr = await call('GET', R)
+  assert.equal(rr.status, 200, JSON.stringify(rr.payload))
+  assert.equal(rr.payload.ok, true)
+  assert.ok(Array.isArray(rr.payload.rules))
+  assert.equal(rr.payload.total, rr.payload.rules.length)
+  console.log('81. GET /rules 列表形状与 total 一致')
+
+  rr = await call('POST', R, { action: 'list' })
+  assert.equal(rr.status, 200, JSON.stringify(rr.payload))
+  assert.equal(rr.payload.ok, true)
+  console.log('82. POST /rules list 与 GET 等价')
+
+  rr = await call('POST', R, { action: 'add', trigger: '测试触发', action_text: '测试动作', boundary: '测试边界' })
+  assert.equal(rr.status, 200, JSON.stringify(rr.payload))
+  assert.equal(rr.payload.ok, true)
+  assert.equal(rr.payload.rule.trigger, '测试触发')
+  console.log('83. POST /rules add 写入规则')
+
+  rr = await call('POST', R, { action: 'match', query: '' })
+  assert.equal(rr.status, 400, JSON.stringify(rr.payload))
+  assert.equal(rr.payload.ok, false)
+  assert.equal(rr.payload.error, 'match 需要 query')
+  console.log('84. POST /rules match 空 query 回 400 与真实原因')
+
+  rr = await call('POST', R, { action: 'nope' })
+  assert.equal(rr.status, 400, JSON.stringify(rr.payload))
+  assert.match(rr.payload.error, /未知 action/)
+  console.log('85. POST /rules 未知 action 回 400')
+
+  rr = await call('GET', R, undefined, authHeaders({ 'x-selfnote': 'wrong-token-wrong-token-wrong' }))
+  assert.equal(rr.status, 403, JSON.stringify(rr.payload))
+  console.log('86. /rules 错误 x-selfnote 头回 403，鉴权与 /config 一致')
+}
+
+/* 87-88. POST /snapshot：生成快照到输出目录；默认在插件数据目录下 */
+{
+  let rr = await call('POST', '/api/selfnote/snapshot', {})
+  assert.equal(rr.status, 200, JSON.stringify(rr.payload))
+  assert.equal(rr.payload.ok, true)
+  assert.ok(rr.payload.outDir, '要回写实际输出目录')
+  assert.ok(rr.payload.stamp, '要回写生成时间')
+  assert.ok(Array.isArray(rr.payload.files), '要回写文件清单')
+  assert.ok(rr.payload.files.includes('.snapshot-manifest.json'), '要有 manifest')
+  console.log('87. POST /snapshot 默认目录生成快照并返回清单')
+
+  // 88. 自定义 snapshotDir：走 /config 写入后再生成
+  const custom = join(dir, 'my-snapshot')
+  rr = await call('POST', '/api/selfnote/config', { snapshotDir: custom })
+  assert.equal(rr.status, 200)
+  assert.equal(rr.payload.snapshotDir, custom)
+  rr = await call('POST', '/api/selfnote/snapshot', {})
+  assert.equal(rr.status, 200, JSON.stringify(rr.payload))
+  assert.equal(rr.payload.outDir, custom)
+  console.log('88. snapshotDir 自定义后 /snapshot 写到指定目录')
+  await call('POST', '/api/selfnote/config', { snapshotDir: '' })
 }
 
 process.exit(0)

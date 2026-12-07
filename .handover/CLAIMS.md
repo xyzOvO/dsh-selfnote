@@ -235,3 +235,53 @@
 | lead | tests/readme-verify.mjs | 2026-12-04 19:34 | — | — | 已释放（T22 发版：固定串 0.16.21） |
 
 > 2026-12-04 19:46 说明：发版只改这三处的版本串，写后即验证（version 三处一致 0.16.21、readme-verify PASS 57）。行尾保持 LF（CRLF=0）。
+## T23 规则层集成（2026-12-07 19:34 占用）
+
+任务：子代理已交 lib/rules.js + lib/rule-match.js + tools/export_rules.mjs / import_rules.mjs + 三测试；lead 接 lib/index.js 集成，计数同步拆子代理。OW 已同意（m06535/m06544）。
+
+| Agent | 文件 | 开始 | last_written_hash | current_hash | 状态 |
+|---|---|---|---|---|---|
+| lead | lib/rules.js | 2026-12-07 19:47 | 9caa5e23004a | 9caa5e23004a | 已释放（收工补记声明） |
+| lead | lib/rule-match.js | 2026-12-07 19:47 | ee7fd7fa4376 | ee7fd7fa4376 | 已释放（收工补记声明） |
+| lead | tools/export_rules.mjs | 2026-12-07 19:47 | f7c226e44bcb | f7c226e44bcb | 已释放（收工补记声明） |
+| lead | tools/import_rules.mjs | 2026-12-07 19:47 | ffcd1683dc1a | ffcd1683dc1a | 已释放（收工补记声明） |
+| lead | tests/rules.mjs | 2026-12-07 19:47 | 6dcfcde5bc9c | 6dcfcde5bc9c | 已释放（收工补记声明） |
+| lead | tests/rule-match.mjs | 2026-12-07 19:47 | 5f5851c147e6 | 5f5851c147e6 | 已释放（收工补记声明） |
+| lead | tests/rules-io.mjs | 2026-12-07 19:47 | d8be3c870960 | d8be3c870960 | 已释放（收工补记声明） |
+| lead | tests/rules-integration.mjs | 2026-12-07 19:47 | d94fbb70a3ff | d94fbb70a3ff | 已释放（收工补记声明） |
+| lead | tests/api.mjs | 2026-12-07 19:47 | d289857eac82 | d289857eac82 | 已释放（收工补记声明） |
+| lead | tests/readme-verify.mjs | 2026-12-07 19:47 | fbe0dc7c3433 | fbe0dc7c3433 | 已释放（收工补记声明） |
+| lead | README.md | 2026-12-07 19:47 | 6dba3b10d6cd | 6dba3b10d6cd | 已释放（收工补记声明） |
+| lead | package.json | 2026-12-07 19:47 | 56f880f8b8a4 | 56f880f8b8a4 | 已释放（收工补记声明） |
+| lead | lib/index.js | 2026-12-07 19:47 | 5a7c6c3a9f08 | 5a7c6c3a9f08 | 已释放（收工补记声明） |
+
+
+## T24 前端规则面板 + 每日快照自动化（2026-12-07 20:17 占用）
+
+任务：OW「更新前端 ui，并更新自动化」+ 澄清「考虑通用性，公开项目，自定义路径即可，默认插件目录；同意规则面板」「提醒用户建议全自动开自动化」。lead 集成后端配置/路由 + 前端设置页卡片；子代理 snap-build（snapshot/daily-sync）、rules-http（HTTP 路由）并行。
+
+| Agent | 文件 | 开始 | last_written_hash | current_hash | 状态 |
+|---|---|---|---|---|---|
+| lead | lib/client.js | 2026-12-07 20:17 | d32b81c6bf53 | a7e32b8a21ec | 已释放（收工补记声明） |
+| lead | lib/index.js | 2026-12-07 20:17 | 5a7c6c3a9f08 | 7da914830267 | 已释放（收工补记声明） |
+| lead | package.json | 2026-12-07 20:17 | 56f880f8b8a4 | f6890074e6e0 | 已释放（收工补记声明） |
+| lead | README.md | 2026-12-07 20:17 | 6dba3b10d6cd | 20575dcf1a95 | 已释放（收工补记声明） |
+| lead | tests/readme-verify.mjs | 2026-12-07 20:17 | fbe0dc7c3433 | 30c560afd0bb | 已释放（收工补记声明） |
+| lead | .handover/STATE.md | 2026-12-07 20:17 | 8f4338a5e194 | 8f4338a5e194 | 已释放（收工补记声明） |
+| lead | .handover/JOURNAL.md | 2026-12-07 20:17 | cb8e5cb0776c | cb8e5cb0776c | 已释放（收工补记声明） |
+| lead | .handover/TASKS.md | 2026-12-07 20:17 | 231f4e66c8a7 | 231f4e66c8a7 | 已释放（收工补记声明） |
+## T25 自动挡默认 + 规则编译直接生效（2026-12-07 20:58 占用）
+
+任务：OW m07211「用户自动挡默认一起开启，直接生效 / 我同意，你审查后更新 / 等待修复完了测试了再说」。审查后两块改动——memoryMode 默认 approve→auto；compile 产出 candidate→approved（当轮生效）+ 写回前 .bak 备份。
+
+| Agent | 文件 | 开始 | last_written_hash | current_hash | 状态 |
+|---|---|---|---|---|---|
+| lead | lib/index.js | 2026-12-07 20:58 | ab0c5f415818 | ab0c5f415818 | 已释放（收工补记声明） |
+| lead | lib/rules.js | 2026-12-07 20:58 | ae9a630d4fb8 | ae9a630d4fb8 | 已释放（收工补记声明） |
+| lead | lib/rules-http.js | 2026-12-07 20:58 | 3374de63ac47 | 3374de63ac47 | 已释放（收工补记声明） |
+| lead | lib/client.js | 2026-12-07 20:58 | 9423f4c28944 | 9423f4c28944 | 已释放（收工补记声明） |
+| lead | tools/daily-sync.mjs | 2026-12-07 20:58 | c8af2a854306 | c8af2a854306 | 已释放（收工补记声明） |
+| lead | tests/rules.mjs | 2026-12-07 20:58 | 8c2d2be60e3c | 8c2d2be60e3c | 已释放（收工补记声明） |
+| lead | tests/rules-http.mjs | 2026-12-07 20:58 | 71bff25711d5 | 71bff25711d5 | 已释放（收工补记声明） |
+| lead | tests/twomode.mjs | 2026-12-07 20:58 | 7eea0f31467a | 7eea0f31467a | 已释放（收工补记声明） |
+| lead | README.md | 2026-12-07 20:58 | 131dd555715b | 131dd555715b | 已释放（收工补记声明） |
