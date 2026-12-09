@@ -11,7 +11,7 @@
 
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-0.16.23-4f46e5" alt="version">
+  <img src="https://img.shields.io/badge/version-0.16.24-4f46e5" alt="version">
   <img src="https://img.shields.io/badge/license-MIT-16a34a" alt="license">
   <img src="https://img.shields.io/badge/node-%3E%3D20.13-339933" alt="node">
   <img src="https://img.shields.io/badge/tests-79%20files-0ea5e9" alt="tests">
@@ -86,7 +86,7 @@ plugin_manager { action: "install_bundle", target: "<该目录的绝对路径>" 
 装完**重启 DSH**，三件事同时出现：
 
 1. 模型多了上面十一个工具；
-2. 设置页多一节「AI 记忆」（在「知识库」下面）；
+2. 设置页多一节「AI 记忆」；
 3. 每回合的系统提示里，多一段最多 1520 字的注入（人格 L0 + L1 占其中不超过 320 字）。
 
 也可以直接对 agent 说：「帮我装一个 DSH 插件，目录是 `<绝对路径>`」。

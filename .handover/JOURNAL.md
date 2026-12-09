@@ -1,5 +1,12 @@
 # JOURNAL
 
+## 2026-12-09T19:22Z | lead | 8db7d96 | T27 | README 对外表述审查 + 下版同步清单（未提交）
+- 目的：OW m15008「你先审查一下整个文档，然后下个版本再同步更新」+ m15064「我同意你写交接卡」。公开 README 对外表述审查，结果记交接卡，下版统一改。
+- 做法：自己逐行读完 868 行（4 段）+ 子代理独立复核 400–868 段（五类：假设装特定插件 / 指向性命名 / 本机路径 / 私人口吻 / 硬编码环境）+ 两轮 grep。
+- 结果：真正要改只第 89 行（删「（在「知识库」下面）」括号定位，已落盘工作区未提交）；边缘两处待 OW 拍板——865 署名 + GitHub 链接、622 pnpm/npm 示例。其余全通过（无本机绝对路径 / 私人库名 / 标签 / 主题名；「其他人格插件」「AGENT.md」泛指 / 条件句；版本号 / 性能 / 字数常量是技术事实且被 readme-verify 钉住）。
+- 验证：readme-verify 58-0 / privacy 3/3 / version 三处 0.16.23，均实跑。
+- 本轮不 bump / 不 commit / 不 push / 不发布；README 改动留工作区，下版统一提交发版。记账 CS-27（awaiting-review，审核栏留空，verified/execution 仅人可写）。全中性本地记录，无外部项目信息。
+
 ## 2026-12-09T18:47Z | lead | 8db7d96 | T26发版 | 0.16.23 发版四样齐（本地开发记录）
 - 目的：OW m14791「通过，提交推送发版」→ 提交 + 推送 + 发版 + bump 0.16.22→0.16.23。
 - 前置门禁：bump 三处一致（package.json / README 徽章 / readme-verify）；npm test 79 节点 exit 0、readme-verify 58-0、version 三处 0.16.23、privacy 3/3 零命中、npm pack 46 文件 517.1KB（shasum 49ff2c5af132c79ef96706c653ae27f06e52b2c0）。

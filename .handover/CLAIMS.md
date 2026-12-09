@@ -312,3 +312,16 @@
 | lead | .handover/JOURNAL.md | 2026-12-09 17:38 | 5fad5059fb1a | 5fad5059fb1a | 已释放 |
 | lead | .handover/TASKS.md | 2026-12-09 17:38 | 38cd62266133 | 38cd62266133 | 已释放 |
 > 2026-12-09 18:05 释放说明：T26 占用 16 文件全部释放，current_hash 已更新为改后最终值，无外部并发修改。四个落点 TDD 红→绿，全量门禁 exit 0（npm test 79 节点 / privacy 3/3 212 文件 / 4 文件 node --check）。未 bump / 未 commit / 未 push / 未发版；记账 CS-26（awaiting-review）。产物全中性本地记录。
+
+## T27 README 对外表述审查 + 下版清单（2026-12-09 19:22 占用）
+
+任务：OW 授权审查 README 对外表述并写交接卡；下版统一同步。本轮不 bump / 不提交 / 不发布。
+
+| Agent | 文件 | 开始 | last_written_hash | current_hash | 状态 |
+|---|---|---|---|---|---|
+| lead | README.md | 2026-12-09 19:22 | 93cdc185451f | 93cdc185451f | 已释放（第89行改动上轮落盘，本轮记账） |
+| lead | .handover/CHANGESETS/CS-dsh-selfnote-lead-20261209-27.md | 2026-12-09 19:22 | 0b5adb877287 | 0b5adb877287 | 已释放（新建） |
+| lead | .handover/TASKS.md | 2026-12-09 19:22 | b8f3a77c8cf7 | b8f3a77c8cf7 | 已释放 |
+| lead | .handover/STATE.md | 2026-12-09 19:22 | f1ccc2541031 | f1ccc2541031 | 已释放 |
+| lead | .handover/JOURNAL.md | 2026-12-09 19:22 | c82617b9f8f0 | c82617b9f8f0 | 已释放 |
+> 2026-12-09 19:22 释放说明：5 文件占用已释放，current_hash 为改后最终值，无外部并发修改。README 第89行改动留工作区、本轮不提交；865/622 两处待 OW 拍板。记账 CS-27（awaiting-review）。全中性本地记录。

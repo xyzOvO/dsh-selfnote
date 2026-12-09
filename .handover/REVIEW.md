@@ -1,8 +1,8 @@
 # REVIEW
 
-> 由 scripts/review.sh 生成，Agent 只读。生成时间：2026-12-09 18:50
+> 由 scripts/review.sh 生成，Agent 只读。生成时间：2026-12-09 19:25
 
-共 22 条变更集，其中 awaiting-review **11** 条。
+共 23 条变更集，其中 awaiting-review **12** 条。
 
 **待审队列已满（超过 3 条），先清队列再接新任务。**
 
@@ -30,3 +30,4 @@
 | CS-dsh-selfnote-lead-20261207-24 | lead | L1 | awaiting-review | lib/snapshot.js, tools/daily-sync.mjs, lib/rules-http.js, lib/index.js, lib/client.js, tests/snapshot.mjs, tests/api.mjs, package.json | node tests/snapshot.mjs && node tests/daily-sync.mjs && node tests/rules-http.mjs && npm test && node tests/api.mjs && node tests/readme-verify.mjs && node tests/version.mjs && node tests/privacy.mjs && node tests/client-state.mjs | - |
 | CS-dsh-selfnote-lead-20261207-25 | lead | L1 | awaiting-review | lib/index.js, lib/rules.js, lib/rules-http.js, tools/daily-sync.mjs, tests/twomode.mjs, tests/rules.mjs, tests/rules-http.mjs, lib/client.js, README.md | npm test                       # 全量，全绿 | - |
 | CS-dsh-selfnote-lead-20261209-26 | lead | L1 | awaiting-review | lib/warm.js, lib/index.js, lib/rules.js, lib/pending.js, tests/warm.mjs, tests/injection-count.mjs, tests/rules.mjs, tests/pending.mjs | node tests/warm.mjs                 # 13 项 | - |
+| CS-dsh-selfnote-lead-20261209-27 | lead | L1 | awaiting-review | - | （缺验证命令） | - |
