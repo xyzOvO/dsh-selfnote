@@ -47,6 +47,19 @@ const dup = compileFromMemory({ notes: [{ text: '必须先问再删' }, { text: 
 assert.equal(dup.length, 1)
 console.log('4. compile 去重')
 
+/* 4a. compile 跳过被改口 / 已退役的 fact，不把旧口径编成 approved 规则 */
+const stale = compileFromMemory({
+  notes: [],
+  facts: [
+    { text: '涉及不可逆操作时要先问一次' },                                  // 有效
+    { text: '涉及敏感配置时先确认口径', supersededBy: 'r-new' },              // 已被改口
+    { text: '必须先问再删', status: 'retired' },                             // 已退役（带信号，确保不是被信号闸跳过）
+  ],
+})
+assert.equal(stale.length, 1, '被改口/退役的 fact 都不该编译，只留有效的一条')
+assert.equal(stale[0].text ?? stale[0].trigger, '涉及不可逆操作时要先问一次')
+console.log('4a. compile 跳过被改口/退役的 fact')
+
 /* 4b. compile 产出直接参与 match（自动挡即生效） */
 const ruleMatch = matchRules('涉及不可逆操作时要先问一次', compiled)
 assert.ok(ruleMatch.length >= 1, 'compile 产出 approved，当轮即可 match')

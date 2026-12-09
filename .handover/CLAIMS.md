@@ -287,3 +287,28 @@
 | lead | README.md | 2026-12-07 20:58 | 131dd555715b | 131dd555715b | 已释放（收工补记声明） |
 
 > 2026-12-07 21:26 发版回填：T23/T24/T25 三批合发 0.16.22（commit 5d0d44e / tag v0.16.22 / GitHub Release / npm latest）。回填文件：CS-23/24/25 关联发布段、STATE、JOURNAL、TASKS、HISTORY。回填不涉源码改动，源码 hash 以 T23/T24/T25 释放段为准；CS 审核栏留空（仅人可写 verified/execution）。
+
+## T26 四项本地增强（2026-12-09 17:38 占用）
+
+任务：OW 授权按顺序优化 4 个本地落点；产物只写本地开发记录，不含外部项目信息。
+改动文件与当前 hash：
+
+| Agent | 文件 | 开始 | last_written_hash | current_hash | 状态 |
+|---|---|---|---|---|---|
+| lead | lib/warm.js | 2026-12-09 17:38 | cfe9ddf5153d | cfe9ddf5153d | 已释放 |
+| lead | lib/rules.js | 2026-12-09 17:38 | 9bdd00f7b19b | 9bdd00f7b19b | 已释放 |
+| lead | lib/pending.js | 2026-12-09 17:38 | 04794800aa87 | 04794800aa87 | 已释放 |
+| lead | lib/index.js | 2026-12-09 17:38 | 19fb8f21fd2f | 19fb8f21fd2f | 已释放（CRLF byte-level） |
+| lead | lib/rules-http.js | 2026-12-09 17:38 | 3374de63ac47 | 3374de63ac47 | 已释放 |
+| lead | tests/warm.mjs | 2026-12-09 17:38 | 4604d84dcd72 | 4604d84dcd72 | 已释放 |
+| lead | tests/rules.mjs | 2026-12-09 17:38 | bda5d8dab3cf | bda5d8dab3cf | 已释放 |
+| lead | tests/rules-http.mjs | 2026-12-09 17:38 | 71bff25711d5 | 71bff25711d5 | 已释放 |
+| lead | tests/pending.mjs | 2026-12-09 17:38 | afb149579f47 | afb149579f47 | 已释放 |
+| lead | tests/injection-count.mjs | 2026-12-09 17:38 | 5d18cdc358fd | 5d18cdc358fd | 已释放 |
+| lead | package.json | 2026-12-09 17:38 | 947d46a8e3d9 | 947d46a8e3d9 | 已释放 |
+| lead | README.md | 2026-12-09 17:38 | b2ef6710ad2a | b2ef6710ad2a | 已释放 |
+| lead | tests/readme-verify.mjs | 2026-12-09 17:38 | a9d19e8b6f13 | a9d19e8b6f13 | 已释放 |
+| lead | .handover/STATE.md | 2026-12-09 17:38 | ada1cff5fe93 | ada1cff5fe93 | 已释放 |
+| lead | .handover/JOURNAL.md | 2026-12-09 17:38 | 5fad5059fb1a | 5fad5059fb1a | 已释放 |
+| lead | .handover/TASKS.md | 2026-12-09 17:38 | 38cd62266133 | 38cd62266133 | 已释放 |
+> 2026-12-09 18:05 释放说明：T26 占用 16 文件全部释放，current_hash 已更新为改后最终值，无外部并发修改。四个落点 TDD 红→绿，全量门禁 exit 0（npm test 79 节点 / privacy 3/3 212 文件 / 4 文件 node --check）。未 bump / 未 commit / 未 push / 未发版；记账 CS-26（awaiting-review）。产物全中性本地记录。

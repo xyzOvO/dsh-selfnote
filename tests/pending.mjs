@@ -71,6 +71,22 @@ check('按 createdAt 降序排列', () => {
   assert.deepEqual(times, sorted, `排序不对：${times.join(' , ')}`)
 })
 
+check('影响分排序：高 hitCount/seenSessions 的旧项排在低分新项前', () => {
+  const scoringIo = {
+    readDreams: () => [],
+    listCandidates: () => [],
+    readFacts: () => [
+      // 老项但影响分高：hitCount 5 + seenSessions 2 = 7
+      { id: 'f-high', text: '反复出现的老结论', status: 'candidate', created: '2026-11-01T00:00:00.000Z', hitCount: 5, seenSessions: ['s1', 's2'] },
+      // 新项影响分 0
+      { id: 'f-low', text: '刚出现的新结论', status: 'candidate', created: '2026-12-01T00:00:00.000Z', hitCount: 0, seenSessions: [] },
+    ],
+  }
+  const items = pendingItems({ io: scoringIo })
+  assert.equal(items[0].id, 'f-high', '高影响分旧项应排在前')
+  assert.equal(items[1].id, 'f-low', '低影响分新项应排在后')
+})
+
 check('acceptItem 分发到各自通道', () => {
   io.calls.length = 0
   acceptItem({ id: 'f-cand', source: 'fact' }, { io })

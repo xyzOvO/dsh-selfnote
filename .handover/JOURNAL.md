@@ -1,5 +1,15 @@
 # JOURNAL
 
+## 2026-12-09T18:02Z | lead | 5d0d44e | T26 | 本地四项质量闸加固（未发版）
+- 目的：OW「按顺序优化，只做本地开发记录，不含其它项目信息」。本地审查收敛出 4 个落点，按序落地，四个都先 RED 后 GREEN。
+- 落点1 `lib/warm.js`：`writeSummary(input, deps)` 加两个可选闸——`deps.checkCitation` 逐条核回 pointer（带 quote 转发，核不回过滤），`deps.anchorRetention` 保留率 <0.5 拒写；新增纯函数 `anchorRetention(text, pointers, deps)`。不注入 deps 时行为与旧版等价。`lib/index.js` 接头：import 加该函数，`memory_write` 的 execute 传 checkCitation 与 anchorRetention（后者用 listSessions+readSession 定位 record）。
+- 落点2 `lib/index.js`：新增导出 `redactInjectionText`，三段正则只挡 sk-/ghp_/AKIA 明文密钥形状并留 [已脱敏] 标记；`assembleInjection` 出口应用脱敏、用脱敏后长度重算 chars。来源真伪仍由采集层判定，本闸只做文本兜底。
+- 落点3 `lib/rules.js`：新增 `isStaleFact`（status=retired / 非空 supersededBy / 非空 retiredAt），`compileFromMemory` 编译前跳过，避免旧口径编成 approved 规则。只认源码真有的字段，不动 hasSignal 词表。
+- 落点4 `lib/pending.js`：`pendingItems` 排序改影响分（hitCount+seenSessions.length）主序 + 时间降序次级键，不引入置信度状态机。
+- 测试：warm 13 / injection-count 8 / rules 12 / pending 11 项全绿；四个 RED 证据分别是缺导出 / undefined!==function / 3!==1 / 高分旧项未排前。踩坑：injection-count 夹具初版写明文密钥字面量被 privacy 闸抓到（2 处），改拼接构造后隐私闸 3/3 212 文件零命中。
+- 全量门禁 exit 0：npm test 79 节点 / privacy 3/3 212 文件 / 4 文件 node --check / lib/index.js CRLF 5177 bare LF 0。未 bump（版本仍 0.16.22）/ 未 commit / 未 push / 未发版。记账 CS-26（awaiting-review，审核栏留空，verified/execution 仅人可写）。
+- 全中性本地记录：无外部项目名、机制出处或私有路径。
+
 ## 2026-12-07T20:58Z | lead | 868d3a8 | T25 | 自动挡默认 + 规则编译直接生效（未发版）
 - 目的：让长期记忆规则层「默认即生效」。OW m07211 三答复「1 用户自动挡默认一起开启，直接生效。2 我同意，你审查后更新。3 等待修复完了测试了再说」。
 - 改动1 默认档：lib/index.js 的 DEFAULT_CONFIG.memoryMode `approve`→`auto`（注释同步），stateOf 与 memory_pending 回包两处 `?? 'approve'`→`?? 'auto'`；README 两档表默认标注改「自动档（默认）」。已装用户磁盘 config.json 若已有值，合并顺序 DEFAULT<inline<磁盘，不受影响。

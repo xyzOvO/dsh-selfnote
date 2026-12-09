@@ -33,6 +33,7 @@
 | T24 | 前端规则面板（设置页规则卡+快照目录配置）+ 每日快照自动化（snapshot.js/daily-sync CLI/定时任务） | awaiting-review | lead | L1 | CS-dsh-selfnote-lead-20261207-24 | `node tests/snapshot.mjs && node tests/daily-sync.mjs && node tests/rules-http.mjs && npm test && node tests/readme-verify.mjs && node tests/privacy.mjs && node tests/client-state.mjs` | 已随 0.16.22 发版（commit 5d0d44e）；真机点验未做；冒烟误写真实 rules.jsonl 已清理；CS-24 审核栏留空待 OW |
 
 | T25 | 自动挡默认（memoryMode approve→auto）+ 规则编译产出 candidate→approved 当轮生效，compile 写回前留 .bak 备份；版本仍 0.16.21 未发版 | awaiting-review | lead | L1 | CS-dsh-selfnote-lead-20261207-25 | `node tests/twomode.mjs && node tests/rules.mjs && node tests/rules-http.mjs && npm test && node tests/readme-verify.mjs && node tests/version.mjs && node tests/privacy.mjs` | 已随 0.16.22 发版（commit 5d0d44e）；真机点验未做；规则写库不进 undo 账本，靠 .bak 兜底；CS-25 审核栏留空待 OW |
+| T26 | 本地四项质量闸：writeSummary 指针核回+锚保留率 / 注入前密钥形状脱敏 / 编译跳过退役/改口 fact / 待审影响分排序 | awaiting-review | lead | L1 | CS-dsh-selfnote-lead-20261209-26 | `node tests/warm.mjs && node tests/injection-count.mjs && node tests/rules.mjs && node tests/pending.mjs && npm test && node tests/privacy.mjs` | 四个落点 TDD 红绿；全量 79 节点 + privacy 3/3 + 4 文件 node --check 全绿；未 bump / 未 commit / 未 push / 未发版；真机未点验；CS-26 审核栏留空待 OW |
 
 ## 废弃记录
 

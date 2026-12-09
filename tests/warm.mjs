@@ -12,7 +12,7 @@ process.env.DSH_MEMORY_DIR = join(dir, 'memory')
 process.env.DSH_SELFNOTE_DIR = join(dir, 'selfnote')
 process.env.DSH_SESSIONS_DIR = join(dir, 'sessions')
 
-const { writeSummary, voidSummary, searchWarm, warmStats, warmPath, readWarm } = await import('../lib/warm.js')
+const { writeSummary, voidSummary, searchWarm, warmStats, warmPath, readWarm, anchorRetention } = await import('../lib/warm.js')
 const { factsPath } = await import('../lib/memory.js')
 
 const pointer = { sessionId: 'session-abc', index: 12 }
@@ -98,4 +98,39 @@ writeFileSync(warmPath(), readFileSync(warmPath(), 'utf8') + '{"broken":\n')
 assert.equal(readWarm().length, 1, '一行坏掉不该让整层读不出来')
 console.log('9. 坏行跳过，其余照常')
 
-console.log('\n9 项全部通过')
+/* 10. 指针核回原文：注入 checkCitation 后，核不回的 pointer 拒写 */
+const rejecting = { checkCitation: () => ({ ok: false, error: '找不到会话' }) }
+r = writeSummary({ text: '带一个核不回原文的指针', pointers: [pointer] }, rejecting)
+assert.equal(r.ok, false)
+assert.match(r.error, /出处|核|原文|指针/)
+console.log('10. checkCitation 核不回原文的 pointer 拒写')
+
+/* 11. 锚点保留率过低拒写 */
+const lowAnchor = { checkCitation: () => ({ ok: true }), anchorRetention: () => 0.3 }
+r = writeSummary({ text: '把关键数字都抹掉的摘要', pointers: [pointer] }, lowAnchor)
+assert.equal(r.ok, false)
+assert.match(r.error, /锚点|保留|重写/)
+console.log('11. 锚点保留率过低拒写')
+
+/* 12. 核回成功 + 锚点达标 → 正常写入（不误伤绿路径） */
+const good = { checkCitation: () => ({ ok: true }), anchorRetention: () => 0.9 }
+const before12 = readWarm().length
+r = writeSummary(
+  { text: '核得回原文的摘要 v2.3', pointers: [{ sessionId: 'session-ok', index: 3, quote: '原文' }] },
+  good,
+)
+assert.equal(r.ok, true)
+assert.equal(readWarm().length, before12 + 1)
+console.log('12. 核回成功+锚点达标正常写入')
+
+/* 13. anchorRetention 纯函数：保住关键锚得高分，抹掉得低分，原文无锚不误伤 */
+const readRecord = () => ({ text: '版本 2.3.1 于 2026-12-09 发布，路径 /tmp/x，不要删' })
+const ptrs = [{ sessionId: 's', index: 1 }]
+const hi = anchorRetention('2.3.1 在 2026-12-09 发到 /tmp/x，不要删', ptrs, { readRecord })
+assert.ok(hi >= 0.5, `锚点大多保住应≥0.5，实际 ${hi}`)
+const lo = anchorRetention('发布了', ptrs, { readRecord })
+assert.ok(lo < 0.5, `锚点几乎全丢应<0.5，实际 ${lo}`)
+assert.equal(anchorRetention('随便写点文字', [{ sessionId: 's', index: 2 }], { readRecord: () => ({ text: '一段中文描述而已' }) }), 1)
+console.log('13. anchorRetention 保留率计算正确')
+
+console.log('\n13 项全部通过')

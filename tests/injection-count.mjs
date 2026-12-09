@@ -32,7 +32,8 @@ writeConfig(true)
 // 一条自述：没有正文时 text 为空，不该计数；有正文才谈得上「真注入」
 writeFileSync(join(dir, 'notes.md'), '- 2026-11-07 一条用来让注入非空的稳定自述。' + NL, 'utf8')
 
-const { apply, currentAuthToken } = await import('../lib/index.js')
+const snModule = await import('../lib/index.js')
+const { apply, currentAuthToken } = snModule
 const HOST = '127.0.0.1:56645'
 let handler = null
 let injectionDef = null
@@ -126,7 +127,21 @@ assert.ok(!('injectionCount' in st.injection), '计数不许塞进 injection.seg
 assert.ok(!('lastInjectedAt' in st.injection))
 console.log('7. 计数与解释数据分属两处')
 
+/* 8. 注入前形状闸：明文密钥形状脱敏；正常技术讨论不动 */
+assert.equal(typeof snModule.redactInjectionText, 'function', '必须导出注入脱敏函数')
+// 密钥形状用拼接构造，源码文本里不留完整字面量（否则 privacy 闸会当成真泄露）
+const skKey = 'sk-' + 'abcdefghij'.repeat(4)
+const ghpKey = 'ghp_' + 'ABCDEFGHIJ'.repeat(4)
+const secretish = '密钥 ' + skKey + ' 和 ' + ghpKey + ' 不该外泄'
+const redacted = snModule.redactInjectionText(secretish)
+assert.ok(!redacted.includes(skKey), 'sk- 密钥必须脱敏')
+assert.ok(!redacted.includes(ghpKey), 'ghp_ 密钥必须脱敏')
+assert.ok(redacted.includes('[已脱敏]'), '脱敏要留标记')
+const normal = '讨论 XSS 与 SQL 注入是常见的安全话题，sk 开头的不一定是密钥'
+assert.equal(snModule.redactInjectionText(normal), normal, '正常讨论不能被误伤')
+console.log('8. 注入明文密钥脱敏，正常讨论不误伤')
+
 rmSync(dir, { recursive: true, force: true })
 rmSync(memoryDir, { recursive: true, force: true })
 rmSync(sessionsDir, { recursive: true, force: true })
-console.log('\n7 项全部通过')
+console.log('\n8 项全部通过')
