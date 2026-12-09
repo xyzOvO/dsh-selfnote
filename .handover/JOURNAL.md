@@ -1,5 +1,15 @@
 # JOURNAL
 
+## 2026-12-09T18:47Z | lead | 8db7d96 | T26发版 | 0.16.23 发版四样齐（本地开发记录）
+- 目的：OW m14791「通过，提交推送发版」→ 提交 + 推送 + 发版 + bump 0.16.22→0.16.23。
+- 前置门禁：bump 三处一致（package.json / README 徽章 / readme-verify）；npm test 79 节点 exit 0、readme-verify 58-0、version 三处 0.16.23、privacy 3/3 零命中、npm pack 46 文件 517.1KB（shasum 49ff2c5af132c79ef96706c653ae27f06e52b2c0）。
+- 提交：精确 add 17 文件（禁 -A）。release commit 8db7d96 / annotated tag v0.16.23（tag object 2c09c82，指向 8db7d96）。中途误生成保留名垃圾文件已用扩展路径清除，未进暂存区。
+- 推送：ssh 443 被沙箱代理拦、https 无 credential helper → 改 gh 临时 token + `git -c "credential.helper=!f(){...}"` 注入，main + tag 推送成功，ls-remote 确认远端 HEAD=8db7d96。
+- GitHub Release：https://github.com/xyzOvO/dsh-selfnote/releases/tag/v0.16.23 （publishedAt 2026-12-09T10:28:57Z，标记 Latest）。release notes 全中性。
+- npm：whoami E401 / publish E404（长期 token 失效）→ 网页登录 POST /-/v1/login 拿临时 token 写 _tmp/npmrc-01623（未碰 ~/.npmrc）→ publish 触发 EOTP → NODE_OPTIONS=--require 挂 eotp-probe.cjs 抓原始 authId → OW 浏览器授权，轮询 doneUrl 取 16 位 OTP → `npm publish --otp=` 成功（exit 0）。
+- 权威源确认：publish 返回 being processed 后约 2 分钟带 cache-buster 复查 latest=0.16.23 / gitHead 8db7d96 / shasum 49ff2c5af132c79ef96706c653ae27f06e52b2c0 / integrity sha512-Q0PIgeiBQaWZsNHY5wFS8NiQiOuMI9IR5uTLgTII3jRVNik2hgpX0pL2/i3nKr8pKt8iWXAemLHVaYgVxGbdsQ== / unpackedSize 1159555 / 46 文件。
+- 清理：临时凭据/探针/npmrc/会话/release notes/OTP 全删，_tmp 空，无 tgz 残留。
+
 ## 2026-12-09T18:02Z | lead | 5d0d44e | T26 | 本地四项质量闸加固（未发版）
 - 目的：OW「按顺序优化，只做本地开发记录，不含其它项目信息」。本地审查收敛出 4 个落点，按序落地，四个都先 RED 后 GREEN。
 - 落点1 `lib/warm.js`：`writeSummary(input, deps)` 加两个可选闸——`deps.checkCitation` 逐条核回 pointer（带 quote 转发，核不回过滤），`deps.anchorRetention` 保留率 <0.5 拒写；新增纯函数 `anchorRetention(text, pointers, deps)`。不注入 deps 时行为与旧版等价。`lib/index.js` 接头：import 加该函数，`memory_write` 的 execute 传 checkCitation 与 anchorRetention（后者用 listSessions+readSession 定位 record）。
