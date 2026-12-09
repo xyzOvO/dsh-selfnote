@@ -320,8 +320,22 @@
 | Agent | 文件 | 开始 | last_written_hash | current_hash | 状态 |
 |---|---|---|---|---|---|
 | lead | README.md | 2026-12-09 19:22 | 93cdc185451f | 93cdc185451f | 已释放（第89行改动上轮落盘，本轮记账） |
-| lead | .handover/CHANGESETS/CS-dsh-selfnote-lead-20261209-27.md | 2026-12-09 19:22 | 0b5adb877287 | 0b5adb877287 | 已释放（新建） |
+| lead | .handover/CHANGESETS/CS-dsh-selfnote-lead-20261209-27.md | 2026-12-09 19:22 | f399809674ee | f399809674ee | 已释放（新建） |
 | lead | .handover/TASKS.md | 2026-12-09 19:22 | b8f3a77c8cf7 | b8f3a77c8cf7 | 已释放 |
-| lead | .handover/STATE.md | 2026-12-09 19:22 | f1ccc2541031 | f1ccc2541031 | 已释放 |
-| lead | .handover/JOURNAL.md | 2026-12-09 19:22 | c82617b9f8f0 | c82617b9f8f0 | 已释放 |
+| lead | .handover/STATE.md | 2026-12-09 19:22 | 64e7b63a5d90 | 64e7b63a5d90 | 已释放 |
+| lead | .handover/JOURNAL.md | 2026-12-09 19:22 | 7838b49cf657 | 7838b49cf657 | 已释放 |
 > 2026-12-09 19:22 释放说明：5 文件占用已释放，current_hash 为改后最终值，无外部并发修改。README 第89行改动留工作区、本轮不提交；865/622 两处待 OW 拍板。记账 CS-27（awaiting-review）。全中性本地记录。
+
+## 2026-12-09 19:50 清理本次原话逐字引用（T27）
+
+> 将 CS-27 / JOURNAL / STATE 三处对话原话逐字引用改为中性转述；只清本轮新增条目，不动历史条目、不 force push。已同步更新上方 T27 段对应 current_hash。无外部并发修改。
+
+## 0.16.24 发版回填占用/释放（2026-12-09 19:53）
+
+任务：发版四样齐收尾回填到交接卡；对话原话逐字引用中性化，只清本批。全中性本地记录。
+
+| Agent | 文件 | 开始 | last_written_hash | current_hash | 状态 |
+|---|---|---|---|---|---|
+| lead | .handover/STATE.md | 2026-12-09 19:53 | 4c5c11a4afc9 | 4c5c11a4afc9 | 已释放（含原话中性化 + 发版回填） |
+| lead | .handover/JOURNAL.md | 2026-12-09 19:53 | 1e2bf6ba545a | 1e2bf6ba545a | 已释放（含原话中性化 + 发版回填） |
+> 2026-12-09 19:53 释放说明：占用文件已释放，current_hash 为改后最终值，无外部并发修改。

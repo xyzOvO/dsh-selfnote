@@ -1,7 +1,15 @@
 # JOURNAL
 
+## 2026-12-09T19:53Z | lead | 731d390 | 发版 | 0.16.24 发版四样齐 + 交接卡原话中性化（本地记录）
+- 授权：OW 授权审查后发版，并同意只清理本批新增条目里的对话原话逐字引用。
+- 本版内容：只同步对外文档表述与交接卡，无功能变更。bump 0.16.23→0.16.24（package.json / README 徽章一致）；全量门禁全绿（npm test 79 节点 / version / readme-verify 58-0 / privacy 3/3 / coldstart 7/7 / delegated 4/4），行尾保持。
+- 提交与推送：精确 add 8 文件（禁 -A）；release commit 731d390 / annotated tag v0.16.24（tag object 7a35a68）；https 推送最初缺 credential，经 gh auth setup-git 配好后 main + tag 推送成功，ls-remote 确认远端一致。
+- 发布：GitHub Release https://github.com/xyzOvO/dsh-selfnote/releases/tag/v0.16.24 （Latest，notes 全中性）；npm 走用户级配置的官方 registry token（默认镜像域与 token 域不一致，故显式带 --registry），publish 直接成功，未走一次性 OTP 流程；权威源 latest=0.16.24 / gitHead 731d390d3e6e6e7d3b349acc0ea58601585565da / shasum 08dd195dfa0cbe6272219a85aa7117f99de40592 / integrity sha512-OhKJnbS3/+ZI1... / 46 文件。
+- 原话中性化：将本批新增的 CS-27 / JOURNAL / STATE 三处对话原话逐字引用改为中性转述（如「OW 授权审查并要求下版同步」），只清本批、不动历史条目、不改写已公开历史；CLAIMS 对应 hash 已同步更新。
+- CS-27 审核栏与 execution 留空（仅人可写）。全中性本地记录，无对话原话 / 消息 ID / 本机路径 / 私人信息。
+
 ## 2026-12-09T19:22Z | lead | 8db7d96 | T27 | README 对外表述审查 + 下版同步清单（未提交）
-- 目的：OW m15008「你先审查一下整个文档，然后下个版本再同步更新」+ m15064「我同意你写交接卡」。公开 README 对外表述审查，结果记交接卡，下版统一改。
+- 目的：OW 授权审查 README 对外表述并要求下版同步，同意将结论记入交接卡。公开 README 对外表述审查，结果记交接卡，下版统一改。
 - 做法：自己逐行读完 868 行（4 段）+ 子代理独立复核 400–868 段（五类：假设装特定插件 / 指向性命名 / 本机路径 / 私人口吻 / 硬编码环境）+ 两轮 grep。
 - 结果：真正要改只第 89 行（删「（在「知识库」下面）」括号定位，已落盘工作区未提交）；边缘两处待 OW 拍板——865 署名 + GitHub 链接、622 pnpm/npm 示例。其余全通过（无本机绝对路径 / 私人库名 / 标签 / 主题名；「其他人格插件」「AGENT.md」泛指 / 条件句；版本号 / 性能 / 字数常量是技术事实且被 readme-verify 钉住）。
 - 验证：readme-verify 58-0 / privacy 3/3 / version 三处 0.16.23，均实跑。
