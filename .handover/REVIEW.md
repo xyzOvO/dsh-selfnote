@@ -1,8 +1,8 @@
 # REVIEW
 
-> 由 scripts/review.sh 生成，Agent 只读。生成时间：2026-12-09 19:55
+> 由 scripts/review.sh 生成，Agent 只读。生成时间：2026-12-11 18:03
 
-共 23 条变更集，其中 awaiting-review **12** 条。
+共 24 条变更集，其中 awaiting-review **13** 条。
 
 **待审队列已满（超过 3 条），先清队列再接新任务。**
 
@@ -31,3 +31,4 @@
 | CS-dsh-selfnote-lead-20261207-25 | lead | L1 | awaiting-review | lib/index.js, lib/rules.js, lib/rules-http.js, tools/daily-sync.mjs, tests/twomode.mjs, tests/rules.mjs, tests/rules-http.mjs, lib/client.js, README.md | npm test                       # 全量，全绿 | - |
 | CS-dsh-selfnote-lead-20261209-26 | lead | L1 | awaiting-review | lib/warm.js, lib/index.js, lib/rules.js, lib/pending.js, tests/warm.mjs, tests/injection-count.mjs, tests/rules.mjs, tests/pending.mjs | node tests/warm.mjs                 # 13 项 | - |
 | CS-dsh-selfnote-lead-20261209-27 | lead | L1 | awaiting-review | - | （缺验证命令） | - |
+| CS-dsh-selfnote-lead-20261211-28 | lead | L1 | awaiting-review | tests/readme-verify.mjs, <笔记库>/dsh-selfnote 插件 · 上下文快照.md | node tests/readme-verify.mjs          # 预期：结果：PASS 58 / FAIL 0（修复前 57/1） | - |

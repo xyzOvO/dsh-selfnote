@@ -1,5 +1,14 @@
 # JOURNAL
 
+## 2026-12-11T17:55Z | lead | dde5086 | T28 | 快照文档审查同步 + readme-verify 断言修复（OW「同步，帮我写声明」）
+
+- 授权：OW 先「审查整个文档，下个版本再同步更新」，后核数→修复→「同步 + 写声明」逐步授权。本轮改 1 测试 + 1 快照 + 交接卡记账，不 bump / 不 commit / 不 push / 不发布。
+- readme-verify：`tests/readme-verify.mjs:86` 去掉写死 `pkg.version === '0.16.23'`，改动态校验；复现红（PASS 57 / FAIL 1）→改→绿（PASS 58 / FAIL 0），node --check 过、纯 LF、diff 只一行。
+- 快照同步 13 处：updated 时间 / 工具 10→11（memory_rules）/ readme 57→58 / lib 28→32（+4 文件行）/ analyze 有调用方 / 路由 32→34（+/rules /snapshot）/ CS-22 commit / 化石挂账关闭 / 版本表 +0.16.23+0.16.24 / 顶部同步 callout。逐行读 441 行 + 架构真值核对，纯 LF 449 行、无旧值残留。
+- 架构真值实核：lib 32 / 工具 11 / 路由 34 / analyze.js 由 gatherMaterial 调用；版本 0.16.24 四源一致，HEAD dde5086 为发版后文档 commit（不在 tag 上）。
+- P1 待办正名「记忆重量模型」→「记忆来源可信度与失效管理」（未实施，待设计）；factHeat 已有，缺口是来源绑定/失效回退。
+- 审核队列已满（REVIEW 12 条 awaiting），CS-28 追加为第 13 条，verified 仅人可写、Agent 不代填。全中性本地记录。
+
 ## 2026-12-09T19:53Z | lead | 731d390 | 发版 | 0.16.24 发版四样齐 + 交接卡原话中性化（本地记录）
 - 授权：OW 授权审查后发版，并同意只清理本批新增条目里的对话原话逐字引用。
 - 本版内容：只同步对外文档表述与交接卡，无功能变更。bump 0.16.23→0.16.24（package.json / README 徽章一致）；全量门禁全绿（npm test 79 节点 / version / readme-verify 58-0 / privacy 3/3 / coldstart 7/7 / delegated 4/4），行尾保持。

@@ -339,3 +339,18 @@
 | lead | .handover/STATE.md | 2026-12-09 19:53 | 4c5c11a4afc9 | 4c5c11a4afc9 | 已释放（含原话中性化 + 发版回填） |
 | lead | .handover/JOURNAL.md | 2026-12-09 19:53 | 1e2bf6ba545a | 1e2bf6ba545a | 已释放（含原话中性化 + 发版回填） |
 > 2026-12-09 19:53 释放说明：占用文件已释放，current_hash 为改后最终值，无外部并发修改。
+
+## T28 快照同步 + readme-verify 修复（2026-12-11 17:55 占用→释放）
+
+任务：OW「审查文档 + 下版同步」→逐步授权修复与同步。改 1 测试 + 1 快照 + 交接卡记账；不 bump / 不提交 / 不发布。
+
+| Agent | 文件 | 开始 | last_written_hash | current_hash | 状态 |
+|---|---|---|---|---|---|
+| lead | tests/readme-verify.mjs | 2026-12-11 17:55 | e4ded41419a3 | e4ded41419a3 | 已释放（徽章断言去写死版本号，pure LF） |
+| lead | <笔记库>/dsh-selfnote 插件 · 上下文快照.md | 2026-12-11 17:55 | 14a4c48db3b8 | 14a4c48db3b8 | 已释放（13 处文档同步，pure LF 449 行） |
+| lead | .handover/CHANGESETS/CS-dsh-selfnote-lead-20261211-28.md | 2026-12-11 17:55 | 5e886b34df90 | 5e886b34df90 | 已释放（新建，awaiting-review） |
+| lead | .handover/TASKS.md | 2026-12-11 17:55 | 48106d67b3da | 48106d67b3da | 已释放（+T28 行） |
+| lead | .handover/JOURNAL.md | 2026-12-11 17:55 | 380a5dc49b6f | 380a5dc49b6f | 已释放（+状态行） |
+| lead | .handover/STATE.md | 2026-12-11 17:55 | d31326addf9f | d31326addf9f | 已释放（+当前工作条） |
+> 2026-12-11 17:55 释放说明：6 文件已释放，current_hash 为改后最终值，无外部并发修改。readme-verify 58/0、node --check 过、快照 13 处同步无残留。全中性本地记录。
+
