@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { mkdtempSync, readFileSync, writeFileSync, existsSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import vm from 'node:vm'
 
 const dir = mkdtempSync(join(tmpdir(), 'selfnote-undo-'))
 process.env.DSH_MEMORY_DIR = dir
@@ -144,5 +145,55 @@ check('回滚失败要如实报，不能假装成功', () => {
   assert.ok(/写盘失败/.test(r.errors[0].error ?? ''))
 })
 
-console.log(`\n${pass} 项通过`)
+check('note 改动按 key + 原文快照回滚（A2）', () => {
+  undo.writeUndo([])
+  const calls = []
+  const notePool = [{ key: 'k-note', text: '改后文本', session: 'abc' }]
+  const io = {
+    readNotes: () => notePool.map((n) => ({ ...n })),
+    updateNote: (idx, text) => { calls.push(['note', idx, text]); notePool[idx].text = text; return { ok: true } },
+    setDreamStatus: (ids, status) => { calls.push(['dream', ids, status]); return { ok: true } },
+  }
+  undo.appendUndo([
+    { runId: 'rn', action: 'accept', source: 'dream', dreamId: 'dn1', target: { kind: 'note', id: 'k-note' }, before: { text: '原文快照' }, at: '2026-12-01T00:00:00Z' },
+  ])
+  const r = undo.revertRun({ runId: 'rn', io })
+  assert.equal(r.reverted, 1)
+  assert.deepEqual(calls[0], ['note', 0, '原文快照'])
+  assert.equal(notePool[0].text, '原文快照', 'note 正文回到改动前')
+  assert.deepEqual(calls[1], ['dream', ['dn1'], 'pending'])
+})
+
+console.log('6. A2 桥梁：recordChanges 的 beforeText → before.text 映射')
+
+check('note change 经真实 recordChanges 映射出 before.text，undo 可读回（A2 闭环桥梁）', () => {
+  // 用真实 lib/index.js 源码里的 recordChanges 函数，避免复制实现导致测试与生产脱节。
+  // 不动 lib/index.js 的 CRLF，也不走它的重依赖导入链：VM 里只剥出 recordChanges 这一个函数。
+  const src = readFileSync(new URL('../lib/index.js', import.meta.url), 'utf8')
+  const start = src.indexOf('function recordChanges(')
+  assert.ok(start >= 0, 'index.js 里应能找到 recordChanges')
+  // 参数本身是对象解构 `({ ... })`，第一个 `{` 属于参数，不是函数体；用 `) {` 定位函数体开口。
+  const bodyOpen = src.indexOf(') {', start)
+  assert.ok(bodyOpen >= 0, '应能定位 recordChanges 的函数体')
+  let depth = 0, end = -1
+  for (let i = bodyOpen + 2; i < src.length; i += 1) {
+    if (src[i] === '{') depth += 1
+    else if (src[i] === '}') { depth -= 1; if (depth === 0) { end = i + 1; break } }
+  }
+  assert.ok(end > start, 'recordChanges 函数体应完整')
+  const fnSrc = src.slice(start, end)
+  let recorded = null
+  const sandbox = { appendUndo: (entries) => { recorded = entries; return entries.length }, globalThis: null, Date }
+  vm.createContext(sandbox)
+  sandbox.globalThis = sandbox
+  vm.runInContext(fnSrc + '\nglobalThis.__fn = recordChanges', sandbox)
+  const n = sandbox.__fn({ runId: 'bridge-1', changes: [{ kind: 'note', id: 'k-note', beforeText: '原文快照' }], why: 'test', source: 'dream' })
+  assert.equal(n, 1, 'recordChanges 应记一条')
+  assert.equal(recorded.length, 1)
+  assert.equal(recorded[0].target.kind, 'note')
+  assert.equal(recorded[0].target.id, 'k-note')
+  assert.equal(recorded[0].before.text, '原文快照', 'beforeText 必须映射成 before.text，否则 undo 读不到原文快照')
+})
+
+console.log(pass + ' 项通过')
 process.exit(process.exitCode ?? 0)

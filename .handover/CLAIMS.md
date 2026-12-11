@@ -379,3 +379,52 @@
 | lead | .handover/STATE.md | 2026-12-11 18:14 | 1b0daa4d7a9f | 1b0daa4d7a9f | 已释放（审核批状态行 + 当前工作/阻塞/交接同步） |
 | lead | .handover/JOURNAL.md | 2026-12-11 18:14 | 44fb73b437c8 | 44fb73b437c8 | 已释放（+审核批状态行） |
 > 2026-12-11 18:14 释放说明：17 文件已释放，current_hash 为改后最终值，无外部并发修改；13 CS 纯 LF、TASKS/STATE/JOURNAL 纯 CRLF、REVIEW 纯 LF，行尾全部保持。
+## T29 U9：recover 摘要不一致时归档日志（2026-12-11 18:51 占用）
+
+任务：OW「我同意A」→ 只做 U9。recover() 摘要不一致分支 clearTx() 改为 renameSync 归档，同步修正 startup-recovery 第6项断言。不 bump / 不提交 / 不发布 / 记账到 awaiting-review。
+
+| Agent | 文件 | 开始 | last_written_hash | current_hash | 状态 |
+|---|---|---|---|---|---|
+| lead | lib/persona-tx.js | 2026-12-11 18:51 | 4d4b896a9245 | 8d5cfeee5071 | 已释放（U9 归档，pure LF） |
+| lead | tests/startup-recovery.mjs | 2026-12-11 18:51 | e337ebbcc375 | 7c9ce68e8038 | 已释放（第6项断言，pure LF） |
+> 2026-12-11 18:57 释放说明：2 文件已释放，current_hash 为改后最终值，无外部并发修改。TDD 红转绿 + 反向验证，npm test / privacy 3-3 215 文件 / 两文件 node --check 全绿，两文件 pure LF。未 bump / 未 commit / 未 push / 未发版，记账 CS-29（awaiting-review）。
+
+## T29 交接卡记账（2026-12-11 18:57 占用→释放）
+
+任务：T29/U9 交接卡记账（CS-29 / TASKS / STATE / JOURNAL / REVIEW 重生成）。全中性本地记录。
+
+| Agent | 文件 | 开始 | last_written_hash | current_hash | 状态 |
+|---|---|---|---|---|---|
+| lead | .handover/CHANGESETS/CS-dsh-selfnote-lead-20261211-29.md | 2026-12-11 18:57 | 0aebf9e1d3dc | 0aebf9e1d3dc | 已释放（新建，awaiting-review，pure LF 60 行） |
+| lead | .handover/REVIEW.md | 2026-12-11 18:57 | ae3d0031f349 | f5327549f11a | 已释放（重生成 25 条/1 待审，pure LF） |
+| lead | .handover/TASKS.md | 2026-12-11 18:57 | cfb3e01fb12c | 8043ab9adc26 | 已释放（+T29 行，pure CRLF） |
+| lead | .handover/STATE.md | 2026-12-11 18:57 | 1b0daa4d7a9f | 420960668d03 | 已释放（+T29 当前工作条 + last_updated，pure CRLF） |
+| lead | .handover/JOURNAL.md | 2026-12-11 18:57 | 44fb73b437c8 | 1d2abbf59c3b | 已释放（+T29/U9 状态行，pure CRLF） |
+> 2026-12-11 18:57 释放说明：5 交接卡文件已释放，current_hash 为改后最终值，无外部并发修改。CS-29/TASKS/STATE/JOURNAL pure CRLF 或 LF 各按原样保持，REVIEW 由 review.sh 重生成 pure LF。REVIEW 现 25 条变更集 / 1 待审（CS-29）。
+
+## A2+P1 实现（2026-12-11 19:10 占用→19:16 释放）
+任务：A2 撤销闭环（dream note/conflict 记账 + index 记账门 + undo note 回滚通道）+ P1 detect quote 透传。OW m15825 授权。
+
+| Agent | 文件 | 开始 | last_written_hash | current_hash | 状态 |
+|---|---|---|---|---|---|
+| lead | lib/dream.js | 2026-12-11 19:10 | fb7e6b6beae3 | c561a1ccfd06 | 已释放（CS-30 note/conflict 记账 + CS-31 detect quote，共享） |
+| lead | lib/index.js | 2026-12-11 19:10 | 19fb8f21fd2f | b9419e930ee8 | 已释放（CS-30 记账门，CRLF 5177/0 保持） |
+| lead | lib/undo.js | 2026-12-11 19:10 | 0fb0b1b99145 | 26c465dde398 | 已释放（CS-30 note 回滚通道） |
+| lead | tests/dream.mjs | 2026-12-11 19:10 | d7bdfe52a479 | 9c7b3a20c1f4 | 已释放（CS-30 A2a/b/c + CS-31 第6项，共享） |
+| lead | tests/undo.mjs | 2026-12-11 19:10 | 6956ba25cb80 | 79baf00f57cb | 已释放（CS-30 note 回滚项） |
+> 2026-12-11 19:16 释放说明：5 文件 current_hash 为改后最终值，无外部并发修改；lib/index.js CRLF 5177 bare LF 0 保持，其余纯 LF；五文件 node --check 全过。CS-30/CS-31 共享 lib/dream.js 与 tests/dream.mjs，一起审一起回滚。
+
+## 本批提交前复核 + 交接卡记账（2026-12-11 19:40 占用→19:46 释放）
+任务：reviewer 审 CS-29/30/31 → 修复 1 条 Important（A2 桥梁测试）→ 代填审核栏 → 交接卡同步 → 提交。OW m15989 授权。
+
+| Agent | 文件 | 开始 | last_written_hash | current_hash | 状态 |
+|---|---|---|---|---|---|
+| lead | tests/undo.mjs | 2026-12-11 19:40 | 79baf00f57cb | d874e058f88c | 已释放（+第6项桥梁测试，13项，pure LF） |
+| lead | .handover/CHANGESETS/CS-dsh-selfnote-lead-20261211-29.md | 2026-12-11 19:44 | 0aebf9e1d3dc | — | 已释放（status verified + 审核栏代填，pure LF） |
+| lead | .handover/CHANGESETS/CS-dsh-selfnote-lead-20261211-30.md | 2026-12-11 19:44 | 2ec6ddca067f | — | 已释放（status verified + 审核栏代填，pure LF） |
+| lead | .handover/CHANGESETS/CS-dsh-selfnote-lead-20261211-31.md | 2026-12-11 19:44 | 457416cb4d3c | — | 已释放（status verified + 审核栏代填，pure LF） |
+| lead | .handover/TASKS.md | 2026-12-11 19:44 | 8043ab9adc26 | — | 已释放（T29/30/31 verified，pure CRLF） |
+| lead | .handover/STATE.md | 2026-12-11 19:44 | 420960668d03 | — | 已释放（当前工作段 + last_updated，pure CRLF） |
+| lead | .handover/JOURNAL.md | 2026-12-11 19:44 | 1d2abbf59c3b | — | 已释放（+审核批段，pure CRLF） |
+| lead | .handover/REVIEW.md | 2026-12-11 19:45 | f5327549f11a | — | 已释放（重生成 27 条/0 待审，pure LF） |
+> 2026-12-11 19:46 释放说明：8 文件已释放，交接卡行尾保持原样；reviewer 裁定三 CS Ready to merge 无 Critical，1 条 Important 补测修复；npm test / privacy 3-3 / node --check 全绿。CS 的 current_hash 用 —（审核栏代填后重算无意义，以 commit 内容为准）。三 CS 一起提交，不 push / 不 bump / 不发布。

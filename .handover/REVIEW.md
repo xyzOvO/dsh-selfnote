@@ -1,8 +1,8 @@
 # REVIEW
 
-> 由 scripts/review.sh 生成，Agent 只读。生成时间：2026-12-11 18:24
+> 由 scripts/review.sh 生成，Agent 只读。生成时间：2026-12-11 19:45
 
-共 24 条变更集，其中 awaiting-review **0** 条。
+共 27 条变更集，其中 awaiting-review **0** 条。
 
 | 变更集 | Agent | 风险 | 状态 | 改动文件 | 验证命令 | 冲突 |
 |---|---|---|---|---|---|---|
@@ -30,3 +30,6 @@
 | CS-dsh-selfnote-lead-20261209-26 | lead | L1 | verified | lib/warm.js, lib/index.js, lib/rules.js, lib/pending.js, tests/warm.mjs, tests/injection-count.mjs, tests/rules.mjs, tests/pending.mjs | node tests/warm.mjs                 # 13 项 | - |
 | CS-dsh-selfnote-lead-20261209-27 | lead | L1 | verified | - | （缺验证命令） | - |
 | CS-dsh-selfnote-lead-20261211-28 | lead | L1 | verified | tests/readme-verify.mjs, <笔记库>/dsh-selfnote 插件 · 上下文快照.md | node tests/readme-verify.mjs          # 预期：结果：PASS 58 / FAIL 0（修复前 57/1） | - |
+| CS-dsh-selfnote-lead-20261211-29 | lead | L1 | verified | recover() | cd <dsh-selfnote 包目录> | - |
+| CS-dsh-selfnote-lead-20261211-30 | lead | L1 | verified | - | cd <dsh-selfnote 包目录> | - |
+| CS-dsh-selfnote-lead-20261211-31 | lead | L1 | verified | detectStaleCitations | cd <dsh-selfnote 包目录> | - |

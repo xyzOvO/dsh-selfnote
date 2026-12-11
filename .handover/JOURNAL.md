@@ -1,4 +1,26 @@
+## 2026-12-11T19:15Z | lead | eb7c125 | T30/T31 | A2 dream撤销闭环 + P1来源失效quote校验（OW「A2和P1也做了」）
+- OW m15825「A2和P1也做了，把待办全部解决掉」→ 两块串行实现（共享 lib/dream.js / lib/index.js / lib/undo.js，避免子代理写冲突），各记独立 CS。
+- T30/A2（CS-30）：dream apply 撤销闭环四层——note correct/merge 补 changes（beforeText 快照）、conflict 第一条落盘即记账、index 记账门 applied>0→changes.length>0、undo 补 note 回滚通道（key 寻址 + 原文写回，保 @session）。dreamId 随 changes 传递列遗留。
+- T31/P1（CS-31）：detectStaleCitations 透传 quote，会话命中但引文改过也降级；evidence 带 quote；无 quote 旧 fact 不变。存量 fact  citation 缺 quote、修复对老数据无感，补落库列遗留。
+- 门禁：node tests/dream.mjs（无断言失败）/ tests/undo.mjs 12 项 / npm test 全绿 / privacy 3-3 216 文件零命中 / 五文件 node --check；lib/index.js CRLF 5177 bare LF 0 保持。TDD 红转绿。不 bump / 不 commit / 不 push / 不发布。CS-30/CS-31 awaiting-review，共享 dream.js 与 tests/dream.mjs。
+
+## 2026-12-11T19:45Z | lead | eb7c125 | 审核批 | CS-29/30/31 独立评审通过 + 代填审核栏（OW 授权）
+
+- 授权：OW m15989「待审你帮我审查裁定，修复再次批审通过后提交」→ 派独立 reviewer 审工作区 diff（基线 eb7c125），审完由 lead 裁定、修复、代填审核栏、提交（push / 发版不动，需 OW 在场）。
+- 评审结论：三 CS 均 Ready to merge，无 Critical。1 条 Important（A2 桥梁 recordChanges 的 beforeText→before.text 映射缺独立测试）采纳并修复；2 条 Minor（conflict 部分失败终态、dreamId 测试落差）属已声明遗留，本批不动。
+- 修复：tests/undo.mjs 加第 6 项桥梁测试——VM 加载真实 recordChanges 源码、注入 appendUndo 桩，断言 before.text==='原文快照'；undo 12→13 项通过。踩坑：参数解构的 `{` 曾误当函数体起点，改用 `) {` 定位。
+- 门禁复跑：undo 13 项 / npm test exit 0 / privacy 3/3（218 文件零命中）/ 7 文件 node --check 全过 / lib/index.js CRLF 5177 bare LF 0 保持。
+- 记账：CS-29/30/31 status awaiting→verified + 审核栏四格代填（verified/execution 平时仅人可写，本次为明确授权例外）；TASKS T29/30/31 verified；STATE 当前工作段标记同步；REVIEW 重生成 27 条 / 0 待审。三 CS 共享 dream.js/tests/dream.mjs，一起提交。
+
 # JOURNAL
+
+## 2026-12-11T18:55Z | lead | eb7c125 | T29/U9 | recover() 摘要不一致时日志归档（OW「我同意A」）
+
+- 授权：OW m15706「我同意A」→ 方案 A 只做 U9，A2 / P1 本批不做。
+- 缺陷：T20 审查确认的 U9——`recover()` 摘要不一致分支直接 `clearTx()` 删日志，丢审计证据；旧测试第6项把「删日志」写成预期。
+- 修法：`lib/persona-tx.js` 该分支改 `renameSync` 归档 `persona.pending.mismatch-<ts>-<pid>.json`，归档失败留日志不删；TX 清空不重放。主路径（摘要一致重放 / quarantined / commitPersona / 三读入口 pending）不动。
+- 测试：`tests/startup-recovery.mjs` 第6项 TDD 红（0≠1）转绿，追加反向验证（重复恢复得 none、不重复归档）；8 组 C2 验收全绿。
+- 门禁：npm test 全绿 / privacy 3-3（215 文件零命中）/ 两文件 node --check / 纯 LF 无临时脚本残留。改 2 源文件 + 交接卡；不 bump / 不 commit / 不 push / 不发布。记账 CS-29（awaiting-review）。
 
 ## 2026-12-11T18:14Z | lead | 58906ea | 审核批 | 13 条变更集批量审核通过 + T28 提交（OW 授权代填）
 

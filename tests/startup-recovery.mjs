@@ -15,7 +15,7 @@
  */
 import assert from 'node:assert/strict'
 import { EventEmitter } from 'node:events'
-import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { spawn } from 'node:child_process'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -41,6 +41,9 @@ function clear() {
   rmSync(lockPath, { recursive: true, force: true })
   rmSync(txPath, { force: true })
   rmSync(evidencePath, { recursive: true, force: true })
+  for (const f of readdirSync(dir)) {
+    if (f.startsWith('persona.pending.mismatch-')) rmSync(join(dir, f), { force: true })
+  }
   tx.setRecoveryPending(false)
 }
 
@@ -171,9 +174,9 @@ await ok('5. 下次保存：锁内恢复成功后清 pending', async () => {
   assert.equal(existsSync(lockPath), false, '保存完要放锁')
 })
 
-await ok('6. rolled-back：摘要不一致只删日志、没碰 used，pending 保留', async () => {
+await ok('6. rolled-back：摘要不一致日志归档保留、TX 清空、没碰 used、pending 保留', async () => {
   clear()
-  // 日志写的是错的 persona 摘要 → recover() 走 rolled-back 分支（persona-tx.js:372-374）
+  // 日志写的是错的 persona 摘要 → recover() 走 rolled-back 分支（persona-tx.js:386-389）
   tx.beginTx({
     txId: 'tx-rolled-back',
     at: new Date().toISOString(),
@@ -187,7 +190,14 @@ await ok('6. rolled-back：摘要不一致只删日志、没碰 used，pending �
   assert.equal(r.action, 'rolled-back')
   assert.equal(r.determinate, false, 'rolled-back 不是确定状态')
   assert.equal(tx.getRecoveryPending(), true, 'used 没被重放，pending 必须保留')
-  assert.equal(existsSync(txPath), false, 'rolled-back 仍会清日志')
+  assert.equal(existsSync(txPath), false, '归档后 TX_PATH 必须清空（不能无限重放）')
+  const archived = readdirSync(dir).filter((f) => f.startsWith('persona.pending.mismatch-'))
+  assert.equal(archived.length, 1, '摘要不一致的日志必须归档保留，不能删证据')
+  const saved = readFileSync(join(dir, archived[0]), 'utf8')
+  assert.ok(saved.includes('deadbeef-not-the-real-sha'), '归档内容必须是原始日志，不能是空壳')
+  const again = tx.recoverOnStartupSync()
+  assert.equal(again.action, 'none', '归档后 TX_PATH 已清空，重复恢复不重放')
+  assert.equal(readdirSync(dir).filter((f) => f.startsWith('persona.pending.mismatch-')).length, 1, '重复恢复不重复归档')
   clear()
 })
 

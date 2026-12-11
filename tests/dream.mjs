@@ -98,14 +98,24 @@ const iso = (daysAgo) => new Date(Date.now() - daysAgo * DAY).toISOString().slic
 const staleFacts = [
   { id: 'f-stale', text: '某事实', status: 'approved', citation: { sessionId: 'gone', index: 1 } },
   { id: 'f-ok', text: '另一事实', status: 'approved', citation: { sessionId: 'alive', index: 2 } },
+  // P1：会话还在，但引文（quote）已被改过 —— 必须也算失效
+  { id: 'f-quote-stale', text: '引文被改', status: 'approved', citation: { sessionId: 'alive', index: 3, quote: '原话A' } },
 ]
-const fakeCheck = (c) => ({ ok: c.sessionId === 'alive', error: c.sessionId === 'alive' ? '' : '找不到会话' })
+const fakeCheck = (c) => {
+  if (c.sessionId !== 'alive') return { ok: false, error: '找不到会话' }
+  if (c.quote && c.quote !== '原话B') return { ok: false, error: '原话或引文已变更' }
+  return { ok: true }
+}
 const stale = dream.detectStaleCitations({ facts: staleFacts, sessions: [], checkCitation: fakeCheck })
-assert.equal(stale.length, 1, '只有引文核不回的那条进报告')
-assert.equal(stale[0].action, 'downgrade', '引用失效只降级，不删除')
-assert.equal(stale[0].target.id, 'f-stale')
-assert.match(stale[0].reason, /证据/, '理由要说清是证据问题')
-console.log('6. 引用失效 → downgrade，理由含证据，不删')
+assert.equal(stale.length, 2, '会话找不到 + 引文改过，两条都进报告')
+const staleBySession = stale.find((r) => r.target.id === 'f-stale')
+const staleByQuote = stale.find((r) => r.target.id === 'f-quote-stale')
+assert.equal(staleBySession?.action, 'downgrade', '引用失效只降级，不删除')
+assert.match(staleBySession?.reason ?? '', /证据/, '理由要说清是证据问题')
+assert.ok(staleByQuote, 'P1：会话命中但引文改过，必须报失效')
+assert.equal(staleByQuote.evidence.quote, '原话A', 'P1：evidence 必须带 quote')
+assert.match(staleByQuote.reason, /引文|原话/, 'P1：理由要点明是引文问题')
+console.log('6. 引用失效 → downgrade；P1 引文改过也降级')
 
 /* ---------------- 7. 过期：approved + 超 180 天 + 时效词，不看 heat ---------------- */
 
@@ -572,5 +582,54 @@ const rLegacy = dream.applyDreams({ ids: ['aaaaaaaaaaa8'], apply: { setFactText:
 assert.equal(rLegacy.applied, 1, '旧结构条目不应因新字段失效')
 console.log('25e. 旧 dreams 条目无新字段仍可 apply')
 
+/* ---------------- A2：note/conflict 改动必须记账（否则撤销时无法回滚） ---------------- */
+
+const notePoolA2 = [{ key: 'k-undo', text: '自述原文甲', session: '' }]
+dream.writeDreams([baseA({ dream_id: 'aaaaaaaaaaaN1', action: 'correct', target: { kind: 'note', key: 'k-undo' }, new: '自述改后乙' })])
+const rNoteC = dream.applyDreams({
+  ids: ['aaaaaaaaaaaN1'],
+  apply: {
+    readNotes: () => notePoolA2.map((n) => ({ ...n })),
+    updateNote: (idx, text) => { notePoolA2[idx].text = text; return { ok: true } },
+  },
+})
+assert.equal(rNoteC.applied, 1, 'A2 note correct 成功')
+const nc = rNoteC.changes.find((c) => c.kind === 'note' && c.id === 'k-undo')
+assert.ok(nc, 'A2 note correct 必须产出 change')
+assert.equal(nc.beforeText, '自述原文甲', 'A2 note change 带原文快照供回滚')
+console.log('A2a. note correct 产出可回滚 change')
+
+notePoolA2[0].text = '自述改后乙'
+dream.writeDreams([baseA({ dream_id: 'aaaaaaaaaaaN2', action: 'merge', target: { kind: 'note', key: 'k-undo' }, new: '自述保留丙' })])
+const rNoteM = dream.applyDreams({
+  ids: ['aaaaaaaaaaaN2'],
+  apply: {
+    readNotes: () => notePoolA2.map((n) => ({ ...n })),
+    updateNote: (idx, text) => { notePoolA2[idx].text = text; return { ok: true } },
+  },
+})
+assert.equal(rNoteM.applied, 1, 'A2 note merge 成功')
+const nm = rNoteM.changes.find((c) => c.kind === 'note' && c.id === 'k-undo')
+assert.ok(nm, 'A2 note merge 必须产出 change')
+assert.equal(nm.beforeText, '自述改后乙', 'A2 note merge change 带原文快照')
+console.log('A2b. note merge 产出可回滚 change')
+
+// conflict 部分失败：第一条 stale retire 已落盘，第二条 fresh approve 失败 —— 已落盘的必须记账
+memory.writeFacts([mkFactA('f-cf-stale', '旧说法'), mkFactA('f-cf-fresh', '新说法')])
+dream.writeDreams([baseA({
+  dream_id: 'aaaaaaaaaaaC1', action: 'conflict', oldExpired: true,
+  target: { kind: 'fact', id: 'f-cf-stale' }, conflictWith: '新说法',
+})])
+const rCf = dream.applyDreams({
+  ids: ['aaaaaaaaaaaC1'],
+  apply: {
+    readFacts: () => [mkFactA('f-cf-stale', '旧说法'), { ...mkFactA('f-cf-fresh', '新说法'), status: 'candidate' }],
+    setFactStatus: (id, status) => ({ ok: id !== 'f-cf-fresh', ...(id === 'f-cf-fresh' ? { error: '第二条写失败' } : {}) }),
+  },
+})
+assert.equal(rCf.failed, 1, 'conflict 第二条写失败 → failed')
+assert.equal(rCf.changes.length, 1, 'A2 conflict 第一条已落盘的 retire 必须仍记账')
+assert.equal(rCf.changes[0]?.id, 'f-cf-stale', '记账的是已落盘那条')
+console.log('A2c. conflict 部分失败时已落盘改动仍记账')
 
 process.exit(0)
