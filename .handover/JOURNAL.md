@@ -452,3 +452,11 @@
 - 权威源确认：publish 返回「being processed」后轮询版本端点，latest=0.16.22 / gitHead `5d0d44e` / shasum `be116bbc318e6e49cfc53aa3cfca8b20718258fb` / integrity `sha512-qXEU3xsp0Opf9iD5DtvDlu/mWupUmsoggF6VgttMyDLgE8ivH0ZQ9ZAjv3w1uj7Joa/RGZYT4S8nRXEL6YARpA==` / unpackedSize 1155318。
 - 四样齐：commit `5d0d44e` / tag `v0.16.22` / GitHub Release / npm `0.16.22`=latest。CS-23/24/25 审核栏与 execution 留空（仅人可写）。隐私红线全守：release notes 中性、pack 零敏感、privacy 零命中、git -c 身份。
 
+
+## 2026-12-11T20:20Z | lead | 489a5ef | T28/T29/T30/T31 | 发版 0.16.25（OW「提交推送发布」+ 确认执行）
+- 版本 0.16.24→0.16.25 两处一致（package.json / README 徽章）；无 VERSION 文件、无 CHANGELOG。
+- 发布前门禁全绿：npm test 79 节点 / readme-verify 58-0 / version 三处 / privacy 3/3 218 文件 / npm pack 46 文件；预检报告四块 + 唯一确认点，OW 明确同意后执行。
+- 精确 add：T21 措辞清理 2 文件 commit 29ac132；版本 bump 2 文件 commit 489a5ef（禁 -A）。annotated tag v0.16.25（tag object 71f5fa0 指向 489a5ef）；git push origin main:main（dde5086..489a5ef）+ git push origin v0.16.25，ls-remote 确认 main=489a5ef、tag=71f5fa0。
+- GitHub Release：https://github.com/xyzOvO/dsh-selfnote/releases/tag/v0.16.25 （notes 中性，只写三条内部机制修复）。
+- npm：用户级 .npmrc 的 Automation Token 生效，whoami=xyz66；npm publish --registry=https://registry.npmjs.org/ 一次成功、无 EOTP。权威源轮询：publish 后约 3 分钟 latest 从 0.16.24 翻转为 0.16.25，gitHead 489a5efd8cc824def79e0915609ed848156ce9c2 / shasum 026dabb6ec18f9f5382cc4e6540bede96d57b630 / integrity sha512-QEMhA+wslGYa9laxFLecOujNFtG51HtAnsEk4HJrFc/cHnQ4U1veSg8ohOKP8Z+42YTBMxwwn0ioWHdz4ljzXQ== / unpackedSize 1161444 / 46 文件 / tarball HTTP 200。
+- 四样齐：commit 489a5ef / tag v0.16.25 / GitHub Release / npm 0.16.25=latest。本版含 T28/T29/T30/T31 四条机制修复（U9 恢复日志归档 / A2 dream 撤销闭环 / P1 引文失效校验 / T28 快照断言去写死版本号）。回滚预案：npm deprecate/unpublish（48h 窗口）→ git revert → 重发补丁。未观察生产错误率窗口。

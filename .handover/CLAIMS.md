@@ -436,3 +436,14 @@
 |---|---|---|---|---|---|
 | lead | .handover/TASKS.md | 2026-12-11 19:55 | — | — | 已释放（T21 状态栏 verified，pure CRLF 保持） |
 > 2026-12-11 19:55 释放说明：仅改 TASKS.md 一行措辞，CRLF 保持；不 bump / 不 push / 不发布。
+
+## 发版 0.16.25 回填（2026-12-11 20:20 占用→释放）
+任务：OW「提交推送发布」+ 确认执行。四样齐后回填交接卡（STATE/JOURNAL/TASKS/CLAIMS），纯文档改动，byte-level CRLF 保持。
+
+| Agent | 文件 | 开始 | last_written_hash | current_hash | 状态 |
+|---|---|---|---|---|---|
+| lead | .handover/STATE.md | 2026-12-11 20:20 | — | — | 已释放（发版 0.16.25 记录，pure CRLF 保持） |
+| lead | .handover/JOURNAL.md | 2026-12-11 20:20 | — | — | 已释放（追加发版条，pure CRLF 保持） |
+| lead | .handover/TASKS.md | 2026-12-11 20:20 | — | — | 已释放（T28/29/30/31 备注随版，pure CRLF 保持） |
+| lead | .handover/CLAIMS.md | 2026-12-11 20:20 | — | — | 已释放（本条，pure CRLF 保持） |
+> 2026-12-11 20:20 释放说明：四样齐（commit 489a5ef / tag v0.16.25 / GitHub Release / npm 0.16.25=latest），权威源翻转实测。四文件 byte-level 替换，CRLF 逐行保持。
