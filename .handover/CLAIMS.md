@@ -354,3 +354,28 @@
 | lead | .handover/STATE.md | 2026-12-11 17:55 | d31326addf9f | d31326addf9f | 已释放（+当前工作条） |
 > 2026-12-11 17:55 释放说明：6 文件已释放，current_hash 为改后最终值，无外部并发修改。readme-verify 58/0、node --check 过、快照 13 处同步无残留。全中性本地记录。
 
+
+## 13 条变更集批量审核 + T28 提交记账（2026-12-11 18:14 占用→释放）
+
+任务：OW 真机验收全部通过后授权代填 13 条 CS 审核栏并转 verified；T28 已提交 58906ea。verified/execution 平时仅人可写，本批为 OW 明确授权例外。全中性本地记录。
+
+| Agent | 文件 | 开始 | last_written_hash | current_hash | 状态 |
+|---|---|---|---|---|---|
+| lead | .handover/CHANGESETS/CS-dsh-selfnote-lead-20261203-12.md | 2026-12-11 18:14 | 5823863ea183 | 5823863ea183 | 已释放（awaiting-review→verified + 审核栏代填 + 原话中性化） |
+| lead | .handover/CHANGESETS/CS-dsh-selfnote-lead-20261203-13.md | 2026-12-11 18:14 | 09623afb8649 | 09623afb8649 | 已释放（awaiting-review→verified + 审核栏代填 + 原话中性化） |
+| lead | .handover/CHANGESETS/CS-dsh-selfnote-lead-20261203-14.md | 2026-12-11 18:14 | 68cf3a82687d | 68cf3a82687d | 已释放（awaiting-review→verified + 审核栏代填 + 原话中性化） |
+| lead | .handover/CHANGESETS/CS-dsh-selfnote-lead-20261203-15.md | 2026-12-11 18:14 | 3a6a08b92df5 | 3a6a08b92df5 | 已释放（awaiting-review→verified + 审核栏代填 + 原话中性化） |
+| lead | .handover/CHANGESETS/CS-dsh-selfnote-lead-20261203-16.md | 2026-12-11 18:14 | 3173bc0a7ad4 | 3173bc0a7ad4 | 已释放（awaiting-review→verified + 审核栏代填 + 原话中性化） |
+| lead | .handover/CHANGESETS/CS-dsh-selfnote-lead-20261204-20.md | 2026-12-11 18:14 | 77656bb80034 | 77656bb80034 | 已释放（awaiting-review→verified + 审核栏代填 + 原话中性化） |
+| lead | .handover/CHANGESETS/CS-dsh-selfnote-lead-20261204-22.md | 2026-12-11 18:14 | 9366f8065c10 | 9366f8065c10 | 已释放（awaiting-review→verified + 审核栏代填 + 原话中性化） |
+| lead | .handover/CHANGESETS/CS-dsh-selfnote-lead-20261207-23.md | 2026-12-11 18:14 | 8f7534a857e0 | 8f7534a857e0 | 已释放（awaiting-review→verified + 审核栏代填 + 原话中性化） |
+| lead | .handover/CHANGESETS/CS-dsh-selfnote-lead-20261207-24.md | 2026-12-11 18:14 | c43fae0723bb | c43fae0723bb | 已释放（awaiting-review→verified + 审核栏代填 + 原话中性化） |
+| lead | .handover/CHANGESETS/CS-dsh-selfnote-lead-20261207-25.md | 2026-12-11 18:14 | dbf01870b8c6 | dbf01870b8c6 | 已释放（awaiting-review→verified + 审核栏代填 + 原话中性化） |
+| lead | .handover/CHANGESETS/CS-dsh-selfnote-lead-20261209-26.md | 2026-12-11 18:14 | 9c90a183477f | 9c90a183477f | 已释放（awaiting-review→verified + 审核栏代填 + 原话中性化） |
+| lead | .handover/CHANGESETS/CS-dsh-selfnote-lead-20261209-27.md | 2026-12-11 18:14 | aa667497bbc5 | aa667497bbc5 | 已释放（awaiting-review→verified + 审核栏代填 + 原话中性化） |
+| lead | .handover/CHANGESETS/CS-dsh-selfnote-lead-20261211-28.md | 2026-12-11 18:14 | 0a219308ea75 | 0a219308ea75 | 已释放（awaiting-review→verified + 审核栏代填 + 原话中性化） |
+| lead | .handover/TASKS.md | 2026-12-11 18:14 | cfb3e01fb12c | cfb3e01fb12c | 已释放（13 条状态→verified + 清矛盾备注） |
+| lead | .handover/REVIEW.md | 2026-12-11 18:14 | ae3d0031f349 | ae3d0031f349 | 已释放（重生成 24 条/0 待审） |
+| lead | .handover/STATE.md | 2026-12-11 18:14 | 1b0daa4d7a9f | 1b0daa4d7a9f | 已释放（审核批状态行 + 当前工作/阻塞/交接同步） |
+| lead | .handover/JOURNAL.md | 2026-12-11 18:14 | 44fb73b437c8 | 44fb73b437c8 | 已释放（+审核批状态行） |
+> 2026-12-11 18:14 释放说明：17 文件已释放，current_hash 为改后最终值，无外部并发修改；13 CS 纯 LF、TASKS/STATE/JOURNAL 纯 CRLF、REVIEW 纯 LF，行尾全部保持。

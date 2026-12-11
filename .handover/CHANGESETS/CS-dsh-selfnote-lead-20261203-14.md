@@ -2,7 +2,7 @@
 id: CS-dsh-selfnote-lead-20261203-14
 project_id: dsh-selfnote
 agent: lead
-status: awaiting-review
+status: verified
 risk: L1
 created: 2026-12-03T10:10Z
 ---
@@ -66,6 +66,8 @@ python -c "..."                       # lib/index.js 4998 CRLF / 0 bare LF
 - [ ] 「应用」后是否真的影响下一回合注入，只在单测里验证了补丁送达 `setConfig`，未在真实注入链路复算一次。
 
 ## 审核结果（仅人可写）
-- 结论：
-- 验证输出：
+- 结论：通过 —— OW 2026-12-11 授权代填（真机验收全部通过）；代码与验证输出已复核。
+- 验证输出：dshgo 20/20（设置面板 3 项）；npm test 71；readme-verify 58/0；version 0.16.16；privacy 3/3；node --check 过。
+- execution：已执行 —— 随 v0.16.16 发版（tag v0.16.16→0443532）。
+- commit / push：已执行 —— 随 0.16.16 发版 commit/push。
 

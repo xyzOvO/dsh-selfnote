@@ -1,10 +1,8 @@
 # REVIEW
 
-> 由 scripts/review.sh 生成，Agent 只读。生成时间：2026-12-11 18:03
+> 由 scripts/review.sh 生成，Agent 只读。生成时间：2026-12-11 18:24
 
-共 24 条变更集，其中 awaiting-review **13** 条。
-
-**待审队列已满（超过 3 条），先清队列再接新任务。**
+共 24 条变更集，其中 awaiting-review **0** 条。
 
 | 变更集 | Agent | 风险 | 状态 | 改动文件 | 验证命令 | 冲突 |
 |---|---|---|---|---|---|---|
@@ -19,16 +17,16 @@
 | CS-dsh-selfnote-lead-20261202-09 | lead | L1 | verified | lib/web-page.js, lib/index.js, lib/client.js, tests/api.mjs, tests/web-page.mjs, README.md, tests/readme-verify.mjs | // lib/index.js | - |
 | CS-dsh-selfnote-lead-20261202-10 | lead | L1 | verified | lib/index.js, lib/analyze.js, tests/extract-material.mjs, package.json, README.md, tests/readme-verify.mjs, .handover/TASKS.md | // lib/index.js —— extractHandler 里多一个动作 | - |
 | CS-dsh-selfnote-lead-20261202-11 | lead | L1 | verified | lib/undo.js, lib/index.js, tests/undo-lock.mjs, package.json, README.md, tests/readme-verify.mjs | // lib/undo.js —— 账本也要一把锁：读全量、改、整份写回必须是一段 | - |
-| CS-dsh-selfnote-lead-20261203-12 | lead | L1 | awaiting-review | lib/dshgo.js, lib/index.js, package.json, tests/dshgo.mjs, README.md, tests/readme-verify.mjs | // lib/index.js —— 只有装了桥接的主机才进这段 | - |
-| CS-dsh-selfnote-lead-20261203-13 | lead | L1 | awaiting-review | - | let tries = 0            // 退避：1ms 起、每次加一、封顶 15ms | - |
-| CS-dsh-selfnote-lead-20261203-14 | lead | L1 | awaiting-review | lib/dshgo.js, lib/index.js, package.json, tests/dshgo.mjs, README.md, tests/readme-verify.mjs | // lib/dshgo.js —— 设置面板读开关、写补丁 | - |
-| CS-dsh-selfnote-lead-20261203-15 | lead | L1 | awaiting-review | lib/dshgo.js, package.json, tests/dshgo.mjs, README.md, tests/readme-verify.mjs | // lib/dshgo.js —— 删除整块 | - |
-| CS-dsh-selfnote-lead-20261203-16 | lead | L1 | awaiting-review | lib/dshgo.js, package.json, tests/dshgo.mjs, README.md, tests/readme-verify.mjs | cd <dsh-selfnote 包目录> | - |
-| CS-dsh-selfnote-lead-20261204-20 | lead | L1 | awaiting-review | lib/client.js, lib/persona-tx.js, lib/index.js, tests/client-state.mjs, tests/startup-recovery.mjs, package.json, README.md, tests/readme-verify.mjs | cd <dsh-selfnote 包目录> | - |
-| CS-dsh-selfnote-lead-20261204-22 | lead | L1 | awaiting-review | lib/review.js, tests/review.mjs | cd <dsh-selfnote 包目录> | - |
-| CS-dsh-selfnote-lead-20261207-23 | lead | L1 | awaiting-review | lib/rules.js, lib/rule-match.js, lib/index.js, tools/export_rules.mjs, tools/import_rules.mjs, tests/rules.mjs, tests/rule-match.mjs, tests/rules-io.mjs, tests/rules-integration.mjs, tests/api.mjs, tests/readme-verify.mjs, README.md, package.json | node tests/rules.mjs && node tests/rule-match.mjs && node tests/rules-io.mjs && node tests/rules-integration.mjs && npm test && node tests/api.mjs && node tests/readme-verify.mjs && node tests/privacy.mjs | - |
-| CS-dsh-selfnote-lead-20261207-24 | lead | L1 | awaiting-review | lib/snapshot.js, tools/daily-sync.mjs, lib/rules-http.js, lib/index.js, lib/client.js, tests/snapshot.mjs, tests/api.mjs, package.json | node tests/snapshot.mjs && node tests/daily-sync.mjs && node tests/rules-http.mjs && npm test && node tests/api.mjs && node tests/readme-verify.mjs && node tests/version.mjs && node tests/privacy.mjs && node tests/client-state.mjs | - |
-| CS-dsh-selfnote-lead-20261207-25 | lead | L1 | awaiting-review | lib/index.js, lib/rules.js, lib/rules-http.js, tools/daily-sync.mjs, tests/twomode.mjs, tests/rules.mjs, tests/rules-http.mjs, lib/client.js, README.md | npm test                       # 全量，全绿 | - |
-| CS-dsh-selfnote-lead-20261209-26 | lead | L1 | awaiting-review | lib/warm.js, lib/index.js, lib/rules.js, lib/pending.js, tests/warm.mjs, tests/injection-count.mjs, tests/rules.mjs, tests/pending.mjs | node tests/warm.mjs                 # 13 项 | - |
-| CS-dsh-selfnote-lead-20261209-27 | lead | L1 | awaiting-review | - | （缺验证命令） | - |
-| CS-dsh-selfnote-lead-20261211-28 | lead | L1 | awaiting-review | tests/readme-verify.mjs, <笔记库>/dsh-selfnote 插件 · 上下文快照.md | node tests/readme-verify.mjs          # 预期：结果：PASS 58 / FAIL 0（修复前 57/1） | - |
+| CS-dsh-selfnote-lead-20261203-12 | lead | L1 | verified | lib/dshgo.js, lib/index.js, package.json, tests/dshgo.mjs, README.md, tests/readme-verify.mjs | // lib/index.js —— 只有装了桥接的主机才进这段 | - |
+| CS-dsh-selfnote-lead-20261203-13 | lead | L1 | verified | - | let tries = 0            // 退避：1ms 起、每次加一、封顶 15ms | - |
+| CS-dsh-selfnote-lead-20261203-14 | lead | L1 | verified | lib/dshgo.js, lib/index.js, package.json, tests/dshgo.mjs, README.md, tests/readme-verify.mjs | // lib/dshgo.js —— 设置面板读开关、写补丁 | - |
+| CS-dsh-selfnote-lead-20261203-15 | lead | L1 | verified | lib/dshgo.js, package.json, tests/dshgo.mjs, README.md, tests/readme-verify.mjs | // lib/dshgo.js —— 删除整块 | - |
+| CS-dsh-selfnote-lead-20261203-16 | lead | L1 | verified | lib/dshgo.js, package.json, tests/dshgo.mjs, README.md, tests/readme-verify.mjs | cd <dsh-selfnote 包目录> | - |
+| CS-dsh-selfnote-lead-20261204-20 | lead | L1 | verified | lib/client.js, lib/persona-tx.js, lib/index.js, tests/client-state.mjs, tests/startup-recovery.mjs, package.json, README.md, tests/readme-verify.mjs | cd <dsh-selfnote 包目录> | - |
+| CS-dsh-selfnote-lead-20261204-22 | lead | L1 | verified | lib/review.js, tests/review.mjs | cd <dsh-selfnote 包目录> | - |
+| CS-dsh-selfnote-lead-20261207-23 | lead | L1 | verified | lib/rules.js, lib/rule-match.js, lib/index.js, tools/export_rules.mjs, tools/import_rules.mjs, tests/rules.mjs, tests/rule-match.mjs, tests/rules-io.mjs, tests/rules-integration.mjs, tests/api.mjs, tests/readme-verify.mjs, README.md, package.json | node tests/rules.mjs && node tests/rule-match.mjs && node tests/rules-io.mjs && node tests/rules-integration.mjs && npm test && node tests/api.mjs && node tests/readme-verify.mjs && node tests/privacy.mjs | - |
+| CS-dsh-selfnote-lead-20261207-24 | lead | L1 | verified | lib/snapshot.js, tools/daily-sync.mjs, lib/rules-http.js, lib/index.js, lib/client.js, tests/snapshot.mjs, tests/api.mjs, package.json | node tests/snapshot.mjs && node tests/daily-sync.mjs && node tests/rules-http.mjs && npm test && node tests/api.mjs && node tests/readme-verify.mjs && node tests/version.mjs && node tests/privacy.mjs && node tests/client-state.mjs | - |
+| CS-dsh-selfnote-lead-20261207-25 | lead | L1 | verified | lib/index.js, lib/rules.js, lib/rules-http.js, tools/daily-sync.mjs, tests/twomode.mjs, tests/rules.mjs, tests/rules-http.mjs, lib/client.js, README.md | npm test                       # 全量，全绿 | - |
+| CS-dsh-selfnote-lead-20261209-26 | lead | L1 | verified | lib/warm.js, lib/index.js, lib/rules.js, lib/pending.js, tests/warm.mjs, tests/injection-count.mjs, tests/rules.mjs, tests/pending.mjs | node tests/warm.mjs                 # 13 项 | - |
+| CS-dsh-selfnote-lead-20261209-27 | lead | L1 | verified | - | （缺验证命令） | - |
+| CS-dsh-selfnote-lead-20261211-28 | lead | L1 | verified | tests/readme-verify.mjs, <笔记库>/dsh-selfnote 插件 · 上下文快照.md | node tests/readme-verify.mjs          # 预期：结果：PASS 58 / FAIL 0（修复前 57/1） | - |

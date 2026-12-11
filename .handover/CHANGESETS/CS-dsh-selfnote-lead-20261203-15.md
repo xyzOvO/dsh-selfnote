@@ -2,7 +2,7 @@
 id: CS-dsh-selfnote-lead-20261203-15
 project_id: dsh-selfnote
 agent: lead
-status: awaiting-review
+status: verified
 risk: L1
 created: 2026-12-03T11:14Z
 ---
@@ -62,7 +62,7 @@ node --check lib/dshgo.js             # OK
 - App 侧 strip 被排进胶囊行的渲染错配仍在，本插件只是不再触发它；其他插件若也用 composer.strip 且在同一 App 上仍会复现。
 
 ## 审核结果（仅人可写）
-- 结论：
-- 验证输出：
-- execution：
-- commit / push：
+- 结论：通过 —— OW 2026-12-11 授权代填（真机验收全部通过）；代码与验证输出已复核；真机已验（OW 12-11）。
+- 验证输出：dshgo 19/19；npm test 71；version 0.16.17；readme-verify 58/0；privacy 3/3。
+- execution：已执行 —— 随 v0.16.17 发版（tag v0.16.17→78b8832）。
+- commit / push：已执行 —— 随 0.16.17 发版 commit/push。

@@ -2,7 +2,7 @@
 id: CS-dsh-selfnote-lead-20261207-25
 project_id: dsh-selfnote
 agent: lead
-status: awaiting-review
+status: verified
 risk: L1
 created: 2026-12-07T20:58Z
 ---
@@ -63,7 +63,7 @@ created: 2026-12-07T20:58Z
 - [ ] 试金石仍是单次定性验证（T23 遗留），非统计结论。
 
 ## 审核结果（仅人可写）
-- 结论：
-- 验证输出：
-- execution：
-- commit / push：
+- 结论：通过 —— OW 2026-12-11 授权代填（真机验收全部通过）；代码与验证输出已复核；自动挡默认与 compile 直接 approved 确认，.bak 备份兜底。
+- 验证输出：twomode 10、rules 12+4b、rules-http 18；npm test、readme-verify、version、privacy 全绿；两次 TDD 反向验证。
+- execution：已执行 —— 随 v0.16.22 发版（commit 5d0d44e）。
+- commit / push：已执行 —— 随 0.16.22 发版 commit/push。

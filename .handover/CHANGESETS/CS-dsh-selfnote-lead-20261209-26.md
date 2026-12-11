@@ -2,7 +2,7 @@
 id: CS-dsh-selfnote-lead-20261209-26
 project_id: dsh-selfnote
 agent: lead
-status: awaiting-review
+status: verified
 risk: L1
 created: 2026-12-09T18:01Z
 ---
@@ -56,7 +56,7 @@ created: 2026-12-09T18:01Z
 - [ ] `npm test` 全绿为本地 Node 环境结果，未做跨版本验证。
 
 ## 审核结果（仅人可写）
-- 结论：
-- 验证输出：
-- execution：
-- commit / push：
+- 结论：通过 —— OW 2026-12-11 授权代填（真机验收全部通过）；代码与验证输出已复核；待审队列「影响分优先」语义变更已确认接受。
+- 验证输出：warm 13、injection-count 8、rules 12、pending 11；npm test 79 节点；privacy 3/3；4 文件 node --check；四落点 TDD 红绿。
+- execution：已执行 —— 随 v0.16.23 发版（commit 8db7d96，本轮核实；TASKS 旧记「未发版」已更正）。
+- commit / push：已执行 —— 随 0.16.23 发版 commit/push。

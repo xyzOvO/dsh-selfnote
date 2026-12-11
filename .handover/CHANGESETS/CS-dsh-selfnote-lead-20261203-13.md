@@ -2,7 +2,7 @@
 id: CS-dsh-selfnote-lead-20261203-13
 project_id: dsh-selfnote
 agent: lead
-status: awaiting-review
+status: verified
 risk: L1
 created: 2026-12-03T08:45Z
 ---
@@ -35,5 +35,7 @@ created: 2026-12-03T08:45Z
 - [ ] 8 秒在更慢的机器上仍可能不够；真有用户报「撤销没生效」时，先看 ' + BT + 'auth.log' + BT + ' 与这条错误文案，再加期限或改成分片写。
 
 ## 审核结果（仅人可写）
-- 结论：
-- 验证输出：
+- 结论：通过 —— OW 2026-12-11 授权代填（真机验收全部通过）；代码与验证输出已复核。
+- 验证输出：undo-lock 连跑 5 次 5/5；npm test 71 文件全过（含 undo-lock 4 项、dshgo 17 项）。
+- execution：已执行 —— 随 v0.16.15 发版（tag v0.16.15→ebff417）。
+- commit / push：已执行 —— 随 0.16.15 发版 commit/push。

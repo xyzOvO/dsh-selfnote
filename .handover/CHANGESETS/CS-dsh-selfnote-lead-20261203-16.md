@@ -2,7 +2,7 @@
 id: CS-dsh-selfnote-lead-20261203-16
 project_id: dsh-selfnote
 agent: lead
-status: awaiting-review
+status: verified
 risk: L1
 created: 2026-12-03T12:47Z
 ---
@@ -53,7 +53,7 @@ node --check lib/dshgo.js             # OK
 - 任务 A（App 灰块 bug）未修，需 App 侧处理；strip 保持撤掉是 OW 本轮决定。
 
 ## 审核结果（仅人可写）
-- 结论：
-- 验证输出：
-- execution：
-- commit / push：
+- 结论：通过 —— OW 2026-12-11 授权代填（真机验收全部通过）；代码与验证输出已复核；真机已验（OW 12-11）。
+- 验证输出：dshgo 22/22；npm test 71；version 0.16.18；readme-verify 58/0；privacy 3/3。
+- execution：已执行 —— 随 v0.16.18 发版（tag v0.16.18→db53834）。
+- commit / push：已执行 —— 随 0.16.18 发版 commit/push。

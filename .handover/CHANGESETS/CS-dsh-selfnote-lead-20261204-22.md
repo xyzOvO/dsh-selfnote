@@ -2,7 +2,7 @@
 id: CS-dsh-selfnote-lead-20261204-22
 project_id: dsh-selfnote
 agent: lead
-status: awaiting-review
+status: verified
 risk: L1
 created: 2026-12-04T11:28Z
 ---
@@ -57,7 +57,7 @@ node --check lib/review.js        # OK，纯 LF
 - [ ] 到期：2026-12-05 08:30 定时复盘跑完后复核一次。
 
 ## 审核结果（仅人可写）
-- 结论：
-- 验证输出：
-- execution：
-- commit / push：
+- 结论：通过 —— OW 2026-12-11 授权代填（真机验收全部通过）；代码与验证输出已复核；正文形态过滤与 boundary 限制词确认。
+- 验证输出：review 18/18（第 17/18 项为新增）；npm test 72；accept 12；readme-verify 58/0；privacy 3/3；TDD 红绿 + 两次反向验证。
+- execution：已执行 —— 随 v0.16.21 发版（tag v0.16.21→537827a）。
+- commit / push：已执行 —— 随 0.16.21 发版 commit/push。

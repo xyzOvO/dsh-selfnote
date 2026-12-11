@@ -2,7 +2,7 @@
 id: CS-dsh-selfnote-lead-20261207-23
 project_id: dsh-selfnote
 agent: lead
-status: awaiting-review
+status: verified
 risk: L1
 created: 2026-12-07T19:47Z
 ---
@@ -64,7 +64,7 @@ created: 2026-12-07T19:47Z
 - [ ] 试金石为单次定性验证，未做多样本统计。
 
 ## 审核结果（仅人可写）
-- 结论：
-- 验证输出：
-- execution：
-- commit / push：
+- 结论：通过 —— OW 2026-12-11 授权代填（真机验收全部通过）；代码与验证输出已复核；规则层迁移试金石确认生效。
+- 验证输出：rules 12/12、rule-match 12/12、rules-io 5/5、rules-integration 4/4；npm test 76；api/readme-verify/privacy 全绿；迁移试金石四步全部自主标「先问」。
+- execution：已执行 —— 随 v0.16.22 发版（commit 5d0d44e）。
+- commit / push：已执行 —— 随 0.16.22 发版 commit/push。

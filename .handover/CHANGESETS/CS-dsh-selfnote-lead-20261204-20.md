@@ -2,7 +2,7 @@
 id: CS-dsh-selfnote-lead-20261204-20
 project_id: dsh-selfnote
 agent: lead
-status: awaiting-review
+status: verified
 risk: L1
 created: 2026-12-04T08:55Z
 ---
@@ -74,7 +74,7 @@ node --check lib/index.js         # OK，CRLF 5021 / bare LF 0
 - 无。DUAL-AE 协议下本批次不 bump、不 commit、不 push、不发布；版本仍 0.16.18（HEAD 8d39bac）。
 
 ## 审核结果（仅人可写）
-- 结论：
-- 验证输出：
-- execution：
-- commit / push：
+- 结论：通过 —— OW 2026-12-11 授权代填（真机验收全部通过）；代码与验证输出已复核；C1 假清空与 C2 启动恢复锁安全均确认，U9/A2 保留为下一批。
+- 验证输出：startup-recovery 8 组全过；npm test 72；accept 12；readme-verify 58/0；client-state 27；privacy 3/3；两次 TDD 反向验证咬住 U8 与 R7 缺陷。
+- execution：已执行 —— 随 v0.16.19 发版（tag v0.16.19→f42e0ec）。
+- commit / push：已执行 —— 随 0.16.19 发版 commit/push。

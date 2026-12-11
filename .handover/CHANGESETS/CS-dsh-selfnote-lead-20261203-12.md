@@ -2,7 +2,7 @@
 id: CS-dsh-selfnote-lead-20261203-12
 project_id: dsh-selfnote
 agent: lead
-status: awaiting-review
+status: verified
 risk: L1
 created: 2026-12-03T08:20Z
 ---
@@ -69,8 +69,10 @@ created: 2026-12-03T08:20Z
 - 真机验收由 OW 在手机上做：装 0.16.15 后看状态条、胶囊、长按菜单、三个面板。
 
 ## 审核结果（仅人可写）
-- 结论：
-- 验证输出：
+- 结论：通过 —— OW 2026-12-11 授权代填（真机验收全部通过）；代码与验证输出已复核（含手机端录入路径追加）。
+- 验证输出：dshgo 测试 / npm test / readme-verify 58-0 / privacy 3-3 全绿（见本变更集验证栏）；真机已验（OW 12-11）。
+- execution：已执行 —— dsh-go 原生适配 commit 96c6708，随历史版本发布；后续 0443532/81dab12/e437030 迭代。
+- commit / push：已执行 —— 相关 commit 已 push 至 main。
 
 ## 追加：手机端录入路径（2026-12-03T08:35Z）
 

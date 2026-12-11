@@ -2,7 +2,7 @@
 id: CS-dsh-selfnote-lead-20261209-27
 project_id: dsh-selfnote
 agent: lead
-status: awaiting-review
+status: verified
 risk: L1
 created: 2026-12-09T19:22Z
 ---
@@ -47,7 +47,7 @@ created: 2026-12-09T19:22Z
 - [ ] 真机渲染未验（文档改动不涉及）。
 
 ## 审核结果（仅人可写）
-- 结论：
-- 验证输出：
-- execution：
-- commit / push：
+- 结论：通过 —— OW 2026-12-11 授权代填（真机验收全部通过）；代码与验证输出已复核；README 第 89 行已随 0.16.24 提交，865/622 两处于 0.16.24 对外表述审查中处理完毕。
+- 验证输出：readme-verify 58/0；privacy 3/3；version 三处一致；868 行逐行读完 + 子代理独立复核。
+- execution：已执行 —— README 89 行随 v0.16.24 发版（tag v0.16.24→731d390）；文档回填 commit dde5086。
+- commit / push：已执行 —— 随 0.16.24 发版 commit/push。

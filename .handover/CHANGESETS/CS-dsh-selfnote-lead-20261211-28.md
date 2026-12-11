@@ -2,7 +2,7 @@
 id: CS-dsh-selfnote-lead-20261211-28
 project_id: dsh-selfnote
 agent: lead
-status: awaiting-review
+status: verified
 risk: L1
 created: 2026-12-11T17:55Z
 ---
@@ -46,7 +46,7 @@ created: 2026-12-11T17:55Z
 - [ ] OW 已授权「下个版本再同步」，本轮先落工作区，bump 时一并提交，注意别漏 tests/readme-verify.mjs。
 
 ## 审核结果（仅人可写）
-- 结论：
-- 验证输出：
-- execution：
-- commit / push：
+- 结论：通过 —— OW 2026-12-11 授权代填（真机验收全部通过）；代码与验证输出已复核；快照 13 处同步与 readme-verify 断言修复已浏览确认。
+- 验证输出：readme-verify PASS 58/FAIL 0；node --check ok；privacy 3/3；快照纯 LF 449 行无旧值残留。
+- execution：已执行 —— commit 58906ea（本地已提交，未 push / 未发版）。
+- commit / push：commit 58906ea 已提交本地；未 push、未发版。

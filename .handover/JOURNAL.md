@@ -1,5 +1,13 @@
 # JOURNAL
 
+## 2026-12-11T18:14Z | lead | 58906ea | 审核批 | 13 条变更集批量审核通过 + T28 提交（OW 授权代填）
+
+- 授权：OW「真机验了，全部批过」→ 真机验收全部通过，授权把积压 13 条 CS 批量审核通过并代填审核栏（verified/execution 平时仅人可写，本次为明确授权例外）。
+- 范围：CS-12/13/14/15/16/20/22/23/24/25/26/27/28 共 13 条，frontmatter status awaiting-review→verified，审核栏四格回填（结论/验证输出/execution/commit push），2 格格式（CS-12/13/14）补齐；审核栏里对话原话逐字引用按 0.16.24 惯例中性化。
+- REVIEW 重生成 24 条变更集 / 0 待审；TASKS 13 条同步 verified；T19（上架 dsh-go，无 CS，上游 CI startup_failure）不在本批，不动。
+- T28 提交：`58906ea docs: 快照同步与 readme-verify 断言去写死版本号（T28）`，精确 7 文件（禁 -A），+83/-4；提交前 readme-verify 58/0、privacy 3/3、node --check 过；提交后工作区对该批干净，本地领先 origin/main 1 commit，未 push。
+- 本批只动交接卡文档：不 bump / 不 push / 不建 Release / 不 publish；审核文档改动是否提交待 OW 定。全中性本地记录。
+
 ## 2026-12-11T17:55Z | lead | dde5086 | T28 | 快照文档审查同步 + readme-verify 断言修复（OW「同步，帮我写声明」）
 
 - 授权：OW 先「审查整个文档，下个版本再同步更新」，后核数→修复→「同步 + 写声明」逐步授权。本轮改 1 测试 + 1 快照 + 交接卡记账，不 bump / 不 commit / 不 push / 不发布。
