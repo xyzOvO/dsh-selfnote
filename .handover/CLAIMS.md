@@ -428,3 +428,11 @@
 | lead | .handover/JOURNAL.md | 2026-12-11 19:44 | 1d2abbf59c3b | — | 已释放（+审核批段，pure CRLF） |
 | lead | .handover/REVIEW.md | 2026-12-11 19:45 | f5327549f11a | — | 已释放（重生成 27 条/0 待审，pure LF） |
 > 2026-12-11 19:46 释放说明：8 文件已释放，交接卡行尾保持原样；reviewer 裁定三 CS Ready to merge 无 Critical，1 条 Important 补测修复；npm test / privacy 3-3 / node --check 全绿。CS 的 current_hash 用 —（审核栏代填后重算无意义，以 commit 内容为准）。三 CS 一起提交，不 push / 不 bump / 不发布。
+
+## T21 措辞清理（2026-12-11 19:55 占用→释放）
+任务：OW「清掉」——T21 状态「已发版（CS 审核栏待 OW 点头）」改为 verified（该任务无独立 CS、措辞残留），备注补「已随 0.16.20 发版；无独立 CS」。纯交接卡文档改动，一行。
+
+| Agent | 文件 | 开始 | last_written_hash | current_hash | 状态 |
+|---|---|---|---|---|---|
+| lead | .handover/TASKS.md | 2026-12-11 19:55 | — | — | 已释放（T21 状态栏 verified，pure CRLF 保持） |
+> 2026-12-11 19:55 释放说明：仅改 TASKS.md 一行措辞，CRLF 保持；不 bump / 不 push / 不发布。
