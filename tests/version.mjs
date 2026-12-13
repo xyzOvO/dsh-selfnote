@@ -51,5 +51,16 @@ for (const n of testBadges) {
   assert.equal(n, testFileCount, `README tests 徽章写 ${n} files，package.json test 链实际有 ${testFileCount} 个测试文件`)
 }
 
+/* 6. DSH 兼容性区间（2026-12-14 用 semver 7.8.6 实测）：
+ *    必须写成三段 OR 才能同时覆盖 0.2.x 老版本与 0.3.0-rc.x prerelease；
+ *    一段式 `>=0.2.2-rc.5 <0.4.0` 在 semver 默认口径下匹配不了 0.3.0-rc.1。
+ *    实测覆盖 0.2.2-rc.5 ~ 0.3.5 全绿，0.4.0 排除，includePrerelease 两口径一致。 */
+const DSH_RANGE = '>=0.2.2-rc.5 <0.2.3-0 || >=0.2.3-0 <0.3.0-0 || >=0.3.0-0 <0.4.0-0'
+assert.equal(pkg.engines && pkg.engines.dsh, DSH_RANGE, 'engines.dsh 被改动了；新值必须重新实测 0.2.2-rc.5~0.3.5 全覆盖')
+
+/* 7. react peer 同时容纳 React 18（老 DSH）与 React 19（0.2.3-alpha.2+ 的 DSH），
+ *    否则老用户通过插件市场升级后会 peer 冲突。 */
+assert.equal(pkg.peerDependencies.react, '^18.3.1 || ^19.3.1', 'react peer 必须兼容 18 与 19，不能写死 18')
+
 console.log(`版本号一致性：package.json / README 徽章 / VERSION 三处都是 ${pkg.version}`)
 console.log(`（根目录 ${root}）`)

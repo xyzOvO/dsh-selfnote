@@ -1,3 +1,11 @@
+## 2026-12-14T02:26Z | lead | 489a5ef | T32 | DSH 0.3.0 兼容适配 + notes-fair 时间炸弹修复（OW「准备发适配版本」）
+- 授权链：OW「适配 DSH 0.3.0+」→ 给 releases 链接 →「要让老用户能通过插件市场升级」→「保证正常更新，修复 bug，准备发适配版本」→「继续」。
+- 基线：运行宿主 DSH 0.3.0-rc.1（GitHub 最新 release 亦为 rc.1、非稳定版）。selfnote 0.16.25 本就无 incompatible-version（package.json 无 engines.dsh、peer 无 dsh-* 命名空间 → 任意 DSH 版本放行），本轮把兼容显式化，让老 0.2.x 与新 0.3.0 都能经插件市场升级。
+- 实测（semver 7.8.6，Electron ASAR 内加载）：一段式 `>=0.2.2-rc.5 <0.4.0` 默认口径下匹配不了 0.3.0-rc.1；最终三段式 `>=0.2.2-rc.5 <0.2.3-0 || >=0.2.3-0 <0.3.0-0 || >=0.3.0-0 <0.4.0-0`，includePrerelease 两口径都覆盖 0.2.2-rc.5~0.3.5、排除 0.4.0。react peer 改 `^18.3.1 || ^19.3.1` 兼容 React 18/19。
+- 改动 4 文件：package.json（version 0.16.25→0.16.26 + engines.dsh + react peer）、README.md（徽章）、tests/version.mjs（+2 守卫）、tests/notes-fair.mjs（写死 2026-11-28 → 相对日期，修 14 天 TTL 时间炸弹）。不改任何 lib/ 运行时源码。
+- 门禁：npm test 79/79（node26 逐条跑测试链；修复前 78/79，唯一失败即 notes-fair 第 7 项）/ readme-verify 58-0 / version 三处 0.16.26 / privacy 3-3 218 文件零命中 / 两文件 node --check；package/README/version.mjs 纯 LF，lib/index.js CRLF 5177 bare LF 0 未触。备份隔离在 D:\AiMod\02\_selfnote_bak_20261214，临时脚本已删。
+- 不 commit / 不 push / 不 bump 外发 / 不发布；CS-32 awaiting-review，审核栏留空（仅人可写）。待 OW 在场发 0.16.26 适配版。
+
 ## 2026-12-11T19:15Z | lead | eb7c125 | T30/T31 | A2 dream撤销闭环 + P1来源失效quote校验（OW「A2和P1也做了」）
 - OW m15825「A2和P1也做了，把待办全部解决掉」→ 两块串行实现（共享 lib/dream.js / lib/index.js / lib/undo.js，避免子代理写冲突），各记独立 CS。
 - T30/A2（CS-30）：dream apply 撤销闭环四层——note correct/merge 补 changes（beforeText 快照）、conflict 第一条落盘即记账、index 记账门 applied>0→changes.length>0、undo 补 note 回滚通道（key 寻址 + 原文写回，保 @session）。dreamId 随 changes 传递列遗留。

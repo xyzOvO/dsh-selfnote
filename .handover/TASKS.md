@@ -39,6 +39,7 @@
 | T27 | README 对外表述审查 + 下版同步清单（89 删括号定位已改；865 署名 / 622 示例待 OW 拍板） | verified | lead | L1 | CS-dsh-selfnote-lead-20261209-27 | `node tests/readme-verify.mjs && node tests/privacy.mjs && node tests/version.mjs` | README 89 行已随 0.16.24 提交；CS-27 verified |
 | T30 | A2：dream 撤销闭环——note correct/merge + conflict 部分失败记账 + index 记账门 + undo note 回滚通道 | verified | lead | L1 | CS-dsh-selfnote-lead-20261211-30 | `node tests/dream.mjs && node tests/undo.mjs && npm test && node tests/privacy.mjs && node --check lib/dream.js && node --check lib/index.js && node --check lib/undo.js` | TDD 红转绿；独立 reviewer 通过 + 补 A2 桥梁测试（undo 13 项）；dreamId 传递列遗留；已随 0.16.25 发版（commit 489a5ef） |
 | T31 | P1：记忆来源可信度——detectStaleCitations 透传 quote，会话命中但引文改过也降级 | verified | lead | L1 | CS-dsh-selfnote-lead-20261211-31 | `node tests/dream.mjs && npm test && node tests/privacy.mjs && node --check lib/dream.js` | TDD 红（stale 1≠2）转绿；独立 reviewer 通过；存量 fact 无 quote 不生效列遗留；与 CS-30 共享 dream.js/tests；已随 0.16.25 发版（commit 489a5ef） |
+| T32 | DSH 0.3.0 兼容适配：engines.dsh 三段式区间（老用户经插件市场可升级）+ react 双版本 peer + 版本 0.16.26；修 notes-fair 时间炸弹 | awaiting-review | lead | L1 | CS-dsh-selfnote-lead-20261214-32 | `node tests/version.mjs && node tests/readme-verify.mjs && node tests/notes-fair.mjs && npm test && node tests/privacy.mjs && node --check tests/version.mjs && node --check lib/index.js` | npm test 79/79（修复前 78/79）；readme 58-0；privacy 3/3 218 文件；未 commit/push/发版 |
 
 ## 废弃记录
 

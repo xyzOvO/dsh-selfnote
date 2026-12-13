@@ -105,7 +105,9 @@ function mk(label, len = 20, extra = {}) {
 
 {
   const stable = Array.from({ length: 8 }, (_, i) => mk('T' + String(i).padStart(2, '0')))
-  const temp = { date: '2026-11-28', text: '今晚早点睡', tier: 'temp', pin: false, key: '' }
+  // 临时条保质期默认 14 天；写死日期会变成时间炸弹（隔半个月测试必红），改用相对日期
+  const recent = new Date(Date.now() - 2 * 86400000).toISOString().slice(0, 10)
+  const temp = { date: recent, text: '今晚早点睡', tier: 'temp', pin: false, key: '' }
   const fit = packNotesFair(stable.concat([temp]), 200, 14, [])
   assert.ok(fit.kept.includes(temp.text), '临时条目的保底份额不能被轮换吃掉：' + JSON.stringify(fit.kept))
   console.log('7. 临时条保底仍在')

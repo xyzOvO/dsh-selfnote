@@ -447,3 +447,18 @@
 | lead | .handover/TASKS.md | 2026-12-11 20:20 | — | — | 已释放（T28/29/30/31 备注随版，pure CRLF 保持） |
 | lead | .handover/CLAIMS.md | 2026-12-11 20:20 | — | — | 已释放（本条，pure CRLF 保持） |
 > 2026-12-11 20:20 释放说明：四样齐（commit 489a5ef / tag v0.16.25 / GitHub Release / npm 0.16.25=latest），权威源翻转实测。四文件 byte-level 替换，CRLF 逐行保持。
+
+## T32 DSH 0.3.0 适配回填（2026-12-14 02:26 占用→释放）
+任务：OW「准备发适配版本」。改 package.json / README.md / tests/version.mjs / tests/notes-fair.mjs，字节级 CRLF/LF 保持。
+
+| Agent | 文件 | 开始 | last_written_hash | current_hash | 状态 |
+|---|---|---|---|---|---|
+| lead | package.json | 2026-12-14 02:02 | — | 1bf4bd9ded4d | 已释放（LF 保持） |
+| lead | README.md | 2026-12-14 02:02 | — | 9e6e605f7dae | 已释放（LF 保持） |
+| lead | tests/version.mjs | 2026-12-14 02:02 | — | 60dc6ed233a8 | 已释放（LF 保持） |
+| lead | tests/notes-fair.mjs | 2026-12-14 02:25 | — | 9e48dd3c3dd8 | 已释放（LF 保持） |
+| lead | .handover/TASKS.md | 2026-12-14 02:31 | — | — | 已释放（追加 T32 行，CRLF 保持） |
+| lead | .handover/JOURNAL.md | 2026-12-14 02:31 | — | — | 已释放（追加 T32 条，CRLF 保持） |
+| lead | .handover/STATE.md | 2026-12-14 02:31 | — | — | 已释放（当前工作插 T32，CRLF 保持） |
+| lead | .handover/CLAIMS.md | 2026-12-14 02:31 | — | — | 已释放（本条，CRLF 保持） |
+> 2026-12-14 02:31 释放说明：CS-32 awaiting-review，审核栏留空；未 commit/push/发版，0.16.26 待 OW 在场发布。
