@@ -2,7 +2,7 @@
 id: CS-dsh-selfnote-lead-20261214-32
 project_id: dsh-selfnote
 agent: lead
-status: awaiting-review
+status: verified
 risk: L1
 created: 2026-12-14T02:26Z
 ---
@@ -52,7 +52,7 @@ node --check tests/version.mjs && node --check lib/index.js
 - [ ] 一条既有非本轮缺陷：notes-fair 时间炸弹本可单独成 CS，因 OW 授权「修复 bug、保证全量更新」并入本批。
 
 ## 审核结果（仅人可写）
-- 结论：
-- 验证输出：
-- execution：
-- commit / push：
+- 结论：通过 —— OW 授权代填。适配范围（engines.dsh 三段式区间 + react 双 peer + 版本 0.16.26）与 semver 7.8.6 两口径实测一致；notes-fair 时间炸弹改相对日期，根因与改法对得上；不改 lib/ 运行时源码。发版四样齐，权威源逐项核对一致，无 Critical。
+- 验证输出：npm test 79/79（修复前 78/79，唯一失败即 notes-fair 第 7 项）/ readme-verify 58-0 / version 三处 0.16.26 / privacy 3/3 218 文件零命中 / 两文件 node --check 全过；package/README/version.mjs 纯 LF、lib/index.js CRLF 5177 bare LF 0 未触。发版权威源（registry.npmjs.org，带 cache-buster）：latest=0.16.26 / gitHead 4ca76d4ffedc996fd08085e96d6a0248f7d41668 / shasum e70f1fc41ac999e519b34c684bc853d3d3583824 / integrity sha512-YUisxCfNhp3Em6N2ajx/bpJkZXvQ3GuRzvXucd4+XOMawXV3zHIJSOY/T4lbfTuOD5ODqcCj4m/MnrtLNhgjCg== / 46 文件 / published 2026-12-13T18:44:32Z。
+- execution：已执行 —— 版本 bump + 徽章 + 2 守卫 + 时间炸弹修复已落盘；随后 commit 4ca76d4（10 文件，feat 适配 DSH 0.3.0）、annotated tag v0.16.26（tag object 6df60f5）、git push origin main:main + tag、GitHub Release、npm publish 官方源全部完成，OW 在场授权发版。
+- commit / push：commit 4ca76d4ffedc996fd08085e96d6a0248f7d41668；tag v0.16.26（object 6df60f5f864531a18857080491328b823d17eeca）；main + tag 已推远端并 ls-remote 核对一致；GitHub Release https://github.com/xyzOvO/dsh-selfnote/releases/tag/v0.16.26（notes 中性）；npm dsh-selfnote@0.16.26=latest。

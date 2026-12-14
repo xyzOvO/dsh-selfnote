@@ -43,6 +43,7 @@ const ctx = {
     register(route) {
       assert.equal(route.kind, 'prefix')
       assert.equal(route.path, '/api/selfnote')
+      assert.equal(route.auth, 'anonymous', '宿主闸降 anonymous，鉴权下移到插件层')
       handler = route.handler
       return () => {}
     },
@@ -361,14 +362,14 @@ assert.equal(r.payload.dryRun, true)
 assert.match(r.payload.opened, /notes\.md$/)
 console.log('21. 打开文件走宿主，测试里不 spawn')
 
-/* 21a. 概览页「浏览器打开」：地址由服务端自己拼（getOrigin），指向插件自带的整页控制台，并带上宿主启动令牌 */
+/* 21a. 概览页「浏览器打开」：地址由服务端自己拼（getOrigin），指向插件自带的整页控制台；宿主启动令牌已移除 */
 r = await call('POST', '/api/selfnote/open-web')
 assert.equal(r.status, 200)
 assert.equal(r.payload.ok, true)
 assert.equal(r.payload.dryRun, true)
 assert.equal(r.payload.opened, 'http://127.0.0.1:52698/api/selfnote/page')
 assert.equal(r.payload.authenticated, true)
-console.log('21a. 浏览器打开用服务端 getOrigin 拼地址，并带登录令牌（响应里不回显 token）')
+console.log('21a. 浏览器打开用服务端 getOrigin 拼裸地址，不再依赖宿主启动令牌')
 
 /* 21b. 前端传的 host 完全不被采信 */
 r = await call('POST', '/api/selfnote/open-web', { host: 'evil.example.com:443' })
@@ -422,7 +423,8 @@ assert.match(r.raw, /^<!doctype html>/)
 assert.match(r.raw, /AI 记忆 · Web 控制台/)
 assert.match(r.raw, /'\/api\/selfnote'/, '页面要知道 API 前缀')
 assert.match(r.raw, /'\/state'/, '页面要自己会拉状态')
-assert.ok(!r.raw.includes('test-launch-token'), '页面不得内联准入令牌')
+assert.ok(!r.raw.includes('test-launch-token'), '页面不得内联宿主启动令牌')
+assert.ok(r.raw.includes('window.__DSH_SELFNOTE_TOKEN__='), '页面要注入插件准入 token（宿主启动令牌已移除）')
 assert.ok(!/<script[^>]+src=/.test(r.raw), '不引外部脚本，离线可用')
 assert.ok(!/<link[^>]+href="http/.test(r.raw), '不引外部样式，离线可用')
 console.log('21g. GET /page 直接给整页控制台，不内联令牌、不依赖外部资源')
@@ -433,6 +435,13 @@ r = await call('GET', "/api/selfnote/page", undefined, { host: HOST })
 assert.equal(r.status, 200)
 assert.match(r.raw, /^<!doctype html>/)
 console.log('21h. 浏览器直开（无 x-selfnote 头）也放行')
+
+/* 21i. 宿主闸降 anonymous 后，插件层 authorized() 仍挡跨站 Origin 与错 token（安全模型下移） */
+r = await call('GET', '/api/selfnote/state', undefined, authHeaders({ origin: 'http://evil.example' }))
+assert.equal(r.status, 403, '宿主闸放行了，插件层仍要挡跨站 Origin')
+r = await call('GET', '/api/selfnote/state', undefined, authHeaders({ 'x-selfnote': 'wrong-token' }))
+assert.equal(r.status, 403, '宿主闸放行了，插件层仍要挡错 token')
+console.log('21i. 宿主 anonymous 后插件层仍挡跨站 Origin + 错 token')
 
 /* 22. 索引卡片要用的数字：已索引 / 磁盘 / 待同步 */
 r = await call('GET', '/api/selfnote/state')
@@ -2025,16 +2034,16 @@ console.log('\n全部通过（data dir: ' + dir + '）')
   console.log('78. A2 端到端：pending accept → 记账 → undo revert 真回到 candidate')
 }
 
-/* 79. open-web 的 authenticated 跟随真实签名结果：宿主没给令牌就不能谎报已认证 */
+/* 79. open-web authenticated 反映插件 token 就位，不再依赖宿主启动令牌（当前 DSH 已移除该 API） */
 {
   const savedConn = ctx.connection
   ctx.connection = undefined
   r = await call('POST', '/api/selfnote/open-web')
   assert.equal(r.status, 200, JSON.stringify(r.payload))
   assert.equal(r.payload.ok, true)
-  assert.equal(r.payload.authenticated, false, '拿不到 connection 就不能报已认证')
+  assert.equal(r.payload.authenticated, currentAuthToken() !== '', '宿主 connection 缺失不影响 authenticated')
   ctx.connection = savedConn
-  console.log('79. open-web authenticated 跟随真实签名结果，不再恒 true')
+  console.log('79. open-web authenticated 反映插件 token 就位，不依赖宿主启动令牌')
 }
 
 /* 80. GET /pending 的 total 是待确认总数，不是本页条数（分页 limit=50 时两者不同） */

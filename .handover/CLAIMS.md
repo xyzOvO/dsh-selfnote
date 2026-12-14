@@ -462,3 +462,37 @@
 | lead | .handover/STATE.md | 2026-12-14 02:31 | — | — | 已释放（当前工作插 T32，CRLF 保持） |
 | lead | .handover/CLAIMS.md | 2026-12-14 02:31 | — | — | 已释放（本条，CRLF 保持） |
 > 2026-12-14 02:31 释放说明：CS-32 awaiting-review，审核栏留空；未 commit/push/发版，0.16.26 待 OW 在场发布。
+
+## CS-32 审核代填（2026-12-14 02:52 占用→释放）
+任务：OW「帮我审」——CS-32 awaiting-review → verified + 审核栏代填，联动 TASKS / REVIEW / STATE / JOURNAL。verified/execution 平时仅人可写，本批为明确授权例外。全中性本地记录。
+
+| Agent | 文件 | 开始 | last_written_hash | current_hash | 状态 |
+|---|---|---|---|---|---|
+| lead | .handover/CHANGESETS/CS-dsh-selfnote-lead-20261214-32.md | 2026-12-14 02:52 | — | — | 已释放（status verified + 审核栏代填，pure LF） |
+| lead | .handover/TASKS.md | 2026-12-14 02:52 | — | — | 已释放（T32 verified + execution，pure CRLF） |
+| lead | .handover/REVIEW.md | 2026-12-14 02:52 | — | — | 已释放（28 条 / 0 待审，pure LF） |
+| lead | .handover/STATE.md | 2026-12-14 02:52 | — | — | 已释放（当前工作段标记 + last_updated，pure CRLF） |
+| lead | .handover/JOURNAL.md | 2026-12-14 02:52 | — | — | 已释放（+审核条，pure CRLF） |
+> 2026-12-14 02:52 释放说明：5 交接卡文件已释放，行尾保持原样（CS-32/REVIEW 纯 LF，TASKS/STATE/JOURNAL 纯 CRLF）。REVIEW 待审 1→0。不 bump / 不 push / 不发布；frontmatter 人写字段未动。
+
+## T33 三处机械层加固（2026-12-14 13:08 占用）
+
+任务：OW 同意把副本验证过的三处改动应用到真实仓库；中文 2-gram 切词 + 注入脱敏扩邮箱/身份证 + 触发词补同义。不 bump / 不提交 / 不推送 / 记账 awaiting-review。
+
+| Agent | 文件 | 开始 | last_written_hash | current_hash | 状态 |
+|---|---|---|---|---|---|
+| lead | lib/memory.js | 2026-12-14 13:08 | 4b2cbcdc524c | e6534611073b | 已释放（T33 中文 2-gram） |
+| lead | lib/index.js | 2026-12-14 13:08 | b9419e930ee8 | 1f1b08d3429e | 已释放（T33 脱敏扩邮箱+身份证，CRLF byte-level） |
+| lead | lib/analyze.js | 2026-12-14 13:08 | 8aeeb0b313d3 | 079f35a7de86 | 已释放（T33 触发词补同义） |
+
+> 2026-12-14 13:10 释放说明：T33 占用 3 lib 文件全部释放，current_hash 已更新为改后最终值，无外部并发修改。改后全套门禁全绿（npm test / test:accept 12/12 / privacy 3/3 219 文件 / version / readme-verify 58-0 / node --check 35 文件 / npm pack 46 文件）；5 组效果验证真实文件上重跑全过。不 bump / 不 commit / 不 push / 不发布；CS-33 awaiting-review，审核栏留空。
+## T34 open-web 去宿主鉴权依赖（2026-12-14 15:00 占用）
+
+任务：OW 接受方案2——宿主闸对 selfnote 前缀降 anonymous，鉴权下移到插件层 Host/Origin/token。改 lib/index.js（路由 auth + open-web 去宿主启动令牌 + /page 传 token）、lib/web-page.js（注入 token + 带头发请求）、tests/api.mjs（断言同步 + 守卫）。不 bump / 不 commit / 不 push / 不发布；记账到 awaiting-review。
+
+| Agent | 文件 | 开始 | last_written_hash | current_hash | 状态 |
+|---|---|---|---|---|---|
+| lead | lib/index.js | 2026-12-14 15:00 | 1f1b08d3429e | 20b2fb64f3d1 | 已释放（T34 路由 anonymous + 去宿主令牌，CRLF byte-level） |
+| lead | lib/web-page.js | 2026-12-14 15:00 | 9e8d1161546f | ca96dae2a40a | 已释放（T34 注入 token + 带头发请求） |
+| lead | tests/api.mjs | 2026-12-14 15:00 | 0aaf6edf1b4a | a685e4a1ad7e | 已释放（T34 断言同步 + 21i 守卫） |
+> 2026-12-14 07:12 释放说明：T34 占用 3 文件全部释放，current_hash 已更新为改后最终值，无外部并发修改。改后全套门禁全绿（api 88 / web-page 22 / npm test 79 节点 / accept 12/12 / privacy 3-3 220 文件 / version / readme-verify 58-0 / node --check 两文件 / handover-bundle 6 组），index.js CRLF byte-level 保持。不 bump / 不 commit / 不 push / 不发布；CS-34 awaiting-review，审核栏留空。

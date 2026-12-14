@@ -1,3 +1,32 @@
+## 2026-12-14T15:18Z | lead | 4ca76d4 | T33+T34 | 审核通过 + 发版 0.16.27
+- OW 明确授权（m26976）：审 CS-33/CS-34 + 提交 + 推送 + 发版一次做完。审核栏经授权代填（结论/验证输出/execution/commit push），注明授权来源。
+- 两 CS status awaiting-review → verified；TASKS/STATE 同步。版本 0.16.26 → 0.16.27（package.json + README 徽章，+0.0.1 合规）。
+- 发版预检：npm test 连跑3次 exit 0 / accept 12/12 / privacy 221文件零命中 / readme-verify 58-0 / version 三处一致 / gitleaks 274 commit 零泄漏 / npm 查重 0.16.27 未占用 / pack 46 文件白名单。首次 npm test exit=1 系 undo-lock 子进程偶发时序，单跑+重跑全绿，非回归。
+- registry 默认 npmmirror → 发布显式带官方源。push 用完整 refspec main:main；tag annotated 单独推；Release notes 从文件读；发后三层核对待回执。
+## 2026-12-14T22:52Z | lead | 4ca76d4 | T34 | 真机点验通过（OW 确认可正常打开）
+- OW 重启 DSH 后从概览页点「浏览器打开」，整页控制台正常打开，不再显示 unauthorized。T34 的核心目标真机闭环。
+- 这条只把已验证事实记进 JOURNAL 与 CS-34 未知栏；不动审核栏（verified/execution/commit push 仍留空，仅人可写）、不动 CS status（仍 awaiting-review）、不 bump / 不 commit / 不 push / 不发布。
+## 2026-12-14T07:12Z | lead | 4ca76d4 | T34 | open-web 去宿主鉴权依赖（OW 采纳方案2）
+- 授权：OW 反馈浏览器打开后 unauthorized → 我给出根因与两方案 → OW 采纳方案2。明确不 bump / 不 commit / 不 push / 不发布，改后端需真机重启 DSH。
+- 根因：当前 DSH 已移除 connection.authenticatedUrl；宿主 HTTP 闸对插件注册路由默认 auth required，裸浏览器无 DSH 登录态 → 401 拦在插件 handler 前，插件鉴权逻辑根本没跑到。
+- 改动 3 文件：lib/index.js（register 加 auth anonymous + 删 authenticatedUrlOf + /open-web 去宿主令牌 + /page 注入 token + 收紧幂等守卫）、lib/web-page.js（读 window token + api() 带 x-selfnote 头）、tests/api.mjs（register 断言 + 21i 守卫 + 21g token 注入 + 第79项语义改）。
+- TDD 红→绿；中途 21g 红（幂等守卫被页面脚本变量名误命中，token 未插）→ 收紧为精确 script 前缀后转绿。
+- 门禁：api 88 / web-page 22 / npm test 79 节点 / accept 12/12 / privacy 3-3 220 文件 / version 0.16.26 / readme-verify 58-0 / node --check 两文件 / handover-bundle 6 组，全 exit 0。行尾 index CRLF=5167 bareLF=0、web-page bareLF=465、api bareLF=2134。
+- 记账 CS-34（awaiting-review，审核栏留空）。真机重启点浏览器打开未验；宿主 anonymous 后准入完全靠插件层 authorized()，21i 覆盖跨站/错 token，真机 Origin 头形状待点验。全中性本地记录。
+## 2026-12-14T05:10Z | lead | 4ca76d4 | T33 | 三处机械层加固落地（OW 同意后实施）
+- 授权：OW 要求在副本验证三处改动后再落地，并先确认功能完整性，随后同意实施。明确不 bump / 不 commit / 不 push / 不发布。
+- 背景：OW 指出 CJK 常量在 lib/memory.js:455 定义却从未使用，是作者留位；据此确定改机械层，而非上轮我建议的语义层（语义判断本由主模型做，插件只把机械活做扎实）。
+- 改动 3 文件（共 17 行）：lib/memory.js 新增 expandTerm 中文 2-gram（ASCII 原样）+ tokenize 链尾 flatMap；lib/index.js redactInjectionText 加邮箱 + 18 位身份证两形状（避让 13 位毫秒时间戳）；lib/analyze.js 触发词补六类同义。
+- 副本先验证：基线 npm test exit 0（pass 49），改后 exit 0（pass 49→49 零回归），5 组效果断言全过；三文件 node --check、行尾保持。纠正旧说法「incremental/skipped 既有失败」在当前 node v26.13.0 不成立，本机基线全绿。
+- 真实仓库落地：bytes 复制副本成品，node --check 全过；改后 npm test 79 节点 exit 0（pass 与改前一致）/ test:accept 12/12 / privacy 3/3 219 文件 / version 0.16.26 / readme-verify 58-0 / npm pack 46 文件；5 组效果验证在真实文件上（DSH_* 临时目录隔离）重跑全过。
+- 行尾：memory.js CRLF=0/bareLF=1600、index.js CRLF=5179/bareLF=0（改前 5177，因加 2 行）、analyze.js CRLF=0/bareLF=89。
+- 记账 CS-33（awaiting-review，审核栏留空）；真机 UI 点验与后端 ESM 缓存列未验证项。全中性本地记录。
+## 2026-12-14T02:52Z | lead | 4ca76d4 | 审核批 | CS-32 代填审核栏 + 联动记账（OW「帮我审」）
+- 授权：OW 明确授权代填审核栏（verified/execution 平时仅人可写，本批为例外，先例 2026-12-11 审核批）。
+- 审核结论：CS-32 通过——engines.dsh 三段式区间与 semver 7.8.6 两口径实测一致、react 双 peer 覆盖 18/19、notes-fair 时间炸弹改相对日期根因对得上；不改 lib/ 运行时源码。发版四样齐，权威源逐项核对一致，无 Critical。
+- 验证输出：npm test 79/79 / readme 58-0 / version 三处 0.16.26 / privacy 3/3 218 文件 / 两文件 node --check；发版权威源 latest=0.16.26 / gitHead 4ca76d4 / shasum e70f1fc41ac999e519b34c684bc853d3d3583824 / 46 文件。
+- 记账：CS-32 status awaiting→verified + 审核栏四格代填；TASKS T32 verified + execution 更新；REVIEW 28 条 / 0 待审；STATE 当前工作段标记 + last_updated 2026-12-14T02:52Z。frontmatter 人写字段（project_verified_against / last_verification / truth_source）未动，仍记 0.16.25，待人定夺。
+- 边界：只改交接卡 5 文件，不 bump / 不 push / 不发布；真机设置页/工具面板点验仍未做，列未验证项。
 ## 2026-12-14T02:26Z | lead | 489a5ef | T32 | DSH 0.3.0 兼容适配 + notes-fair 时间炸弹修复（OW「准备发适配版本」）
 - 授权链：OW「适配 DSH 0.3.0+」→ 给 releases 链接 →「要让老用户能通过插件市场升级」→「保证正常更新，修复 bug，准备发适配版本」→「继续」。
 - 基线：运行宿主 DSH 0.3.0-rc.1（GitHub 最新 release 亦为 rc.1、非稳定版）。selfnote 0.16.25 本就无 incompatible-version（package.json 无 engines.dsh、peer 无 dsh-* 命名空间 → 任意 DSH 版本放行），本轮把兼容显式化，让老 0.2.x 与新 0.3.0 都能经插件市场升级。

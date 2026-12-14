@@ -1,8 +1,8 @@
 # REVIEW
 
-> 由 scripts/review.sh 生成，Agent 只读。生成时间：2026-12-14 02:33
+> 由 scripts/review.sh 生成，Agent 只读。生成时间：2026-12-14 23:19
 
-共 28 条变更集，其中 awaiting-review **1** 条。
+共 30 条变更集，其中 awaiting-review **0** 条。
 
 | 变更集 | Agent | 风险 | 状态 | 改动文件 | 验证命令 | 冲突 |
 |---|---|---|---|---|---|---|
@@ -33,4 +33,6 @@
 | CS-dsh-selfnote-lead-20261211-29 | lead | L1 | verified | recover() | cd <dsh-selfnote 包目录> | - |
 | CS-dsh-selfnote-lead-20261211-30 | lead | L1 | verified | - | cd <dsh-selfnote 包目录> | - |
 | CS-dsh-selfnote-lead-20261211-31 | lead | L1 | verified | detectStaleCitations | cd <dsh-selfnote 包目录> | - |
-| CS-dsh-selfnote-lead-20261214-32 | lead | L1 | awaiting-review | package.json, README.md, tests/version.mjs, tests/notes-fair.mjs | cd <dsh-selfnote 包目录> | - |
+| CS-dsh-selfnote-lead-20261214-32 | lead | L1 | verified | package.json, README.md, tests/version.mjs, tests/notes-fair.mjs | cd <dsh-selfnote 包目录> | - |
+| CS-dsh-selfnote-lead-20261214-33 | lead | L1 | verified | lib/memory.js:455, lib/index.js:1448, lib/analyze.js:13 | cd <dsh-selfnote 包目录> | - |
+| CS-dsh-selfnote-lead-20261214-34 | lead | L1 | verified | lib/index.js, lib/web-page.js, tests/api.mjs | cd <dsh-selfnote 包目录> | - |
